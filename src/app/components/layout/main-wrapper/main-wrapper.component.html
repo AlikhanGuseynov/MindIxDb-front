@@ -1,11 +1,10 @@
-<div>
-  <app-header></app-header>
-  <div>
-    <div class="sidebar">
-      <app-sidebar></app-sidebar>
-    </div>
-    <div>
-      <router-outlet></router-outlet>
-    </div>
+<app-header></app-header>
+<div class="main-content-body">
+  <div class="side-bar-wrapper">
+    <app-sidebar></app-sidebar>
+  </div>
+  <div class="router-outlet-wrapper">
+    <router-outlet></router-outlet>
   </div>
 </div>
+
