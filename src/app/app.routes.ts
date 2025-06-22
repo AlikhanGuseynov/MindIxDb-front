@@ -2,6 +2,8 @@ import {Routes} from '@angular/router';
 import {LoginComponent} from './features/auth/login/login.component';
 import {RegisterComponent} from './features/auth/register/register.component';
 import {WrapperComponent} from './features/auth/wrapper/wrapper.component';
+import {MainWrapperComponent} from './components/layout/main-wrapper/main-wrapper.component';
+import {DashboardComponent} from './features/dashboard/dashboard/dashboard.component';
 
 export const routes: Routes = [
   {
@@ -11,6 +13,13 @@ export const routes: Routes = [
       {path: 'login', component: LoginComponent},
       {path: 'register', component: RegisterComponent},
       { path: '**', redirectTo: 'login' }
+    ]
+  },
+  {
+    path: '',
+    component: MainWrapperComponent,
+    children: [
+      {path: '', component: DashboardComponent},
     ]
   }
 ];
