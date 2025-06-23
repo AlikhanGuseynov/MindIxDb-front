@@ -1,4 +1,13 @@
 <div class="page org-list-page">
+  <div class="flex justify-between">
+    <p-iconfield class="mb-2">
+      <p-inputicon styleClass="pi pi-search" />
+      <input type="text" pInputText placeholder="Search" />
+    </p-iconfield>
+    <p-button label="Add new organization" icon="pi pi-plus" size="small" />
+  </div>
+
+
   <div class="grid grid-cols-4 gap-4">
 
     <ng-container *ngFor="let org of list">
@@ -17,6 +26,14 @@
             <p-avatar label="+2" shape="circle"/>
           </p-avatar-group>
         </div>
+
+        <ng-template #footer>
+          <div class="grid grid-cols-3 gap-4">
+            <p-button fluid label="View" size="small" />
+            <p-button fluid label="Edi" size="small" severity="secondary"/>
+          </div>
+
+        </ng-template>
       </p-card>
     </ng-container>
 

@@ -6,6 +6,9 @@ import {AvatarGroup} from 'primeng/avatargroup';
 import {Menu} from 'primeng/menu';
 import {Button} from 'primeng/button';
 import {MenuItem} from 'primeng/api';
+import {IconField} from 'primeng/iconfield';
+import {InputIcon} from 'primeng/inputicon';
+import {InputText} from 'primeng/inputtext';
 
 @Component({
   selector: 'app-organization-list',
@@ -15,7 +18,10 @@ import {MenuItem} from 'primeng/api';
     Avatar,
     AvatarGroup,
     Menu,
-    Button
+    Button,
+    IconField,
+    InputIcon,
+    InputText
   ],
   templateUrl: './organization-list.component.html',
   styleUrl: './organization-list.component.scss',
