@@ -1,19 +1,25 @@
-<div class="page">
-    <div class="grid grid-cols-4 gap-4">
-      <p-card header="Simple Card">
-        <p class="m-0">
-          Lorem ipsum dolor sit amet...
-        </p>
+<div class="page org-list-page">
+  <div class="grid grid-cols-4 gap-4">
+
+    <ng-container *ngFor="let org of list">
+      <p-card header="Simple Card" subheader="Description 11">
+        <div class="menu-wrapper flex justify-end">
+          <p-menu #menu [model]="items" [popup]="true"/>
+          <p-button (click)="menu.toggle($event)" [text]="true" icon="pi pi-ellipsis-v"/>
+        </div>
+        <div class="content">
+          <p-avatar-group>
+            <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/amyelsner.png" shape="circle"/>
+            <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/asiyajavayant.png" shape="circle"/>
+            <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/onyamalimba.png" shape="circle"/>
+            <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/ionibowcher.png" shape="circle"/>
+            <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/xuxuefeng.png" shape="circle"/>
+            <p-avatar label="+2" shape="circle"/>
+          </p-avatar-group>
+        </div>
       </p-card>
-      <p-card header="Simple Card">
-        <p class="m-0">
-          Lorem ipsum dolor sit amet...
-        </p>
-      </p-card>
-      <p-card header="Simple Card">
-        <p class="m-0">
-          Lorem ipsum dolor sit amet...
-        </p>
-      </p-card>
-    </div>
+    </ng-container>
+
+
+  </div>
 </div>

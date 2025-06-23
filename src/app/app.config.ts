@@ -4,6 +4,7 @@ import { routes } from './app.routes';
 import {providePrimeNG} from 'primeng/config';
 import Aura from '@primeng/themes/aura';
 import {definePreset} from '@primeng/themes';
+import {provideAnimations} from '@angular/platform-browser/animations';
 
 
 const MyPreset = definePreset(Aura, {
@@ -28,6 +29,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
+    provideAnimations(),
     providePrimeNG({
       theme: {
         preset: MyPreset
