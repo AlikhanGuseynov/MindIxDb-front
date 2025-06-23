@@ -20,7 +20,15 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        loadComponent: () => import('./features/dashboard/dashboard/dashboard.component').then(mod => mod.DashboardComponent)
+        loadComponent: () => import('./features/dashboard/dashboard/dashboard.component').then(com => com.DashboardComponent)
+      },
+      {
+        path: 'organization',
+        loadComponent: () => import('./features/organization/organization-list/organization-list.component').then(com => com.OrganizationListComponent)
+      },
+      {
+        path: 'organization/:id',
+        loadComponent: () => import('./features/organization/organization-by-id/organization-by-id.component').then(com => com.OrganizationByIdComponent)
       }
     ]
   }
