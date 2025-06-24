@@ -1,265 +1,256 @@
-<div class="min-h-screen bg-slate-50 p-6">
-  <div class="mx-auto">
-    <!-- Organization Info Card -->
-    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-8 rounded-xl shadow-none mb-8 border border-blue-100">
-      <div class="flex items-start gap-6">
-        <!-- Organization Logo -->
-        <div class="flex-shrink-0">
-          <div class="w-20 h-20 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg">
-            <i class="pi pi-building text-white text-2xl"></i>
-          </div>
+<div class="w-full min-h-screen bg-blue-50 p-4 md:p-6">
+  <!-- Organization Info Card -->
+  <div class="w-full bg-white p-4 md:p-8 rounded-lg mb-6 md:mb-8">
+    <div class="flex flex-col md:flex-row items-start gap-4 md:gap-6">
+      <!-- Organization Logo -->
+      <div class="flex-shrink-0">
+        <div class="w-16 h-16 md:w-20 md:h-20 bg-blue-600 rounded-lg flex items-center justify-center">
+          <i class="pi pi-building text-white text-xl md:text-2xl"></i>
         </div>
+      </div>
 
-        <!-- Organization Details -->
-        <div class="flex-1">
-          <div class="flex items-start justify-between">
-            <div>
-              <h1 class="text-3xl font-bold text-blue-900 mb-2">{{ organization().name }}</h1>
-              <p class="text-blue-700 text-lg mb-4 max-w-2xl leading-relaxed">{{ organization().description }}</p>
-              <div class="flex items-center gap-6 text-sm text-blue-600">
-                <div class="flex items-center gap-2">
-                  <i class="pi pi-users"></i>
-                  <span>{{ organization().memberCount }} участников</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <i class="pi pi-calendar"></i>
-                  <span>Создана {{ organization().createdAt | date:'dd.MM.yyyy' }}</span>
-                </div>
+      <!-- Organization Details -->
+      <div class="flex-1 w-full">
+        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+          <div class="flex-1">
+            <h1 class="text-2xl md:text-3xl font-bold text-blue-900 mb-2">{{ organization().name }}</h1>
+            <p class="text-blue-700 text-base md:text-lg mb-4 leading-relaxed">{{ organization().description }}</p>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 text-sm text-blue-600">
+              <div class="flex items-center gap-2">
+                <i class="pi pi-users"></i>
+                <span>{{ organization().memberCount }} участников</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i class="pi pi-calendar"></i>
+                <span>Создана {{ organization().createdAt | date:'dd.MM.yyyy' }}</span>
               </div>
             </div>
-
-            <!-- Edit Button -->
-            <p-button
-              icon="pi pi-pencil"
-              label="Редактировать"
-              styleClass="p-button-outlined"
-              class="text-blue-600 border-blue-300 hover:bg-blue-50"
-              [style]="{'border-color': '#93c5fd', 'color': '#2563eb'}"
-              >
-            </p-button>
           </div>
+
+          <!-- Edit Button -->
+          <p-button
+            icon="pi pi-pencil"
+            label="Редактировать"
+            styleClass="p-button-outlined w-full md:w-auto">
+          </p-button>
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- Projects Section -->
-    <div class="bg-white rounded-xl shadow-none border border-gray-200">
-      <!-- Header with Add Project Button (if projects exist) -->
-      <div class="p-6 border-b border-gray-200" *ngIf="projects().length > 0">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-2xl font-bold text-gray-900 mb-1">Проекты организации</h2>
-            <p class="text-gray-600">Управление проектами и их настройками</p>
-          </div>
-          <p-button
-            icon="pi pi-plus"
-            label="Добавить проект"
-            (click)="showCreateProjectDialog()">
-          </p-button>
+  <!-- Projects Section -->
+  <div class="w-full bg-white rounded-lg">
+    <!-- Header with Add Project Button (if projects exist) -->
+    <div class="p-4 md:p-6 border-b border-gray-200" *ngIf="projects().length > 0">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-1">Проекты организации</h2>
+          <p class="text-gray-600 text-sm md:text-base">Управление проектами и их настройками</p>
         </div>
+        <p-button
+          icon="pi pi-plus"
+          label="Добавить проект"
+          (click)="showCreateProjectDialog()"
+          class="w-full sm:w-auto">
+        </p-button>
       </div>
+    </div>
 
-      <!-- Empty State (no projects) -->
-      <div class="p-12 text-center" *ngIf="projects().length === 0">
-        <div class="max-w-md mx-auto">
-          <div class="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <i class="pi pi-folder-open text-blue-600 text-3xl"></i>
-          </div>
-          <h3 class="text-xl font-semibold text-gray-900 mb-3">Пока нет проектов</h3>
-          <p class="text-gray-600 mb-8 leading-relaxed">
-            Создайте первый проект для начала работы с базами данных, чатами и скриптами
-          </p>
-          <p-button
-            icon="pi pi-plus"
-            label="Создать первый проект"
-            size="large"
-            (click)="showCreateProjectDialog()"
-            class="bg-blue-600 hover:bg-blue-700 transition-colors shadow-lg">
-          </p-button>
+    <!-- Empty State (no projects) -->
+    <div class="p-8 md:p-12 text-center" *ngIf="projects().length === 0">
+      <div class="w-full">
+        <div class="w-20 h-20 md:w-24 md:h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+          <i class="pi pi-folder-open text-blue-600 text-2xl md:text-3xl"></i>
         </div>
+        <h3 class="text-lg md:text-xl font-semibold text-gray-900 mb-3">Пока нет проектов</h3>
+        <p class="text-gray-600 mb-6 md:mb-8 leading-relaxed text-sm md:text-base">
+          Создайте первый проект для начала работы с базами данных, чатами и скриптами
+        </p>
+        <p-button
+          icon="pi pi-plus"
+          label="Создать первый проект"
+          size="large"
+          (click)="showCreateProjectDialog()"
+          class="w-full sm:w-auto">
+        </p-button>
       </div>
+    </div>
 
-      <!-- Projects Table -->
-      <div class="p-6" *ngIf="projects().length > 0">
-        <p-table
-          [value]="projects()"
-          [tableStyle]="{'min-width': '60rem'}"
-          styleClass="p-datatable-sm"
-          [paginator]="false">
+    <!-- Projects Table -->
+    <div class="p-4 md:p-6 overflow-x-auto" *ngIf="projects().length > 0">
+      <p-table
+        [value]="projects()"
+        [tableStyle]="{'min-width': '800px'}"
+        styleClass="p-datatable-sm"
+        [paginator]="false">
 
-          <ng-template pTemplate="header">
-            <tr>
-              <th class="text-left py-4 px-4 font-semibold text-gray-700 bg-gray-50">Название</th>
-              <th class="text-left py-4 px-4 font-semibold text-gray-700 bg-gray-50">Статус</th>
-              <th class="text-left py-4 px-4 font-semibold text-gray-700 bg-gray-50">Участники</th>
-              <th class="text-left py-4 px-4 font-semibold text-gray-700 bg-gray-50">Статистика</th>
-              <th class="text-center py-4 px-4 font-semibold text-gray-700 bg-gray-50">Действия</th>
-            </tr>
-          </ng-template>
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="text-left py-3 px-3 font-semibold text-gray-700 bg-gray-50">Название</th>
+            <th class="text-left py-3 px-3 font-semibold text-gray-700 bg-gray-50">Статус</th>
+            <th class="text-left py-3 px-3 font-semibold text-gray-700 bg-gray-50">Участники</th>
+            <th class="text-left py-3 px-3 font-semibold text-gray-700 bg-gray-50">Статистика</th>
+            <th class="text-center py-3 px-3 font-semibold text-gray-700 bg-gray-50">Действия</th>
+          </tr>
+        </ng-template>
 
-          <ng-template pTemplate="body" let-project>
-            <tr class="hover:bg-blue-50 transition-colors">
-              <td class="py-4 px-4">
-                <div>
-                  <div class="font-semibold text-gray-900 mb-1">{{ project.name }}</div>
-                  <div class="text-sm text-gray-600">{{ project.description }}</div>
+        <ng-template pTemplate="body" let-project>
+          <tr class="hover:bg-blue-50">
+            <td class="py-3 px-3">
+              <div>
+                <div class="font-semibold text-gray-900 mb-1 text-sm md:text-base">{{ project.name }}</div>
+                <div class="text-xs md:text-sm text-gray-600">{{ project.description }}</div>
+              </div>
+            </td>
+            <td class="py-3 px-3">
+              <p-tag
+                [value]="getStatusLabel(project.status)"
+                [severity]="getStatusSeverity(project.status)"
+                styleClass="text-xs">
+              </p-tag>
+            </td>
+            <td class="py-3 px-3">
+              <p-avatarGroup styleClass="flex -space-x-1">
+                <p-avatar
+                  *ngFor="let member of project.members.slice(0, 3); trackBy: trackByMemberId"
+                  [label]="getInitials(member.name)"
+                  shape="circle"
+                  [style]="{'background-color': getAvatarColor(member.name), 'color': 'white'}"
+                  styleClass="border-2 border-white text-xs">
+                </p-avatar>
+                <p-avatar
+                  *ngIf="project.members.length > 3"
+                  [label]="'+' + (project.members.length - 3)"
+                  shape="circle"
+                  styleClass="bg-gray-400 text-white border-2 border-white text-xs">
+                </p-avatar>
+              </p-avatarGroup>
+            </td>
+            <td class="py-3 px-3">
+              <div class="flex flex-col lg:flex-row lg:gap-4 gap-2 text-xs text-gray-600">
+                <div class="flex items-center gap-1">
+                  <i class="pi pi-database text-blue-600"></i>
+                  <span>{{ project.dbType }}</span>
                 </div>
-              </td>
-              <td class="py-4 px-4">
-                <p-tag
-                  [value]="getStatusLabel(project.status)"
-                  [severity]="getStatusSeverity(project.status)"
-                  styleClass="font-medium">
-                </p-tag>
-              </td>
-              <td class="py-4 px-4">
-                <p-avatarGroup styleClass="flex -space-x-2">
-                  <p-avatar
-                    *ngFor="let member of project.members.slice(0, 3); trackBy: trackByMemberId"
-                    [label]="getInitials(member.name)"
-                    size="normal"
-                    shape="circle"
-                    [style]="{'background-color': getAvatarColor(member.name), 'color': 'white'}"
-                    [pTooltip]="member.name + ' (' + member.role + ')'"
-                    styleClass="border-2 border-white">
-                  </p-avatar>
-                  <p-avatar
-                    *ngIf="project.members.length > 3"
-                    [label]="'+' + (project.members.length - 3)"
-                    size="normal"
-                    shape="circle"
-                    styleClass="bg-gray-400 text-white border-2 border-white">
-                  </p-avatar>
-                </p-avatarGroup>
-              </td>
-              <td class="py-4 px-4">
-                <div class="flex gap-4 text-sm text-gray-600">
-                  <div class="flex items-center gap-1">
-                    <i class="pi pi-database text-blue-600"></i>
-                    <span>{{ project.dbType }}</span>
-                  </div>
-                  <div class="flex items-center gap-1">
-                    <i class="pi pi-comments text-green-600"></i>
-                    <span>{{ project.chatCount }}</span>
-                  </div>
-                  <div class="flex items-center gap-1">
-                    <i class="pi pi-file-code text-purple-600"></i>
-                    <span>{{ project.scriptCount }}</span>
-                  </div>
+                <div class="flex items-center gap-1">
+                  <i class="pi pi-comments text-green-600"></i>
+                  <span>{{ project.chatCount }}</span>
                 </div>
-              </td>
-              <td class="py-4 px-4 text-center">
-                <div class="flex items-center justify-center gap-2">
-                  <p-button
-                    icon="pi pi-pencil"
-                    size="small"
-                    styleClass="p-button-text p-button-rounded p-button-sm text-blue-600 hover:bg-blue-100"
-                    >
-                  </p-button>
-                  <p-button
-                    icon="pi pi-trash"
-                    size="small"
-                    styleClass="p-button-text p-button-rounded p-button-sm text-red-600 hover:bg-red-100"
-                    >
-                  </p-button>
+                <div class="flex items-center gap-1">
+                  <i class="pi pi-file-code text-purple-600"></i>
+                  <span>{{ project.scriptCount }}</span>
                 </div>
-              </td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </div>
+              </div>
+            </td>
+            <td class="py-3 px-3 text-center">
+              <div class="flex items-center justify-center gap-1">
+                <p-button
+                  icon="pi pi-pencil"
+                  size="small"
+                  styleClass="p-button-text p-button-rounded">
+                </p-button>
+                <p-button
+                  icon="pi pi-trash"
+                  size="small"
+                  styleClass="p-button-text p-button-rounded p-button-danger">
+                </p-button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
 
-      <!-- Project Settings Accordion -->
-      <div class="p-6 border-t border-gray-200" *ngIf="projects().length > 0">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">Настройки проектов</h3>
+    <!-- Project Settings Accordion -->
+    <div class="p-4 md:p-6 border-t border-gray-200" *ngIf="projects().length > 0">
+      <h3 class="text-lg font-semibold text-gray-900 mb-4">Настройки проектов</h3>
 
-        <p-accordion styleClass="w-full">
-          <p-accordionTab
-            *ngFor="let project of projects(); trackBy: trackByProjectId"
-            [header]="project.name">
+      <p-accordion styleClass="w-full">
+        <p-accordionTab
+          *ngFor="let project of projects(); trackBy: trackByProjectId"
+          [header]="project.name">
 
-            <div class="bg-blue-50 p-6 rounded-lg border border-blue-200">
-              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="bg-blue-50 p-4 md:p-6 rounded-lg">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
 
-                <!-- Database Settings -->
-                <div class="bg-white p-4 rounded-lg shadow-none">
-                  <h4 class="font-semibold text-blue-800 mb-3 flex items-center gap-2">
-                    <i class="pi pi-database text-blue-600"></i>
-                    База данных
-                  </h4>
-                  <div class="space-y-2 text-sm">
-                    <div class="flex justify-between">
-                      <span class="text-gray-600">Тип:</span>
-                      <span class="font-medium text-blue-800">{{ project.dbType }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                      <span class="text-gray-600">Статус:</span>
-                      <p-tag
-                        value="Подключена"
-                        severity="success"
-                        styleClass="text-xs">
-                      </p-tag>
-                    </div>
+              <!-- Database Settings -->
+              <div class="bg-white p-4 rounded-lg">
+                <h4 class="font-semibold text-blue-800 mb-3 flex items-center gap-2 text-sm md:text-base">
+                  <i class="pi pi-database text-blue-600"></i>
+                  База данных
+                </h4>
+                <div class="space-y-2 text-xs md:text-sm">
+                  <div class="flex justify-between">
+                    <span class="text-gray-600">Тип:</span>
+                    <span class="font-medium text-blue-800">{{ project.dbType }}</span>
                   </div>
-                </div>
-
-                <!-- Chat Settings -->
-                <div class="bg-white p-4 rounded-lg shadow-none">
-                  <h4 class="font-semibold text-blue-800 mb-3 flex items-center gap-2">
-                    <i class="pi pi-comments text-green-600"></i>
-                    Чаты
-                  </h4>
-                  <div class="space-y-2 text-sm">
-                    <div class="flex justify-between">
-                      <span class="text-gray-600">Активных:</span>
-                      <span class="font-medium text-blue-800">{{ project.chatCount }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                      <span class="text-gray-600">Лимит:</span>
-                      <span class="font-medium text-blue-800">Безлимитно</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Scripts Settings -->
-                <div class="bg-white p-4 rounded-lg shadow-none">
-                  <h4 class="font-semibold text-blue-800 mb-3 flex items-center gap-2">
-                    <i class="pi pi-file-code text-purple-600"></i>
-                    Скрипты
-                  </h4>
-                  <div class="space-y-2 text-sm">
-                    <div class="flex justify-between">
-                      <span class="text-gray-600">Всего:</span>
-                      <span class="font-medium text-blue-800">{{ project.scriptCount }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                      <span class="text-gray-600">Выполняется:</span>
-                      <span class="font-medium text-green-600">2</span>
-                    </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600">Статус:</span>
+                    <p-tag
+                      value="Подключена"
+                      severity="success"
+                      styleClass="text-xs">
+                    </p-tag>
                   </div>
                 </div>
               </div>
 
-              <!-- Project Actions -->
-              <p-divider styleClass="my-4"></p-divider>
-              <div class="flex gap-3">
-                <p-button
-                  label="Настроить"
-                  icon="pi pi-cog"
-                  size="small"
-                  styleClass="p-button-outlined text-blue-600 border-blue-300 hover:bg-blue-50">
-                </p-button>
-                <p-button
-                  label="Статистика"
-                  icon="pi pi-chart-line"
-                  size="small"
-                  styleClass="p-button-outlined text-green-600 border-green-300 hover:bg-green-50">
-                </p-button>
+              <!-- Chat Settings -->
+              <div class="bg-white p-4 rounded-lg">
+                <h4 class="font-semibold text-blue-800 mb-3 flex items-center gap-2 text-sm md:text-base">
+                  <i class="pi pi-comments text-green-600"></i>
+                  Чаты
+                </h4>
+                <div class="space-y-2 text-xs md:text-sm">
+                  <div class="flex justify-between">
+                    <span class="text-gray-600">Активных:</span>
+                    <span class="font-medium text-blue-800">{{ project.chatCount }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600">Лимит:</span>
+                    <span class="font-medium text-blue-800">Безлимитно</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Scripts Settings -->
+              <div class="bg-white p-4 rounded-lg">
+                <h4 class="font-semibold text-blue-800 mb-3 flex items-center gap-2 text-sm md:text-base">
+                  <i class="pi pi-file-code text-purple-600"></i>
+                  Скрипты
+                </h4>
+                <div class="space-y-2 text-xs md:text-sm">
+                  <div class="flex justify-between">
+                    <span class="text-gray-600">Всего:</span>
+                    <span class="font-medium text-blue-800">{{ project.scriptCount }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600">Выполняется:</span>
+                    <span class="font-medium text-green-600">2</span>
+                  </div>
+                </div>
               </div>
             </div>
-          </p-accordionTab>
-        </p-accordion>
-      </div>
+
+            <!-- Project Actions -->
+            <p-divider styleClass="my-4"></p-divider>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <p-button
+                label="Настроить"
+                icon="pi pi-cog"
+                size="small"
+                styleClass="p-button-outlined w-full sm:w-auto">
+              </p-button>
+              <p-button
+                label="Статистика"
+                icon="pi pi-chart-line"
+                size="small"
+                styleClass="p-button-outlined w-full sm:w-auto">
+              </p-button>
+            </div>
+          </div>
+        </p-accordionTab>
+      </p-accordion>
     </div>
   </div>
 </div>
@@ -271,11 +262,10 @@
   [closable]="true"
   [draggable]="false"
   [resizable]="false"
-  styleClass="w-full max-w-lg"
-  header="Создание нового проекта"
-  [style]="{'border-radius': '0.75rem'}">
+  styleClass="w-11/12 md:w-full md:max-w-lg"
+  header="Создание нового проекта">
 
-  <form [formGroup]="createProjectForm" (ngSubmit)="createProject()" class="space-y-6">
+  <form [formGroup]="createProjectForm" (ngSubmit)="createProject()" class="space-y-4 md:space-y-6">
     <!-- Project Name -->
     <div>
       <label for="projectName" class="block text-sm font-semibold text-gray-700 mb-2">
@@ -286,10 +276,8 @@
         id="projectName"
         formControlName="name"
         placeholder="Введите название проекта"
-        class="w-full rounded-lg border-gray-300 focus:ring-blue-500 focus:border-blue-500"
-        [style]="{'border-radius': '0.5rem'}"
-        aria-describedby="projectName-help">
-      <small id="projectName-help" class="text-gray-500 text-xs mt-1 block">
+        class="w-full">
+      <small class="text-gray-500 text-xs mt-1 block">
         Уникальное название для идентификации проекта
       </small>
       <div *ngIf="createProjectForm.get('name')?.invalid && createProjectForm.get('name')?.touched"
@@ -304,17 +292,15 @@
         Тип базы данных <span class="text-red-500">*</span>
       </label>
       <p-dropdown
-        id="dbType"
         formControlName="dbType"
+        id="dbType"
         [options]="databaseTypes"
         placeholder="Выберите тип БД"
         optionLabel="label"
         optionValue="value"
-        styleClass="w-full"
-        [style]="{'border-radius': '0.5rem'}"
-        aria-describedby="dbType-help">
+        styleClass="w-full">
       </p-dropdown>
-      <small id="dbType-help" class="text-gray-500 text-xs mt-1 block">
+      <small class="text-gray-500 text-xs mt-1 block">
         Выберите подходящий тип базы данных для проекта
       </small>
     </div>
@@ -330,22 +316,20 @@
         formControlName="description"
         placeholder="Краткое описание проекта (необязательно)"
         rows="3"
-        class="w-full rounded-lg border-gray-300 focus:ring-blue-500 focus:border-blue-500 resize-none"
-        [style]="{'border-radius': '0.5rem'}"
-        aria-describedby="description-help">
+        class="w-full resize-none">
           </textarea>
-      <small id="description-help" class="text-gray-500 text-xs mt-1 block">
+      <small class="text-gray-500 text-xs mt-1 block">
         Опциональное описание назначения проекта
       </small>
     </div>
   </form>
 
   <ng-template pTemplate="footer">
-    <div class="flex justify-end gap-3 pt-4">
+    <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4">
       <p-button
         label="Отмена"
         icon="pi pi-times"
-        styleClass="p-button-outlined text-gray-600 border-gray-300 hover:bg-gray-50"
+        styleClass="p-button-outlined w-full sm:w-auto"
         (click)="hideCreateProjectDialog()">
       </p-button>
       <p-button
@@ -353,7 +337,7 @@
         icon="pi pi-check"
         [disabled]="createProjectForm.invalid || isCreating()"
         [loading]="isCreating()"
-        styleClass="bg-blue-600 hover:bg-blue-700 transition-colors"
+        styleClass="w-full sm:w-auto"
         (click)="createProject()">
       </p-button>
     </div>

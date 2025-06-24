@@ -13,10 +13,7 @@ import { TabViewModule } from 'primeng/tabview';
 import { AvatarModule } from 'primeng/avatar';
 import { AvatarGroupModule } from 'primeng/avatargroup';
 import { InputTextModule } from 'primeng/inputtext';
-import { SkeletonModule } from 'primeng/skeleton';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { TagModule } from 'primeng/tag';
-import { TooltipModule } from 'primeng/tooltip';
 import { DividerModule } from 'primeng/divider';
 
 interface Organization {
@@ -53,7 +50,7 @@ interface DatabaseType {
 }
 
 @Component({
-  selector: 'app-organization-details-page',
+  selector: 'app-organization-by-id',
   standalone: true,
   imports: [
     CommonModule,
@@ -69,15 +66,11 @@ interface DatabaseType {
     AvatarModule,
     AvatarGroupModule,
     InputTextModule,
-    SkeletonModule,
-    ProgressSpinnerModule,
     TagModule,
-    TooltipModule,
     DividerModule
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './organization-by-id.component.html',
-
 })
 export class OrganizationByIdComponent implements OnInit {
   // Signals for reactive state management
