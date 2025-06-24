@@ -30,7 +30,7 @@
       severity="primary">
     </p-button>
     <p-button
-      *ngIf="value === 'tables'"
+      *ngIf="value === 'data-base'"
       (onClick)="toggleDialog()"
       icon="pi pi-table"
       size="small"
@@ -41,7 +41,7 @@
 
 
   <div class="p-3" [ngSwitch]="value">
-    <div class="animate__animated animate__fadeIn" *ngSwitchCase="'tables'">
+    <div class="animate__animated animate__fadeIn" *ngSwitchCase="'data-base'">
       <div class="w-full">
         @if (tables().length === 0) {
           <!-- Empty State -->

@@ -66,11 +66,11 @@ export class ProjectByIdComponent implements OnInit {
     }));
   });
   stateOptions: any[] = [
-    {label: 'Таблицы проекта', value: 'tables'},
+    {label: 'Базы данных', value: 'data-base'},
     {label: 'Скрипты', value: 'scripts'},
     {label: 'AI-чаты', value: 'chats'}
   ] ;
-  value: string = 'tables';
+  value: string = 'data-base';
 
   showDbDialog = signal(false);
   dbConnection = signal({
