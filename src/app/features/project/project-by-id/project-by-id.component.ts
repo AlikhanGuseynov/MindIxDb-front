@@ -19,6 +19,7 @@ import {ProjectService} from '../services/project.service';
 import {Project, ProjectChat, ProjectScript, ProjectTable} from '../models/project.model';
 import {Textarea} from 'primeng/textarea';
 import {SelectButton} from 'primeng/selectbutton';
+import {Password} from 'primeng/password';
 
 @Component({
   selector: 'app-project-by-id',
@@ -36,7 +37,8 @@ import {SelectButton} from 'primeng/selectbutton';
     ConfirmDialogModule,
     SkeletonModule,
     Textarea,
-    SelectButton
+    SelectButton,
+    Password
   ],
   templateUrl: './project-by-id.component.html',
   styleUrl: './project-by-id.component.scss',
@@ -69,6 +71,23 @@ export class ProjectByIdComponent implements OnInit {
     {label: 'AI-чаты', value: 'chats'}
   ] ;
   value: string = 'tables';
+
+  showDbDialog = signal(true);
+  dbConnection = signal({
+    type: '',
+    host: 'localhost',
+    port: '5432',
+    username: '',
+    password: '',
+    database: ''
+  });
+
+  dbTypes = [
+    { label: 'PostgreSQL', value: 'postgresql' },
+    { label: 'MySQL', value: 'mysql' },
+    { label: 'SQLite', value: 'sqlite' },
+    { label: 'SQL Server', value: 'mssql' }
+  ];
   private projectService = signal(new ProjectService());
   private messageService = signal(new MessageService());
   private confirmationService = signal(new ConfirmationService());
@@ -169,5 +188,21 @@ export class ProjectByIdComponent implements OnInit {
     this.tables.set(service.getProjectTables(projectId));
     this.scripts.set(service.getProjectScripts(projectId));
     this.chats.set(service.getProjectChats(projectId));
+  }
+
+
+  hideDbDialog() {
+    this.showDbDialog.set(false);
+  }
+
+  connectDatabase() {
+    // Логика подключения к БД
+    console.log('Connecting to database:', this.dbConnection());
+    this.hideDbDialog();
+  }
+
+  isDbFormValid(): boolean {
+    const conn = this.dbConnection();
+    return !!(conn.type && conn.host && conn.username && conn.database);
   }
 }

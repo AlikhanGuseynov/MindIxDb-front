@@ -122,4 +122,6 @@ export class ProjectService {
   deleteTable(id: string) {
     this.mockTables.update(tables => tables.filter(t => t.id !== id));
   }
+
+
 }

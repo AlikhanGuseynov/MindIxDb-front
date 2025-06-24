@@ -306,6 +306,111 @@
     </ng-template>
   </p-dialog>
 
+  <!-- Database Connection Dialog -->
+  <p-dialog
+    [(visible)]="showDbDialog"
+    header="Подключение к базе данных"
+    [modal]="true"
+    [style]="{width: '50vw', maxWidth: '800px'}"
+    [closable]="true">
+
+    <div class="grid gap-4 md:grid-cols-2 p-4">
+      <!-- Database Type -->
+      <div class="md:col-span-2">
+        <label for="dbType" class="block text-sm font-medium text-gray-700 mb-1">
+          Тип базы данных
+        </label>
+        <p-dropdown
+          id="dbType"
+          [options]="dbTypes"
+          placeholder="Выберите тип базы"
+          optionLabel="label"
+          optionValue="value"
+          class="w-full">
+        </p-dropdown>
+      </div>
+
+      <!-- Host -->
+      <div>
+        <label for="dbHost" class="block text-sm font-medium text-gray-700 mb-1">
+          Хост
+        </label>
+        <input
+          pInputText
+          id="dbHost"
+          placeholder="localhost"
+          class="w-full">
+      </div>
+
+      <!-- Port -->
+      <div>
+        <label for="dbPort" class="block text-sm font-medium text-gray-700 mb-1">
+          Порт
+        </label>
+        <input
+          pInputText
+          id="dbPort"
+          placeholder="5432"
+          class="w-full">
+      </div>
+
+      <!-- Username -->
+      <div>
+        <label for="dbUsername" class="block text-sm font-medium text-gray-700 mb-1">
+          Имя пользователя
+        </label>
+        <input
+          pInputText
+          id="dbUsername"
+          placeholder="postgres"
+          class="w-full">
+      </div>
+
+      <!-- Password -->
+      <div>
+        <label for="dbPassword" class="block text-sm font-medium text-gray-700 mb-1">
+          Пароль
+        </label>
+        <p-password
+          id="dbPassword"
+          placeholder="Введите пароль"
+          [toggleMask]="true"
+          [feedback]="false"
+          class="w-full">
+        </p-password>
+      </div>
+
+      <!-- Database Name -->
+      <div class="md:col-span-2">
+        <label for="dbName" class="block text-sm font-medium text-gray-700 mb-1">
+          Название базы данных
+        </label>
+        <input
+          pInputText
+          id="dbName"
+          placeholder="my_database"
+          class="w-full">
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="flex gap-2 justify-end">
+        <p-button
+          label="Отмена"
+          severity="secondary"
+          (onClick)="hideDbDialog()">
+        </p-button>
+        <p-button
+          label="Подключить"
+          severity="primary"
+          (onClick)="connectDatabase()"
+          [disabled]="!isDbFormValid()">
+        </p-button>
+      </div>
+    </ng-template>
+  </p-dialog>
+
+
   <!-- Toast -->
   <p-toast></p-toast>
 
