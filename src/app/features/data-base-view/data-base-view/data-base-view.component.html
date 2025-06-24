@@ -1,29 +1,26 @@
-<div class="w-full min-h-screen bg-gray-50 p-4">
+<div class="w-full bg-gray-50 p-4">
   <!-- Header -->
-  <div class="flex justify-between items-center p-4 bg-blue-50 rounded-xl mb-6">
+  <div class="flex justify-between items-center p-4 bg-blue-50 rounded-xl mb-3">
     <div>
-      <h1 class="text-2xl font-bold text-blue-900">Конструктор сценариев</h1>
-      <p class="text-blue-700 text-sm mt-1">Создание автоматизированных рабочих процессов</p>
     </div>
     <div class="flex gap-2 flex-wrap">
       <p-button
-        label="Добавить узел"
-        severity="primary"
-        icon="pi pi-plus"
-        size="small"
-        (onClick)="showAddNodeDialog()">
-      </p-button>
-      <p-button
-        label="Очистить"
+        label="Скрыть"
         severity="danger"
-        icon="pi pi-trash"
+        icon="pi pi-save"
         size="small"
-        [outlined]="true"
-        (onClick)="clearWorkflow()">
+        (onClick)="saveWorkflow()">
       </p-button>
       <p-button
         label="Сохранить"
         severity="primary"
+        icon="pi pi-save"
+        size="small"
+        (onClick)="saveWorkflow()">
+      </p-button>
+      <p-button
+        label="Опубликовать"
+        severity="success"
         icon="pi pi-save"
         size="small"
         (onClick)="saveWorkflow()">
@@ -114,74 +111,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Add Node Dialog -->
-  <p-dialog
-    [(visible)]="showNodeDialog"
-    header="Создание узла"
-    [modal]="true"
-    [style]="{width: '50vw', maxWidth: '600px'}"
-    [closable]="true">
-
-    <div class="space-y-4">
-      <!-- Node Name -->
-      <div>
-        <label for="nodeName" class="block text-sm font-medium text-gray-700 mb-1">
-          Название узла
-        </label>
-        <input
-          pInputText
-          id="nodeName"
-          placeholder="Введите название узла"
-          class="w-full">
-      </div>
-
-      <!-- Node Type -->
-      <div>
-        <label for="nodeType" class="block text-sm font-medium text-gray-700 mb-1">
-          Тип узла
-        </label>
-        <p-dropdown
-          id="nodeType"
-          [options]="nodeTypes"
-          placeholder="Выберите тип узла"
-          optionLabel="label"
-          optionValue="value"
-          class="w-full">
-        </p-dropdown>
-      </div>
-
-      <!-- Parameters -->
-      <div>
-        <label for="nodeParams" class="block text-sm font-medium text-gray-700 mb-1">
-          Дополнительные параметры
-        </label>
-        <textarea
-          pInputTextarea
-          id="nodeParams"
-          placeholder='{"timeout": 30, "retries": 3}'
-          [rows]="4"
-          class="w-full font-mono text-sm">
-            </textarea>
-      </div>
-    </div>
-
-    <ng-template pTemplate="footer">
-      <div class="flex gap-2 justify-end">
-        <p-button
-          label="Отмена"
-          severity="secondary"
-          (onClick)="hideNodeDialog()">
-        </p-button>
-        <p-button
-          label="Создать"
-          severity="primary"
-          (onClick)="createNode()"
-          [disabled]="!newNode().name || !newNode().type">
-        </p-button>
-      </div>
-    </ng-template>
-  </p-dialog>
 
   <!-- Toast -->
   <p-toast></p-toast>

@@ -41,13 +41,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
   private messageService = signal(new MessageService());
 
   selectedNode = signal<WorkflowNode | null>(null);
-  showNodeDialog = signal(false);
 
-  newNode = signal({
-    name: '',
-    type: '',
-    parameters: '{\n  "key": "value"\n}'
-  });
 
   nodeTypes = [
     { label: 'Начало процесса', value: 'start' },
@@ -70,45 +64,6 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
     // editor.start();
 
     console.log('Drawflow container ready:', this.drawflowContainer.nativeElement);
-  }
-
-  showAddNodeDialog() {
-    this.newNode.set({
-      name: '',
-      type: '',
-      parameters: '{\n  "key": "value"\n}'
-    });
-    this.showNodeDialog.set(true);
-  }
-
-  hideNodeDialog() {
-    this.showNodeDialog.set(false);
-  }
-
-  createNode() {
-    const node = this.newNode();
-
-    // TODO: Добавить узел в Drawflow
-    console.log('Creating node:', node);
-
-    this.hideNodeDialog();
-    this.messageService().add({
-      severity: 'success',
-      summary: 'Успешно',
-      detail: 'Узел создан'
-    });
-  }
-
-  clearWorkflow() {
-    // TODO: Очистить все узлы в Drawflow
-    console.log('Clearing workflow');
-
-    this.selectedNode.set(null);
-    this.messageService().add({
-      severity: 'info',
-      summary: 'Очищено',
-      detail: 'Рабочая область очищена'
-    });
   }
 
   saveWorkflow() {
@@ -136,8 +91,4 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
     }
   }
 
-  // TODO: Методы для работы с Drawflow
-  // selectNode(nodeId: string) { ... }
-  // updateNodeInDrawflow(node: WorkflowNode) { ... }
-  // addNodeToDrawflow(node: WorkflowNode) { ... }
 }
