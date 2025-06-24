@@ -45,7 +45,6 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
   editor!: Drawflow;
 
   ngOnInit() {
-    // Component initialization
   }
 
   ngAfterViewInit() {
@@ -74,9 +73,6 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
   }
 
   saveWorkflow() {
-    // TODO: Сохранить текущий workflow
-    console.log('Saving workflow');
-
     this.messageService().add({
       severity: 'success',
       summary: 'Сохранено',
@@ -87,9 +83,6 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
   saveNodeChanges() {
     const node = this.selectedNode();
     if (node) {
-      // TODO: Обновить узел в Drawflow
-      console.log('Saving node changes:', node);
-
       this.messageService().add({
         severity: 'success',
         summary: 'Обновлено',
