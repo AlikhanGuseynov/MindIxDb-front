@@ -11,6 +11,8 @@
 
 .router-outlet-wrapper {
   width: 100%;
+  height: calc(100vh - 69px);
+  overflow: auto;
 }
 
 .side-bar-wrapper {
