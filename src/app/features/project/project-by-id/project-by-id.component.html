@@ -1,4 +1,4 @@
-<div class="w-full bg-white">
+<div class="w-full bg-white ">
   <!-- Project Header -->
   <div class="flex justify-between items-center p-4 bg-blue-50 rounded-xl m-3 mb-6">
     <div>
@@ -25,7 +25,7 @@
 
 
   <div class="p-3" [ngSwitch]="value">
-    <div *ngSwitchCase="'tables'">
+    <div class="animate__animated animate__fadeIn" *ngSwitchCase="'tables'">
       <div class="w-full">
         @if (tables().length === 0) {
           <!-- Empty State -->
@@ -102,7 +102,7 @@
         }
       </div>
     </div>
-    <div *ngSwitchCase="'scripts'">
+    <div class="animate__animated animate__fadeIn" *ngSwitchCase="'scripts'">
       <div class="w-full">
         @if (scripts().length === 0) {
           <!-- Empty State -->
@@ -182,7 +182,7 @@
         </div>
       </div>
     </div>
-    <div *ngSwitchCase="'chats'">
+    <div class="animate__animated animate__fadeIn" *ngSwitchCase="'chats'">
       <div class="w-full">
         @if (chats().length === 0) {
           <!-- Empty State -->
@@ -200,7 +200,7 @@
           <!-- Chats Grid -->
           <div class="grid md:grid-cols-2 gap-4">
             @for (chat of chats(); track chat.id) {
-              <div class="border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+              <div class="border border-gray-200 rounded-lg p-4">
                 <div class="flex justify-between items-start mb-3">
                   <h3 class="font-semibold text-blue-900 truncate mr-2">{{ chat.name }}</h3>
                   <span class="text-xs px-2 py-1 rounded-full"
