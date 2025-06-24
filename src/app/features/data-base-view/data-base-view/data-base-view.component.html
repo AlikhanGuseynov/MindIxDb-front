@@ -1,1 +1,188 @@
-<p>data-base-view works!</p>
+<div class="w-full min-h-screen bg-gray-50 p-4">
+  <!-- Header -->
+  <div class="flex justify-between items-center p-4 bg-blue-50 rounded-xl mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-blue-900">Конструктор сценариев</h1>
+      <p class="text-blue-700 text-sm mt-1">Создание автоматизированных рабочих процессов</p>
+    </div>
+    <div class="flex gap-2 flex-wrap">
+      <p-button
+        label="Добавить узел"
+        severity="primary"
+        icon="pi pi-plus"
+        size="small"
+        (onClick)="showAddNodeDialog()">
+      </p-button>
+      <p-button
+        label="Очистить"
+        severity="danger"
+        icon="pi pi-trash"
+        size="small"
+        [outlined]="true"
+        (onClick)="clearWorkflow()">
+      </p-button>
+      <p-button
+        label="Сохранить"
+        severity="primary"
+        icon="pi pi-save"
+        size="small"
+        (onClick)="saveWorkflow()">
+      </p-button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="flex gap-4 h-[80vh]">
+    <!-- Workflow Canvas -->
+    <div class="flex-1">
+      <div
+        #drawflowContainer
+        id="drawflow"
+        class="w-full h-full bg-white border border-blue-100 rounded-xl overflow-hidden relative">
+        <!-- Drawflow will be initialized here -->
+        <div class="absolute inset-0 flex items-center justify-center text-blue-400">
+          <div class="text-center">
+            <i class="pi pi-sitemap text-6xl mb-4"></i>
+            <p class="text-lg font-medium">Рабочая область конструктора</p>
+            <p class="text-sm mt-2">Добавьте узлы для создания сценария</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="w-full md:w-1/4 p-4 bg-blue-50 rounded-xl shadow-sm" [class.hidden]="!selectedNode()">
+      <div class="space-y-4">
+        <h3 class="text-lg font-semibold text-blue-900">Свойства узла</h3>
+
+        @if (selectedNode()) {
+          <div class="space-y-3">
+            <!-- Node Name -->
+            <div>
+              <label class="block text-sm font-medium text-blue-700 mb-1">
+                Название узла
+              </label>
+              <input
+                pInputText
+                [(ngModel)]="selectedNode()!.name"
+                class="w-full text-sm">
+            </div>
+
+            <!-- Node Type -->
+            <div>
+              <label class="block text-sm font-medium text-blue-700 mb-1">
+                Тип узла
+              </label>
+              <p-dropdown
+                [(ngModel)]="selectedNode()!.type"
+                [options]="nodeTypes"
+                optionLabel="label"
+                optionValue="value"
+                class="w-full">
+              </p-dropdown>
+            </div>
+
+            <!-- Parameters -->
+            <div>
+              <label class="block text-sm font-medium text-blue-700 mb-1">
+                Параметры (JSON)
+              </label>
+              <textarea
+                pInputTextarea
+                [(ngModel)]="selectedNode()!.parameters"
+                [rows]="6"
+                class="w-full text-sm font-mono"
+                placeholder='{"key": "value"}'>
+                  </textarea>
+            </div>
+
+            <!-- Save Button -->
+            <p-button
+              label="Сохранить изменения"
+              severity="primary"
+              size="small"
+              class="w-full"
+              (onClick)="saveNodeChanges()">
+            </p-button>
+          </div>
+        } @else {
+          <div class="text-center py-8">
+            <i class="pi pi-info-circle text-4xl text-blue-300 mb-3"></i>
+            <p class="text-blue-600 text-sm">Выберите узел для редактирования</p>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Node Dialog -->
+  <p-dialog
+    [(visible)]="showNodeDialog"
+    header="Создание узла"
+    [modal]="true"
+    [style]="{width: '50vw', maxWidth: '600px'}"
+    [closable]="true">
+
+    <div class="space-y-4">
+      <!-- Node Name -->
+      <div>
+        <label for="nodeName" class="block text-sm font-medium text-gray-700 mb-1">
+          Название узла
+        </label>
+        <input
+          pInputText
+          id="nodeName"
+          placeholder="Введите название узла"
+          class="w-full">
+      </div>
+
+      <!-- Node Type -->
+      <div>
+        <label for="nodeType" class="block text-sm font-medium text-gray-700 mb-1">
+          Тип узла
+        </label>
+        <p-dropdown
+          id="nodeType"
+          [options]="nodeTypes"
+          placeholder="Выберите тип узла"
+          optionLabel="label"
+          optionValue="value"
+          class="w-full">
+        </p-dropdown>
+      </div>
+
+      <!-- Parameters -->
+      <div>
+        <label for="nodeParams" class="block text-sm font-medium text-gray-700 mb-1">
+          Дополнительные параметры
+        </label>
+        <textarea
+          pInputTextarea
+          id="nodeParams"
+          placeholder='{"timeout": 30, "retries": 3}'
+          [rows]="4"
+          class="w-full font-mono text-sm">
+            </textarea>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="flex gap-2 justify-end">
+        <p-button
+          label="Отмена"
+          severity="secondary"
+          (onClick)="hideNodeDialog()">
+        </p-button>
+        <p-button
+          label="Создать"
+          severity="primary"
+          (onClick)="createNode()"
+          [disabled]="!newNode().name || !newNode().type">
+        </p-button>
+      </div>
+    </ng-template>
+  </p-dialog>
+
+  <!-- Toast -->
+  <p-toast></p-toast>
+</div>
