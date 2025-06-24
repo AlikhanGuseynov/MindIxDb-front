@@ -1,7 +1,7 @@
 import { Component, OnInit, AfterViewInit, ChangeDetectionStrategy, signal, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-
+import Drawflow from 'drawflow';
 // PrimeNG imports
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
@@ -34,6 +34,7 @@ interface WorkflowNode {
   ],
   providers: [MessageService],
   templateUrl: './data-base-view.component.html',
+  styleUrls: ['./data-base-view.component.scss']
 })
 export class DataBaseViewComponent implements OnInit, AfterViewInit {
   @ViewChild('drawflowContainer', { static: true }) drawflowContainer!: ElementRef;
@@ -41,29 +42,35 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
   private messageService = signal(new MessageService());
 
   selectedNode = signal<WorkflowNode | null>(null);
-
-
-  nodeTypes = [
-    { label: 'Начало процесса', value: 'start' },
-    { label: 'Условие', value: 'condition' },
-    { label: 'Действие', value: 'action' },
-    { label: 'SQL запрос', value: 'sql' },
-    { label: 'HTTP запрос', value: 'http' },
-    { label: 'Отправка email', value: 'email' },
-    { label: 'Задержка', value: 'delay' },
-    { label: 'Завершение', value: 'end' }
-  ];
+  editor!: Drawflow;
 
   ngOnInit() {
     // Component initialization
   }
 
   ngAfterViewInit() {
-    // TODO: Инициализация Drawflow внутри #drawflowContainer
-    // const editor = new Drawflow(this.drawflowContainer.nativeElement);
-    // editor.start();
-
-    console.log('Drawflow container ready:', this.drawflowContainer.nativeElement);
+    this.editor = new Drawflow(this.drawflowContainer.nativeElement);
+    this.editor.start();
+    this.editor.import({
+      drawflow: {
+        Home: {
+          data: {
+            1: {
+              id: 1,
+              name: 'myNode',
+              data: {},
+              class: 'my-node',
+              html: '<div>Example</div>',
+              typenode: false,
+              inputs: {},
+              outputs: {},
+              pos_x: 200,
+              pos_y: 150
+            }
+          }
+        }
+      }
+    });
   }
 
   saveWorkflow() {

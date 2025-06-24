@@ -5,25 +5,25 @@
     </div>
     <div class="flex gap-2 flex-wrap">
       <p-button
+        (onClick)="saveWorkflow()"
+        icon="pi pi-save"
         label="Скрыть"
         severity="danger"
-        icon="pi pi-save"
-        size="small"
-        (onClick)="saveWorkflow()">
+        size="small">
       </p-button>
       <p-button
+        (onClick)="saveWorkflow()"
+        icon="pi pi-save"
         label="Сохранить"
         severity="primary"
-        icon="pi pi-save"
-        size="small"
-        (onClick)="saveWorkflow()">
+        size="small">
       </p-button>
       <p-button
+        (onClick)="saveWorkflow()"
+        icon="pi pi-save"
         label="Опубликовать"
         severity="success"
-        icon="pi pi-save"
-        size="small"
-        (onClick)="saveWorkflow()">
+        size="small">
       </p-button>
     </div>
   </div>
@@ -33,22 +33,13 @@
     <!-- Workflow Canvas -->
     <div class="flex-1">
       <div
-        #drawflowContainer
-        id="drawflow"
         class="w-full h-full bg-white border border-blue-100 rounded-xl overflow-hidden relative">
-        <!-- Drawflow will be initialized here -->
-        <div class="absolute inset-0 flex items-center justify-center text-blue-400">
-          <div class="text-center">
-            <i class="pi pi-sitemap text-6xl mb-4"></i>
-            <p class="text-lg font-medium">Рабочая область конструктора</p>
-            <p class="text-sm mt-2">Добавьте узлы для создания сценария</p>
-          </div>
-        </div>
+        <div #drawflowContainer id="drawflow" class="drawflow"  style="height: 100vh; width: 100%;"></div>
       </div>
     </div>
 
     <!-- Right Panel -->
-    <div class="w-full md:w-1/4 p-4 bg-blue-50 rounded-xl shadow-sm" [class.hidden]="!selectedNode()">
+    <div [class.hidden]="!selectedNode()" class="w-full md:w-1/4 p-4 bg-blue-50 rounded-xl shadow-sm">
       <div class="space-y-4">
         <h3 class="text-lg font-semibold text-blue-900">Свойства узла</h3>
 
@@ -63,20 +54,6 @@
                 pInputText
                 [(ngModel)]="selectedNode()!.name"
                 class="w-full text-sm">
-            </div>
-
-            <!-- Node Type -->
-            <div>
-              <label class="block text-sm font-medium text-blue-700 mb-1">
-                Тип узла
-              </label>
-              <p-dropdown
-                [(ngModel)]="selectedNode()!.type"
-                [options]="nodeTypes"
-                optionLabel="label"
-                optionValue="value"
-                class="w-full">
-              </p-dropdown>
             </div>
 
             <!-- Parameters -->

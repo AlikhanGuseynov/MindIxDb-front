@@ -34,7 +34,8 @@
             ],
             "styles": [
               "node_modules/animate.css/animate.min.css",
-              "src/styles.scss"
+              "src/styles.scss",
+              "node_modules/drawflow/dist/drawflow.min.css"
             ],
             "scripts": []
           },
