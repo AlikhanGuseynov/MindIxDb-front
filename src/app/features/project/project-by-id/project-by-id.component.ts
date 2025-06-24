@@ -72,7 +72,7 @@ export class ProjectByIdComponent implements OnInit {
   ] ;
   value: string = 'tables';
 
-  showDbDialog = signal(true);
+  showDbDialog = signal(false);
   dbConnection = signal({
     type: '',
     host: 'localhost',
@@ -110,6 +110,10 @@ export class ProjectByIdComponent implements OnInit {
       lastUpdate: new Date()
     });
     this.showScriptDialog.set(true);
+  }
+
+  toggleDialog() {
+    this.showDbDialog.update(v => !v);
   }
 
   hideScriptDialog() {
