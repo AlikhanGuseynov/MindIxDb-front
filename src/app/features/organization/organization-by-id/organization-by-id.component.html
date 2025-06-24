@@ -41,11 +41,10 @@
   <!-- Projects Section -->
   <div class="w-full bg-white rounded-lg">
     <!-- Header with Add Project Button (if projects exist) -->
-    <div class="p-4 md:p-6 border-b border-gray-200" *ngIf="projects().length > 0">
+    <div class="p-4 md:p-4 border-b border-gray-200" *ngIf="projects().length > 0">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 class="text-xl md:text-2xl font-bold text-gray-900 mb-1">Проекты организации</h2>
-          <p class="text-gray-600 text-sm md:text-base">Управление проектами и их настройками</p>
         </div>
         <p-button
           icon="pi pi-plus"
@@ -99,14 +98,13 @@
             <td class="py-3 px-3">
               <div>
                 <div class="font-semibold text-gray-900 mb-1 text-sm md:text-base">{{ project.name }}</div>
-                <div class="text-xs md:text-sm text-gray-600">{{ project.description }}</div>
               </div>
             </td>
             <td class="py-3 px-3">
               <p-tag
                 [value]="getStatusLabel(project.status)"
                 [severity]="getStatusSeverity(project.status)"
-                styleClass="text-xs">
+                styleClass="font-medium">
               </p-tag>
             </td>
             <td class="py-3 px-3">
