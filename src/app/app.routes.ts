@@ -28,11 +28,15 @@ export const routes: Routes = [
       },
       {
         path: 'organization/:id',
-        loadComponent: () => import('./features/organization/organization-by-id/organization-by-id.component').then(com => com.OrganizationByIdComponent)
+        loadComponent: () => import('./features/organization/organization-by-id/organization-by-id.component').then(com => com.OrganizationByIdComponent),
       },
       {
-        path: 'organization/:id/project/:id',
+        path: 'organization/:id/project/:project-id',
         loadComponent: () => import('./features/project/project-by-id/project-by-id.component').then(com => com.ProjectByIdComponent)
+      },
+      {
+        path: 'organization/:id/data-base/:data-base-id',
+        loadComponent: () => import('./features/data-base-view/data-base-view/data-base-view.component').then(com => com.DataBaseViewComponent)
       }
     ]
   }
