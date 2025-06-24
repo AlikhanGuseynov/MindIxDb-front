@@ -1,1 +1,309 @@
-<p>project-by-id works!</p>
+<div class="w-full min-h-screen bg-white">
+  <!-- Project Header -->
+  <div class="flex justify-between items-center p-4 bg-blue-50 rounded-xl m-3 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-blue-900">{{ project()?.name }}</h1>
+      <p class="text-blue-700 text-sm mt-1">{{ project()?.description }}</p>
+    </div>
+    <p-button
+      label="Редактировать"
+      severity="primary"
+      icon="pi pi-pencil"
+      size="small">
+    </p-button>
+  </div>
+
+  <!-- Tabs -->
+  <p-tabView>
+    <!-- Tables Tab -->
+    <p-tabPanel header="Таблицы проекта">
+      <div class="w-full">
+        @if (tables().length === 0) {
+          <!-- Empty State -->
+          <div class="text-center py-16">
+            <i class="pi pi-table text-6xl text-blue-300 mb-4"></i>
+            <h3 class="text-xl font-semibold text-blue-900 mb-2">Нет таблиц в проекте</h3>
+            <p class="text-blue-600 mb-6">Создайте первую таблицу для начала работы</p>
+            <p-button
+              label="Создать таблицу"
+              severity="primary"
+              icon="pi pi-plus">
+            </p-button>
+          </div>
+        } @else {
+          <!-- Tables Table -->
+          <div class="overflow-x-auto">
+            <p-table [value]="tables()" [tableStyle]="{'min-width': '50rem'}" styleClass="p-datatable-sm">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th class="text-sm font-semibold text-blue-900">Название таблицы</th>
+                  <th class="text-sm font-semibold text-blue-900 text-center">Количество строк</th>
+                  <th class="text-sm font-semibold text-blue-900 text-center">Последнее обновление</th>
+                  <th class="text-sm font-semibold text-blue-900 text-center">Привязанные скрипты</th>
+                  <th class="text-sm font-semibold text-blue-900 text-center">Действия</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-table>
+                <tr>
+                  <td class="font-mono text-sm">{{ table.name }}</td>
+                  <td class="text-center text-sm">{{ table.rowCount | number }}</td>
+                  <td class="text-center text-sm">{{ table.lastUpdate | date:'dd.MM.yyyy HH:mm' }}</td>
+                  <td class="text-center text-sm">
+                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">
+                          {{ table.linkedScriptsCount }}
+                        </span>
+                  </td>
+                  <td class="text-center">
+                    <div class="flex gap-2 justify-center flex-wrap">
+                      <p-button
+                        icon="pi pi-eye"
+                        severity="secondary"
+                        size="small"
+                        [text]="true"
+                        pTooltip="Посмотреть схему">
+                      </p-button>
+                      <p-button
+                        icon="pi pi-pencil"
+                        severity="secondary"
+                        size="small"
+                        [text]="true"
+                        pTooltip="Изменить">
+                      </p-button>
+                      <p-button
+                        icon="pi pi-comments"
+                        severity="secondary"
+                        size="small"
+                        [text]="true"
+                        pTooltip="Открыть чат и анализ">
+                      </p-button>
+                      <p-button
+                        icon="pi pi-trash"
+                        severity="danger"
+                        size="small"
+                        [text]="true"
+                        pTooltip="Удалить"
+                        (onClick)="confirmDeleteTable(table.id)">
+                      </p-button>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        }
+      </div>
+    </p-tabPanel>
+
+    <!-- Scripts Tab -->
+    <p-tabPanel header="Скрипты">
+      <div class="w-full">
+        <!-- Add Script Button -->
+        <div class="flex justify-end mb-4">
+          <p-button
+            label="Добавить скрипт"
+            severity="primary"
+            icon="pi pi-plus"
+            (onClick)="showAddScriptDialog()">
+          </p-button>
+        </div>
+
+        @if (scripts().length === 0) {
+          <!-- Empty State -->
+          <div class="text-center py-16">
+            <i class="pi pi-code text-6xl text-blue-300 mb-4"></i>
+            <h3 class="text-xl font-semibold text-blue-900 mb-2">Нет скриптов в проекте</h3>
+            <p class="text-blue-600 mb-6">Создайте первый скрипт для автоматизации работы</p>
+          </div>
+        } @else {
+          <!-- Scripts Table -->
+          <div class="overflow-x-auto">
+            <p-table [value]="scripts()" [tableStyle]="{'min-width': '50rem'}" styleClass="p-datatable-sm">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th class="text-sm font-semibold text-blue-900">Название скрипта</th>
+                  <th class="text-sm font-semibold text-blue-900">Описание</th>
+                  <th class="text-sm font-semibold text-blue-900 text-center">Привязанная таблица</th>
+                  <th class="text-sm font-semibold text-blue-900 text-center">Последнее обновление</th>
+                  <th class="text-sm font-semibold text-blue-900 text-center">Действия</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-script>
+                <tr>
+                  <td class="text-sm font-semibold">{{ script.name }}</td>
+                  <td class="text-sm max-w-xs">
+                    <span class="truncate block">{{ script.description }}</span>
+                  </td>
+                  <td class="text-center text-sm">
+                    @if (script.linkedTableName) {
+                      <span class="font-mono bg-gray-100 px-2 py-1 rounded text-xs">
+                            {{ script.linkedTableName }}
+                          </span>
+                    } @else {
+                      <span class="text-gray-400 text-xs">Нет</span>
+                    }
+                  </td>
+                  <td class="text-center text-sm">{{ script.lastUpdate | date:'dd.MM.yyyy HH:mm' }}</td>
+                  <td class="text-center">
+                    <div class="flex gap-2 justify-center flex-wrap">
+                      <p-button
+                        icon="pi pi-pencil"
+                        severity="secondary"
+                        size="small"
+                        [text]="true"
+                        pTooltip="Редактировать">
+                      </p-button>
+                      <p-button
+                        icon="pi pi-play"
+                        severity="success"
+                        size="small"
+                        [text]="true"
+                        pTooltip="Выполнить">
+                      </p-button>
+                      <p-button
+                        icon="pi pi-trash"
+                        severity="danger"
+                        size="small"
+                        [text]="true"
+                        pTooltip="Удалить"
+                        (onClick)="confirmDeleteScript(script.id)">
+                      </p-button>
+                    </div>
+                  </td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </div>
+        }
+      </div>
+    </p-tabPanel>
+
+    <!-- AI Chats Tab -->
+    <p-tabPanel header="AI-чаты">
+      <div class="w-full">
+        @if (chats().length === 0) {
+          <!-- Empty State -->
+          <div class="text-center py-16">
+            <i class="pi pi-comments text-6xl text-blue-300 mb-4"></i>
+            <h3 class="text-xl font-semibold text-blue-900 mb-2">Нет AI-чатов</h3>
+            <p class="text-blue-600 mb-6">Создайте чат для анализа данных и обсуждений</p>
+            <p-button
+              label="Создать чат"
+              severity="primary"
+              icon="pi pi-plus">
+            </p-button>
+          </div>
+        } @else {
+          <!-- Chats Grid -->
+          <div class="grid md:grid-cols-2 gap-4">
+            @for (chat of chats(); track chat.id) {
+              <div class="border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+                <div class="flex justify-between items-start mb-3">
+                  <h3 class="font-semibold text-blue-900 truncate mr-2">{{ chat.name }}</h3>
+                  <span class="text-xs px-2 py-1 rounded-full"
+                        [class]="getAccessTypeClass(chat.accessType)">
+                        {{ chat.accessType }}
+                      </span>
+                </div>
+                <div class="flex justify-between items-center text-sm text-gray-600 mb-3">
+                  <span>{{ chat.messageCount }} сообщений</span>
+                  <span>{{ chat.createdAt | date:'dd.MM.yyyy' }}</span>
+                </div>
+                <p-button
+                  label="Открыть чат"
+                  severity="primary"
+                  size="small"
+                  [outlined]="true"
+                  class="w-full">
+                </p-button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </p-tabPanel>
+  </p-tabView>
+
+  <!-- Add Script Dialog -->
+  <p-dialog
+    [(visible)]="showScriptDialog"
+    header="Создание скрипта"
+    [modal]="true"
+    [style]="{width: '50vw', maxWidth: '800px'}"
+    [closable]="true">
+    <div class="flex flex-col gap-4">
+      <!-- Script Name -->
+      <div>
+        <label for="scriptName" class="block text-sm font-medium text-gray-700 mb-1">
+          Название скрипта
+        </label>
+        <input
+          pInputText
+          id="scriptName"
+          placeholder="Введите название скрипта"
+          class="w-full">
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label for="scriptDescription" class="block text-sm font-medium text-gray-700 mb-1">
+          Описание
+        </label>
+        <textarea
+          pInputTextarea
+          id="scriptDescription"
+          placeholder="Опишите, что делает этот скрипт"
+          [rows]="3"
+          class="w-full block text-sm font-medium text-gray-700 mb-1"></textarea>
+      </div>
+
+      <!-- Table Selection -->
+      <div>
+        <label for="linkedTable" class="block text-sm font-medium text-gray-700 mb-1">
+          Привязанная таблица
+        </label>
+        <p-dropdown
+          [options]="tableOptions()"
+          id="linkedTable"
+          placeholder="Выберите таблицу"
+          optionLabel="label"
+          optionValue="value"
+          class="w-full">
+        </p-dropdown>
+      </div>
+
+      <!-- SQL Code -->
+      <div>
+        <label for="sqlCode" class="block text-sm font-medium text-gray-700 mb-1">
+          SQL-код
+        </label>
+        <textarea
+          id="sqlCode"
+          placeholder="SELECT * FROM users WHERE created_at > now() - interval '7 days';"
+          class="w-full bg-gray-100 border p-3 rounded-md resize-y min-h-[200px] font-mono text-sm"
+          rows="8"></textarea>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="flex gap-2 justify-end">
+        <p-button
+          label="Отмена"
+          severity="secondary"
+          (onClick)="hideScriptDialog()">
+        </p-button>
+        <p-button
+          label="Создать"
+          severity="primary"
+          (onClick)="createScript()"
+          [disabled]="!newScript().name || !newScript().sqlCode">
+        </p-button>
+      </div>
+    </ng-template>
+  </p-dialog>
+
+  <!-- Toast -->
+  <p-toast></p-toast>
+
+  <!-- Confirm Dialog -->
+  <p-confirmDialog></p-confirmDialog>
+</div>

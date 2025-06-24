@@ -29,6 +29,10 @@ export const routes: Routes = [
       {
         path: 'organization/:id',
         loadComponent: () => import('./features/organization/organization-by-id/organization-by-id.component').then(com => com.OrganizationByIdComponent)
+      },
+      {
+        path: 'organization/:id/project/:id',
+        loadComponent: () => import('./features/project/project-by-id/project-by-id.component').then(com => com.ProjectByIdComponent)
       }
     ]
   }

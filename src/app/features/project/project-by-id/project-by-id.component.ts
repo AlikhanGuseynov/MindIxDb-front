@@ -1,12 +1,168 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, signal, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+
+// PrimeNG imports
+import { TableModule } from 'primeng/table';
+import { TabViewModule } from 'primeng/tabview';
+import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { InputTextModule } from 'primeng/inputtext';
+import { DropdownModule } from 'primeng/dropdown';
+import { ToastModule } from 'primeng/toast';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { SkeletonModule } from 'primeng/skeleton';
+import { MessageService } from 'primeng/api';
+import { ConfirmationService } from 'primeng/api';
+
+import { ProjectService } from '../services/project.service';
+import { Project, ProjectTable, ProjectScript, ProjectChat } from '../models/project.model';
+import {Textarea} from 'primeng/textarea';
 
 @Component({
   selector: 'app-project-by-id',
-  imports: [],
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    TableModule,
+    TabViewModule,
+    ButtonModule,
+    DialogModule,
+    InputTextModule,
+    DropdownModule,
+    ToastModule,
+    ConfirmDialogModule,
+    SkeletonModule,
+    Textarea
+  ],
   templateUrl: './project-by-id.component.html',
   styleUrl: './project-by-id.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [MessageService, ConfirmationService],
 })
-export class ProjectByIdComponent {
+export class ProjectByIdComponent implements OnInit {
+  private projectService = signal(new ProjectService());
+  private messageService = signal(new MessageService());
+  private confirmationService = signal(new ConfirmationService());
 
+  project = signal<Project | null>(null);
+  tables = signal<ProjectTable[]>([]);
+  scripts = signal<ProjectScript[]>([]);
+  chats = signal<ProjectChat[]>([]);
+
+  showScriptDialog = signal(false);
+  newScript = signal({
+    name: '',
+    description: '',
+    linkedTableId: '',
+    sqlCode: 'SELECT * FROM users WHERE created_at > now() - interval \'7 days\';',
+    projectId: '1',
+    lastUpdate: new Date()
+  });
+
+  tableOptions = computed(() => {
+    return this.tables().map(table => ({
+      label: table.name,
+      value: table.id
+    }));
+  });
+
+  constructor(private route: ActivatedRoute) {}
+
+  ngOnInit() {
+    const projectId = this.route.snapshot.paramMap.get('id') || '1';
+    this.loadProjectData(projectId);
+  }
+
+  private loadProjectData(projectId: string) {
+    const service = this.projectService();
+    this.project.set(service.getProject(projectId));
+    this.tables.set(service.getProjectTables(projectId));
+    this.scripts.set(service.getProjectScripts(projectId));
+    this.chats.set(service.getProjectChats(projectId));
+  }
+
+  showAddScriptDialog() {
+    this.newScript.set({
+      name: '',
+      description: '',
+      linkedTableId: '',
+      sqlCode: 'SELECT * FROM users WHERE created_at > now() - interval \'7 days\';',
+      projectId: '1',
+      lastUpdate: new Date()
+    });
+    this.showScriptDialog.set(true);
+  }
+
+  hideScriptDialog() {
+    this.showScriptDialog.set(false);
+  }
+
+  createScript() {
+    const script = this.newScript();
+    const linkedTable = this.tables().find(t => t.id === script.linkedTableId);
+
+    const newScript = this.projectService().addScript({
+      ...script,
+      linkedTableName: linkedTable?.name
+    });
+
+    this.scripts.update(scripts => [...scripts, newScript]);
+    this.hideScriptDialog();
+
+    this.messageService().add({
+      severity: 'success',
+      summary: 'Успешно',
+      detail: 'Скрипт создан'
+    });
+  }
+
+  confirmDeleteScript(scriptId: string) {
+    this.confirmationService().confirm({
+      message: 'Вы уверены, что хотите удалить этот скрипт?',
+      header: 'Подтверждение удаления',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.projectService().deleteScript(scriptId);
+        this.scripts.update(scripts => scripts.filter(s => s.id !== scriptId));
+        this.messageService().add({
+          severity: 'success',
+          summary: 'Успешно',
+          detail: 'Скрипт удален'
+        });
+      }
+    });
+  }
+
+  confirmDeleteTable(tableId: string) {
+    this.confirmationService().confirm({
+      message: 'Вы уверены, что хотите удалить эту таблицу?',
+      header: 'Подтверждение удаления',
+      icon: 'pi pi-exclamation-triangle',
+      accept: () => {
+        this.projectService().deleteTable(tableId);
+        this.tables.update(tables => tables.filter(t => t.id !== tableId));
+        this.messageService().add({
+          severity: 'success',
+          summary: 'Успешно',
+          detail: 'Таблица удалена'
+        });
+      }
+    });
+  }
+
+  getAccessTypeClass(accessType: string): string {
+    switch (accessType) {
+      case 'Private':
+        return 'bg-red-100 text-red-800';
+      case 'Shared':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'Public':
+        return 'bg-green-100 text-green-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  }
 }
