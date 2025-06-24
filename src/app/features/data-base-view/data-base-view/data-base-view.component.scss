@@ -9,3 +9,18 @@
   cursor: move;
   user-select: none;
 }
+
+::ng-deep {
+  .data-base-view {
+    .table-node {
+      border: 1px solid transparent;
+      padding: 0;
+      background: transparent;
+      width: auto;
+
+      &.selected {
+        background-color: transparent;
+      }
+    }
+  }
+}
