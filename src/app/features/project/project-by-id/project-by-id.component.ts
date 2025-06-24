@@ -1,24 +1,24 @@
-import { Component, OnInit, ChangeDetectionStrategy, signal, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import {ChangeDetectionStrategy, Component, computed, OnInit, signal} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {ActivatedRoute} from '@angular/router';
 
 // PrimeNG imports
-import { TableModule } from 'primeng/table';
-import { TabViewModule } from 'primeng/tabview';
-import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
-import { InputTextModule } from 'primeng/inputtext';
-import { DropdownModule } from 'primeng/dropdown';
-import { ToastModule } from 'primeng/toast';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { SkeletonModule } from 'primeng/skeleton';
-import { MessageService } from 'primeng/api';
-import { ConfirmationService } from 'primeng/api';
+import {TableModule} from 'primeng/table';
+import {TabViewModule} from 'primeng/tabview';
+import {ButtonModule} from 'primeng/button';
+import {DialogModule} from 'primeng/dialog';
+import {InputTextModule} from 'primeng/inputtext';
+import {DropdownModule} from 'primeng/dropdown';
+import {ToastModule} from 'primeng/toast';
+import {ConfirmDialogModule} from 'primeng/confirmdialog';
+import {SkeletonModule} from 'primeng/skeleton';
+import {ConfirmationService, MessageService} from 'primeng/api';
 
-import { ProjectService } from '../services/project.service';
-import { Project, ProjectTable, ProjectScript, ProjectChat } from '../models/project.model';
+import {ProjectService} from '../services/project.service';
+import {Project, ProjectChat, ProjectScript, ProjectTable} from '../models/project.model';
 import {Textarea} from 'primeng/textarea';
+import {SelectButton} from 'primeng/selectbutton';
 
 @Component({
   selector: 'app-project-by-id',
@@ -35,7 +35,8 @@ import {Textarea} from 'primeng/textarea';
     ToastModule,
     ConfirmDialogModule,
     SkeletonModule,
-    Textarea
+    Textarea,
+    SelectButton
   ],
   templateUrl: './project-by-id.component.html',
   styleUrl: './project-by-id.component.scss',
@@ -43,15 +44,10 @@ import {Textarea} from 'primeng/textarea';
   providers: [MessageService, ConfirmationService],
 })
 export class ProjectByIdComponent implements OnInit {
-  private projectService = signal(new ProjectService());
-  private messageService = signal(new MessageService());
-  private confirmationService = signal(new ConfirmationService());
-
   project = signal<Project | null>(null);
   tables = signal<ProjectTable[]>([]);
   scripts = signal<ProjectScript[]>([]);
   chats = signal<ProjectChat[]>([]);
-
   showScriptDialog = signal(false);
   newScript = signal({
     name: '',
@@ -61,27 +57,28 @@ export class ProjectByIdComponent implements OnInit {
     projectId: '1',
     lastUpdate: new Date()
   });
-
   tableOptions = computed(() => {
     return this.tables().map(table => ({
       label: table.name,
       value: table.id
     }));
   });
+  stateOptions: any[] = [
+    {label: 'Таблицы проекта', value: 'tables'},
+    {label: 'Скрипты', value: 'scripts'},
+    {label: 'AI-чаты', value: 'chats'}
+  ] ;
+  value: string = 'tables';
+  private projectService = signal(new ProjectService());
+  private messageService = signal(new MessageService());
+  private confirmationService = signal(new ConfirmationService());
 
-  constructor(private route: ActivatedRoute) {}
+  constructor(private route: ActivatedRoute) {
+  }
 
   ngOnInit() {
     const projectId = this.route.snapshot.paramMap.get('id') || '1';
     this.loadProjectData(projectId);
-  }
-
-  private loadProjectData(projectId: string) {
-    const service = this.projectService();
-    this.project.set(service.getProject(projectId));
-    this.tables.set(service.getProjectTables(projectId));
-    this.scripts.set(service.getProjectScripts(projectId));
-    this.chats.set(service.getProjectChats(projectId));
   }
 
   showAddScriptDialog() {
@@ -164,5 +161,13 @@ export class ProjectByIdComponent implements OnInit {
       default:
         return 'bg-gray-100 text-gray-800';
     }
+  }
+
+  private loadProjectData(projectId: string) {
+    const service = this.projectService();
+    this.project.set(service.getProject(projectId));
+    this.tables.set(service.getProjectTables(projectId));
+    this.scripts.set(service.getProjectScripts(projectId));
+    this.chats.set(service.getProjectChats(projectId));
   }
 }

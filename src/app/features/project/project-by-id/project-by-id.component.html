@@ -1,4 +1,4 @@
-<div class="w-full min-h-screen bg-white">
+<div class="w-full bg-white">
   <!-- Project Header -->
   <div class="flex justify-between items-center p-4 bg-blue-50 rounded-xl m-3 mb-6">
     <div>
@@ -6,17 +6,26 @@
       <p class="text-blue-700 text-sm mt-1">{{ project()?.description }}</p>
     </div>
     <p-button
+      icon="pi pi-pencil"
       label="Редактировать"
       severity="primary"
-      icon="pi pi-pencil"
       size="small">
     </p-button>
   </div>
 
-  <!-- Tabs -->
-  <p-tabView>
-    <!-- Tables Tab -->
-    <p-tabPanel header="Таблицы проекта">
+  <div class="p-3">
+    <p-selectbutton
+      [(ngModel)]="value"
+      [options]="stateOptions"
+      aria-labelledby="basic"
+      optionLabel="label"
+      optionValue="value">
+    </p-selectbutton>
+  </div>
+
+
+  <div class="p-3" [ngSwitch]="value">
+    <div *ngSwitchCase="'tables'">
       <div class="w-full">
         @if (tables().length === 0) {
           <!-- Empty State -->
@@ -92,21 +101,9 @@
           </div>
         }
       </div>
-    </p-tabPanel>
-
-    <!-- Scripts Tab -->
-    <p-tabPanel header="Скрипты">
+    </div>
+    <div *ngSwitchCase="'scripts'">
       <div class="w-full">
-        <!-- Add Script Button -->
-        <div class="flex justify-end mb-4">
-          <p-button
-            label="Добавить скрипт"
-            severity="primary"
-            icon="pi pi-plus"
-            (onClick)="showAddScriptDialog()">
-          </p-button>
-        </div>
-
         @if (scripts().length === 0) {
           <!-- Empty State -->
           <div class="text-center py-16">
@@ -174,11 +171,18 @@
             </p-table>
           </div>
         }
+        <!-- Add Script Button -->
+        <div class="flex justify-end mt-4">
+          <p-button
+            (onClick)="showAddScriptDialog()"
+            icon="pi pi-plus"
+            label="Добавить скрипт"
+            severity="primary">
+          </p-button>
+        </div>
       </div>
-    </p-tabPanel>
-
-    <!-- AI Chats Tab -->
-    <p-tabPanel header="AI-чаты">
+    </div>
+    <div *ngSwitchCase="'chats'">
       <div class="w-full">
         @if (chats().length === 0) {
           <!-- Empty State -->
@@ -220,66 +224,67 @@
           </div>
         }
       </div>
-    </p-tabPanel>
-  </p-tabView>
+    </div>
+  </div>
+
 
   <!-- Add Script Dialog -->
   <p-dialog
     [(visible)]="showScriptDialog"
-    header="Создание скрипта"
+    [closable]="true"
     [modal]="true"
     [style]="{width: '50vw', maxWidth: '800px'}"
-    [closable]="true">
+    header="Создание скрипта">
     <div class="flex flex-col gap-4">
       <!-- Script Name -->
       <div>
-        <label for="scriptName" class="block text-sm font-medium text-gray-700 mb-1">
+        <label class="block text-sm font-medium text-gray-700 mb-1" for="scriptName">
           Название скрипта
         </label>
         <input
-          pInputText
+          class="w-full"
           id="scriptName"
-          placeholder="Введите название скрипта"
-          class="w-full">
+          pInputText
+          placeholder="Введите название скрипта">
       </div>
 
       <!-- Description -->
       <div>
-        <label for="scriptDescription" class="block text-sm font-medium text-gray-700 mb-1">
+        <label class="block text-sm font-medium text-gray-700 mb-1" for="scriptDescription">
           Описание
         </label>
         <textarea
-          pInputTextarea
-          id="scriptDescription"
-          placeholder="Опишите, что делает этот скрипт"
           [rows]="3"
-          class="w-full block text-sm font-medium text-gray-700 mb-1"></textarea>
+          class="w-full block text-sm font-medium text-gray-700 mb-1"
+          id="scriptDescription"
+          pInputTextarea
+          placeholder="Опишите, что делает этот скрипт"></textarea>
       </div>
 
       <!-- Table Selection -->
       <div>
-        <label for="linkedTable" class="block text-sm font-medium text-gray-700 mb-1">
+        <label class="block text-sm font-medium text-gray-700 mb-1" for="linkedTable">
           Привязанная таблица
         </label>
         <p-dropdown
           [options]="tableOptions()"
+          class="w-full"
           id="linkedTable"
-          placeholder="Выберите таблицу"
           optionLabel="label"
           optionValue="value"
-          class="w-full">
+          placeholder="Выберите таблицу">
         </p-dropdown>
       </div>
 
       <!-- SQL Code -->
       <div>
-        <label for="sqlCode" class="block text-sm font-medium text-gray-700 mb-1">
+        <label class="block text-sm font-medium text-gray-700 mb-1" for="sqlCode">
           SQL-код
         </label>
         <textarea
+          class="w-full bg-gray-100 border p-3 rounded-md resize-y min-h-[200px] font-mono text-sm"
           id="sqlCode"
           placeholder="SELECT * FROM users WHERE created_at > now() - interval '7 days';"
-          class="w-full bg-gray-100 border p-3 rounded-md resize-y min-h-[200px] font-mono text-sm"
           rows="8"></textarea>
       </div>
     </div>
@@ -287,15 +292,15 @@
     <ng-template pTemplate="footer">
       <div class="flex gap-2 justify-end">
         <p-button
+          (onClick)="hideScriptDialog()"
           label="Отмена"
-          severity="secondary"
-          (onClick)="hideScriptDialog()">
+          severity="secondary">
         </p-button>
         <p-button
-          label="Создать"
-          severity="primary"
           (onClick)="createScript()"
-          [disabled]="!newScript().name || !newScript().sqlCode">
+          [disabled]="!newScript().name || !newScript().sqlCode"
+          label="Создать"
+          severity="primary">
         </p-button>
       </div>
     </ng-template>
