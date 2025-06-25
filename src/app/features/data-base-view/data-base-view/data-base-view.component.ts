@@ -1,4 +1,13 @@
-import {AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnInit, signal, ViewChild} from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+  ViewChild
+} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import Drawflow from 'drawflow';
@@ -10,6 +19,7 @@ import {DropdownModule} from 'primeng/dropdown';
 import {ToastModule} from 'primeng/toast';
 import {CardModule} from 'primeng/card';
 import {MessageService} from 'primeng/api';
+import {DrawFlowService} from '../services/draw-flow.service';
 
 interface WorkflowNode {
   id: string;
@@ -41,6 +51,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
   selectedNode = signal<WorkflowNode | null>(null);
   editor!: Drawflow;
   private messageService = signal(new MessageService());
+  private readonly drawFlowService = inject(DrawFlowService);
 
   ngOnInit() {
   }

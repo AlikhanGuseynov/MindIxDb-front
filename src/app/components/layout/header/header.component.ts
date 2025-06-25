@@ -1,8 +1,11 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {Button} from 'primeng/button';
 
 @Component({
   selector: 'app-header',
-  imports: [],
+  imports: [
+    Button
+  ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
   standalone: true,
