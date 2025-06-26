@@ -71,31 +71,30 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
                 columns: ['id', 'name', 'email']
               },
               class: 'table-node',
-              html: `<div class="w-[220px] rounded-xl border border-blue-200 bg-blue-50 shadow-sm text-sm text-blue-900 font-medium overflow-hidden">
-
-  <div class="flex items-center justify-between bg-blue-100 px-3 py-2 border-b border-blue-200">
-    <span class="truncate font-semibold text-sm">orders</span>
-    <span class="text-xs text-blue-600">4 поля</span>
+              html: `<div class="table-node-wrapper">
+  <div class="header">
+    <span class="title">orders</span>
+    <span class="count">4 поля</span>
   </div>
 
-  <div class="divide-y divide-blue-100 text-xs">
-    <div class="flex items-center justify-between px-3 py-2">
-      <div class="text-blue-800 truncate">id</div>
-      <div class="text-gray-500">INT</div>
+  <div class="body">
+    <div class="row">
+      <div class="col-name">id</div>
+      <div class="col-type">INT</div>
     </div>
-    <div class="flex items-center justify-between px-3 py-2">
-      <div class="text-blue-800 truncate">user_id</div>
-      <div class="text-gray-500">UUID</div>
+    <div class="row">
+      <div class="col-name">user_id</div>
+      <div class="col-type">UUID</div>
     </div>
-    <div class="flex items-center justify-between px-3 py-2">
-      <div class="text-blue-800 truncate">created_at</div>
-      <div class="text-gray-500">TIMESTAMP</div>
+    <div class="row">
+      <div class="col-name">created_at</div>
+      <div class="col-type">TIMESTAMP</div>
     </div>
   </div>
 
   <!-- Порты -->
-  <div class="absolute top-2 left-[-10px] w-4 h-4 rounded-full bg-blue-500 drawflow-input"></div>
-  <div class="absolute top-2 right-[-10px] w-4 h-4 rounded-full bg-blue-500 drawflow-output"></div>
+  <div class="port port--input"></div>
+  <div class="port port--output"></div>
 </div>
 `,
               typenode: false,
@@ -105,9 +104,98 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
               pos_y: 100
             }
           }
-        }
+        },
       }
     });
+    this.editor.import({
+      drawflow: {
+        Home: {
+          data: {
+            1: {
+              id: 1,
+              name: 'table',
+              data: {
+                tableName: 'users',
+                columns: ['id', 'name', 'email']
+              },
+              class: 'table-node',
+              html: `<div class="table-node-wrapper">
+  <div class="header">
+    <span class="title">orders</span>
+    <span class="count">4 поля</span>
+  </div>
+
+  <div class="body">
+    <div class="row">
+      <div class="col-name">id</div>
+      <div class="col-type">INT</div>
+    </div>
+    <div class="row">
+      <div class="col-name">user_id</div>
+      <div class="col-type">UUID</div>
+    </div>
+    <div class="row">
+      <div class="col-name">created_at</div>
+      <div class="col-type">TIMESTAMP</div>
+    </div>
+  </div>
+
+  <!-- Порты -->
+  <div class="port port--input"></div>
+  <div class="port port--output"></div>
+</div>
+`,
+              typenode: false,
+              inputs: {},
+              outputs: {},
+              pos_x: 300,
+              pos_y: 100
+            },
+            2: {
+              id:2,
+              name: 'table',
+              data: {
+                tableName: 'users',
+                columns: ['id', 'name', 'email']
+              },
+              class: 'table-node',
+              html: `<div class="table-node-wrapper">
+  <div class="header">
+    <span class="title">orders</span>
+    <span class="count">4 поля</span>
+  </div>
+
+  <div class="body">
+    <div class="row">
+      <div class="col-name">id</div>
+      <div class="col-type">INT</div>
+    </div>
+    <div class="row">
+      <div class="col-name">user_id</div>
+      <div class="col-type">UUID</div>
+    </div>
+    <div class="row">
+      <div class="col-name">created_at</div>
+      <div class="col-type">TIMESTAMP</div>
+    </div>
+  </div>
+
+  <!-- Порты -->
+  <div class="port port--input"></div>
+  <div class="port port--output"></div>
+</div>
+`,
+              typenode: false,
+              inputs: {},
+              outputs: {},
+              pos_x: 300,
+              pos_y: 100
+            }
+          }
+        },
+      }
+    });
+
   }
 
   saveWorkflow() {
