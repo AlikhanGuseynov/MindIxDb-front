@@ -16,8 +16,8 @@ export class AuthService {
   ) {
   }
 
-  get url(): string {
-    return this.appConfigService.baseUrl + '/auth';
+  private get url(): string {
+    return this.appConfigService.baseUrl + '/api/auth';
   }
 
   login(body: LoginReq): Observable<LoginRes> {

@@ -1,4 +1,4 @@
-export interface LoginReq {
-  email: string;
-  password: string;
+export class LoginReq {
+  email = 'user@example.com';
+  password = 'user@example.com';
 }
