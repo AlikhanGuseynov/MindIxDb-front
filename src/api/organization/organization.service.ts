@@ -1,7 +1,7 @@
-import { Injectable } from '@angular/core';
+import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {AppConfigService} from '@shared/service/app-config.service';
-import {Observable} from 'rxjs';
+import {Observable, publishReplay, refCount, shareReplay} from 'rxjs';
 import {OrganizationRes} from '@api/organization/models/organization.res';
 import {OrganizationReq} from '@api/organization/models/organization.req';
 
@@ -13,7 +13,8 @@ export class OrganizationService {
   constructor(
     private _http: HttpClient,
     private appConfig: AppConfigService
-  ) {}
+  ) {
+  }
 
   private get baseUrl(): string {
     return `${this.appConfig.baseUrl}/api/organizations`;

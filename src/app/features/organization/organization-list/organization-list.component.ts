@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {Card} from 'primeng/card';
-import {NgForOf} from '@angular/common';
+import {AsyncPipe, NgForOf} from '@angular/common';
 import {Avatar} from 'primeng/avatar';
 import {AvatarGroup} from 'primeng/avatargroup';
 import {Menu} from 'primeng/menu';
@@ -9,6 +9,10 @@ import {MenuItem} from 'primeng/api';
 import {IconField} from 'primeng/iconfield';
 import {InputIcon} from 'primeng/inputicon';
 import {InputText} from 'primeng/inputtext';
+import {OrganizationService} from '@api/organization/organization.service';
+import {OrganizationRes} from '@api/organization/models/organization.res';
+import {Observable} from 'rxjs';
+import {RouterLink} from '@angular/router';
 
 @Component({
   selector: 'app-organization-list',
@@ -21,7 +25,9 @@ import {InputText} from 'primeng/inputtext';
     Button,
     IconField,
     InputIcon,
-    InputText
+    InputText,
+    AsyncPipe,
+    RouterLink
   ],
   templateUrl: './organization-list.component.html',
   styleUrl: './organization-list.component.scss',
@@ -29,8 +35,7 @@ import {InputText} from 'primeng/inputtext';
 })
 export class OrganizationListComponent {
 
-  list = [1, 2, 3, 4, 5]
-  items: MenuItem[]  = [
+  items: MenuItem[] = [
     {
       label: 'Options',
       items: [
@@ -45,4 +50,17 @@ export class OrganizationListComponent {
       ]
     }
   ];
+  orgList$!: Observable<OrganizationRes[]>;
+
+  constructor(
+    private organizationService: OrganizationService
+  ) {
+    this.orgList()
+  }
+
+  orgList() {
+    this.orgList$ = this.organizationService.getAll();
+  }
+
+
 }
