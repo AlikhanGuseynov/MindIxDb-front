@@ -16,7 +16,14 @@
     "moduleResolution": "bundler",
     "importHelpers": true,
     "target": "ES2022",
-    "module": "ES2022"
+    "module": "ES2022",
+    "paths": {
+      "@api/*": ["src/api/*"],
+      "@shared/components/*": ["src/app/components/*"],
+      "@shared/enums/*": ["src/app/shared/enums/*"],
+      "@shared/models/*": ["src/app/shared/models/*"],
+      "@shared/service/*": ["src/app/shared/services/*"],
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
