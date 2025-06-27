@@ -7,32 +7,56 @@
     <p-button (click)="shopCreateModal()" icon="pi pi-plus" label="Add new organization" size="small"/>
   </div>
 
+  @if (((orgList$ | async) || []).length > 0) {
+    <div class="grid grid-cols-4 gap-4" style="grid-template-columns: repeat(auto-fill, minmax(250px, 1fr))">
+      <ng-container *ngFor="let org of orgList$ | async">
+        <a [routerLink]="'/organization/' + org.id">
+          <p-card class="cursor-pointer" header="Simple Card" subheader="Description 11">
+            <div class="menu-wrapper flex justify-end">
+              <p-menu #menu [model]="items" [popup]="true"/>
+              <p-button (click)="menu.toggle($event)" [text]="true" icon="pi pi-ellipsis-v"/>
+            </div>
+            <div class="content">
+              <p-avatar-group>
+                <ng-container *ngFor="let member of org.members | slice : 0: 5">
+                  <p-avatar
+                    [image]="member.avatarUrl"
+                    [label]="member.name[0].toUpperCase()"
+                    [pTooltip]="member.name + ' ' + member.surname"
+                    tooltipPosition="top"
+                    shape="circle"
+                  />
+                </ng-container>
+                <p-avatar *ngIf="org.members.length > 5" [label]="'+' + (org.members.length - 5)" shape="circle"/>
+              </p-avatar-group>
+            </div>
+          </p-card>
+        </a>
+      </ng-container>
 
-  <div class="grid grid-cols-4 gap-4">
+    </div>
+  } @else {
+    <div class="p-8 md:p-12 text-center" *ngIf="(orgList$ | async) as orgList">
+      <div class="w-full">
+        <div class="w-10 h-10 md:w-15 md:h-15 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
+          <i class="pi pi-folder-open text-blue-600 text-2xl md:text-3xl"></i>
+        </div>
+        <h3 class="text-lg md:text-xl font-semibold text-gray-900 mb-3">Пока нет организации</h3>
+        <p class="text-gray-600 mb-6 md:mb-8 leading-relaxed text-sm md:text-base">
+          Создайте первyю организацию для начала работы над проектами
+        </p>
+        <p-button
+          icon="pi pi-plus"
+          label="Создать первый проект"
+          size="small"
+          (click)="shopCreateModal()"
+          class="w-full sm:w-auto">
+        </p-button>
+      </div>
+    </div>
+  }
 
-    <ng-container *ngFor="let org of orgList$ | async">
-      <a [routerLink]="'/organization/' + org.id">
-        <p-card class="cursor-pointer" header="Simple Card" subheader="Description 11">
-          <div class="menu-wrapper flex justify-end">
-            <p-menu #menu [model]="items" [popup]="true"/>
-            <p-button (click)="menu.toggle($event)" [text]="true" icon="pi pi-ellipsis-v"/>
-          </div>
-          <div class="content">
-            <p-avatar-group>
-              <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/amyelsner.png" shape="circle"/>
-              <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/asiyajavayant.png" shape="circle"/>
-              <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/onyamalimba.png" shape="circle"/>
-              <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/ionibowcher.png" shape="circle"/>
-              <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/xuxuefeng.png" shape="circle"/>
-              <p-avatar label="+2" shape="circle"/>
-            </p-avatar-group>
-          </div>
-        </p-card>
-      </a>
-    </ng-container>
 
-
-  </div>
 </div>
 
 <p-dialog [(visible)]="visible" [modal]="true" [style]="{ width: '25rem' }" header="Ad organizaition">
@@ -41,34 +65,34 @@
       <label for="username">Organization name</label>
       <input
         [(ngModel)]="createOrgParams.name"
-        name="name"
         aria-describedby="username-help"
         id="username"
-        required
-        minlength="3"
         maxlength="50"
+        minlength="3"
+        name="name"
         pInputText
+        required
       />
     </div>
     <div class="flex flex-col gap-2 mb-5">
       <label for="username">Organization description</label>
       <textarea
         [(ngModel)]="createOrgParams.description"
-        name="description"
         class="h-full"
         cols="30"
         id="over_label"
+        maxlength="200"
+        minlength="3"
+        name="description"
         pTextarea
         required
-        minlength="3"
-        maxlength="200"
         rows="5"
         style="resize: none"
       ></textarea>
     </div>
     <div class="flex justify-end gap-2">
       <p-button (click)="visible = false" label="Cancel" severity="secondary"/>
-      <p-button type="sybmit" label="Create"/>
+      <p-button label="Create" type="sybmit"/>
     </div>
   </form>
 </p-dialog>

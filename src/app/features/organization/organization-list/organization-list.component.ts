@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {Card} from 'primeng/card';
-import {AsyncPipe, NgForOf} from '@angular/common';
+import {AsyncPipe, NgForOf, NgIf, SlicePipe} from '@angular/common';
 import {Avatar} from 'primeng/avatar';
 import {AvatarGroup} from 'primeng/avatargroup';
 import {Menu} from 'primeng/menu';
@@ -10,13 +10,14 @@ import {IconField} from 'primeng/iconfield';
 import {InputIcon} from 'primeng/inputicon';
 import {InputText} from 'primeng/inputtext';
 import {OrganizationService} from '@api/organization/organization.service';
-import {OrganizationRes} from '@api/organization/models/organization.res';
-import {Observable, take} from 'rxjs';
+import {OrganizationRes, OrganizationResMember} from '@api/organization/models/organization.res';
+import {map, Observable, take} from 'rxjs';
 import {RouterLink} from '@angular/router';
 import {OrganizationReq} from '@api/organization/models/organization.req';
 import {Dialog} from 'primeng/dialog';
 import {FormsModule, NgForm} from '@angular/forms';
 import {Textarea} from 'primeng/textarea';
+import {Tooltip} from 'primeng/tooltip';
 
 @Component({
   selector: 'app-organization-list',
@@ -34,7 +35,10 @@ import {Textarea} from 'primeng/textarea';
     RouterLink,
     Dialog,
     FormsModule,
-    Textarea
+    Textarea,
+    NgIf,
+    Tooltip,
+    SlicePipe
   ],
   templateUrl: './organization-list.component.html',
   styleUrl: './organization-list.component.scss',
@@ -68,18 +72,32 @@ export class OrganizationListComponent {
   }
 
   orgList() {
-    this.orgList$ = this.organizationService.getAll();
+    this.orgList$ = this.organizationService.getAll()
+      .pipe(
+        map(orgList => {
+          orgList.map(a => {
+            a.members.push(...a.members)
+            a.members.push(...a.members)
+            a.members.push(...a.members)
+            a.members.push(...a.members)
+            return a
+          })
+          return orgList;
+        })
+      );
   }
 
   createOrganization(form: NgForm) {
-    // if (form.invalid) return
+    if (form.invalid) return
     this.organizationService.create(this.createOrgParams)
       .pipe(take(1))
       .subscribe()
   }
 
-
   shopCreateModal() {
     this.visible = true;
   }
+
+
+
 }
