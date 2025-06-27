@@ -62,37 +62,38 @@
 <p-dialog [(visible)]="visible" [modal]="true" [style]="{ width: '25rem' }" header="Ad organizaition">
   <form #form='ngForm' (submit)="createOrganization(form)">
     <div class="flex flex-col gap-2 mb-2">
-      <label for="username">Organization name</label>
+      <label for="name">Organization name</label>
       <input
         [(ngModel)]="createOrgParams.name"
-        aria-describedby="username-help"
-        id="username"
-        maxlength="50"
-        minlength="3"
         name="name"
-        pInputText
         required
+        minlength="3"
+        maxlength="50"
+        id="name"
+        pInputText
+        [class.border-red-500]="form.submitted && nameField.invalid"
+        #nameField="ngModel"
       />
     </div>
     <div class="flex flex-col gap-2 mb-5">
-      <label for="username">Organization description</label>
+      <label for="description">Organization description</label>
       <textarea
         [(ngModel)]="createOrgParams.description"
-        class="h-full"
-        cols="30"
-        id="over_label"
-        maxlength="200"
-        minlength="3"
         name="description"
-        pTextarea
         required
+        minlength="3"
+        maxlength="200"
+        id="description"
+        pTextarea
         rows="5"
         style="resize: none"
+        [class.border-red-500]="form.submitted && descriptionField.invalid"
+        #descriptionField="ngModel"
       ></textarea>
     </div>
     <div class="flex justify-end gap-2">
       <p-button (click)="visible = false" label="Cancel" severity="secondary"/>
-      <p-button label="Create" type="sybmit"/>
+      <p-button label="Create" type="submit"/>
     </div>
   </form>
 </p-dialog>

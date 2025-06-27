@@ -10,9 +10,9 @@ import {IconField} from 'primeng/iconfield';
 import {InputIcon} from 'primeng/inputicon';
 import {InputText} from 'primeng/inputtext';
 import {OrganizationService} from '@api/organization/organization.service';
-import {OrganizationRes, OrganizationResMember} from '@api/organization/models/organization.res';
-import {map, Observable, take} from 'rxjs';
-import {RouterLink} from '@angular/router';
+import {OrganizationRes} from '@api/organization/models/organization.res';
+import {map, Observable, take, tap} from 'rxjs';
+import {Router, RouterLink} from '@angular/router';
 import {OrganizationReq} from '@api/organization/models/organization.req';
 import {Dialog} from 'primeng/dialog';
 import {FormsModule, NgForm} from '@angular/forms';
@@ -66,7 +66,8 @@ export class OrganizationListComponent {
   visible: boolean = false;
 
   constructor(
-    private organizationService: OrganizationService
+    private organizationService: OrganizationService,
+    private router: Router,
   ) {
     this.orgList()
   }
@@ -82,6 +83,7 @@ export class OrganizationListComponent {
             a.members.push(...a.members)
             return a
           })
+          console.log(0)
           return orgList;
         })
       );
@@ -90,14 +92,18 @@ export class OrganizationListComponent {
   createOrganization(form: NgForm) {
     if (form.invalid) return
     this.organizationService.create(this.createOrgParams)
-      .pipe(take(1))
+      .pipe(
+        take(1),
+        tap((res: OrganizationRes) => {
+          this.router.navigate(['/organization', res.id]);
+        })
+      )
       .subscribe()
   }
 
   shopCreateModal() {
     this.visible = true;
   }
-
 
 
 }
