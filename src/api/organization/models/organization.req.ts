@@ -1,3 +1,4 @@
-export interface OrganizationReq {
-  name: string;
+export class OrganizationReq {
+  name = '';
+  description? = '';
 }

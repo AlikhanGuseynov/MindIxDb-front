@@ -11,8 +11,12 @@ import {InputIcon} from 'primeng/inputicon';
 import {InputText} from 'primeng/inputtext';
 import {OrganizationService} from '@api/organization/organization.service';
 import {OrganizationRes} from '@api/organization/models/organization.res';
-import {Observable} from 'rxjs';
+import {Observable, take} from 'rxjs';
 import {RouterLink} from '@angular/router';
+import {OrganizationReq} from '@api/organization/models/organization.req';
+import {Dialog} from 'primeng/dialog';
+import {FormsModule, NgForm} from '@angular/forms';
+import {Textarea} from 'primeng/textarea';
 
 @Component({
   selector: 'app-organization-list',
@@ -27,7 +31,10 @@ import {RouterLink} from '@angular/router';
     InputIcon,
     InputText,
     AsyncPipe,
-    RouterLink
+    RouterLink,
+    Dialog,
+    FormsModule,
+    Textarea
   ],
   templateUrl: './organization-list.component.html',
   styleUrl: './organization-list.component.scss',
@@ -50,7 +57,9 @@ export class OrganizationListComponent {
       ]
     }
   ];
+  createOrgParams = new OrganizationReq();
   orgList$!: Observable<OrganizationRes[]>;
+  visible: boolean = false;
 
   constructor(
     private organizationService: OrganizationService
@@ -62,5 +71,15 @@ export class OrganizationListComponent {
     this.orgList$ = this.organizationService.getAll();
   }
 
+  createOrganization(form: NgForm) {
+    // if (form.invalid) return
+    this.organizationService.create(this.createOrgParams)
+      .pipe(take(1))
+      .subscribe()
+  }
 
+
+  shopCreateModal() {
+    this.visible = true;
+  }
 }

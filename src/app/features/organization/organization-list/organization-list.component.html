@@ -1,10 +1,10 @@
 <div class="page org-list-page">
   <div class="flex justify-between">
     <p-iconfield class="mb-2">
-      <p-inputicon styleClass="pi pi-search" />
-      <input type="text" pInputText placeholder="Search" />
+      <p-inputicon styleClass="pi pi-search"/>
+      <input pInputText placeholder="Search" type="text"/>
     </p-iconfield>
-    <p-button label="Add new organization" icon="pi pi-plus" size="small" />
+    <p-button (click)="shopCreateModal()" icon="pi pi-plus" label="Add new organization" size="small"/>
   </div>
 
 
@@ -34,3 +34,41 @@
 
   </div>
 </div>
+
+<p-dialog [(visible)]="visible" [modal]="true" [style]="{ width: '25rem' }" header="Ad organizaition">
+  <form #form='ngForm' (submit)="createOrganization(form)">
+    <div class="flex flex-col gap-2 mb-2">
+      <label for="username">Organization name</label>
+      <input
+        [(ngModel)]="createOrgParams.name"
+        name="name"
+        aria-describedby="username-help"
+        id="username"
+        required
+        minlength="3"
+        maxlength="50"
+        pInputText
+      />
+    </div>
+    <div class="flex flex-col gap-2 mb-5">
+      <label for="username">Organization description</label>
+      <textarea
+        [(ngModel)]="createOrgParams.description"
+        name="description"
+        class="h-full"
+        cols="30"
+        id="over_label"
+        pTextarea
+        required
+        minlength="3"
+        maxlength="200"
+        rows="5"
+        style="resize: none"
+      ></textarea>
+    </div>
+    <div class="flex justify-end gap-2">
+      <p-button (click)="visible = false" label="Cancel" severity="secondary"/>
+      <p-button type="sybmit" label="Create"/>
+    </div>
+  </form>
+</p-dialog>

@@ -7,6 +7,7 @@ import {definePreset} from '@primeng/themes';
 import {provideAnimations} from '@angular/platform-browser/animations';
 import {HTTP_INTERCEPTORS, provideHttpClient, withFetch, withInterceptorsFromDi} from '@angular/common/http';
 import {AuthInterceptor} from './shared/interceptors/auth.interceptor';
+import {MessageService} from 'primeng/api';
 
 
 const MyPreset = definePreset(Aura, {
@@ -32,6 +33,7 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideAnimations(),
+    MessageService,
     provideHttpClient(
       withInterceptorsFromDi(),
       withFetch()
