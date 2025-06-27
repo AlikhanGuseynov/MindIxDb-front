@@ -1,8 +1,14 @@
-.menu-wrapper{
+.menu-wrapper {
   margin-top: -88px;
   margin-right: -17px;
 }
 
-.content{
+.content {
   margin-top: 55px;
+}
+
+input {
+  .ng-invalid.ng-touched {
+    border: 1px solid red;
+  }
 }
