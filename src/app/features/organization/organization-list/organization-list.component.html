@@ -11,7 +11,15 @@
     <div class="grid grid-cols-4 gap-4" style="grid-template-columns: repeat(auto-fill, minmax(250px, 1fr))">
       <ng-container *ngFor="let org of orgList$ | async">
         <a [routerLink]="'/organization/' + org.id">
-          <p-card class="cursor-pointer" header="Simple Card" subheader="Description 11">
+          <p-card class="flex flex-col flex-grow w-full h-full">
+            <ng-container pTemplate="header">
+              <div class="text-xl font-semibold truncate mb-3" title="{{ org.name }}">
+                {{ org.name }}
+              </div>
+            </ng-container>
+            <ng-container pTemplate="subtitle">
+              <p class="line-clamp-1 text-gray-500 mb-3">{{ org.description }}</p>
+            </ng-container>
             <div class="menu-wrapper flex justify-end">
               <p-menu #menu [model]="items" [popup]="true"/>
               <p-button (click)="menu.toggle($event)" [text]="true" icon="pi pi-ellipsis-v"/>
@@ -33,7 +41,6 @@
           </p-card>
         </a>
       </ng-container>
-
     </div>
   } @else {
     <div class="p-8 md:p-12 text-center" *ngIf="(orgList$ | async) as orgList">
@@ -64,33 +71,33 @@
     <div class="flex flex-col gap-2 mb-2">
       <label for="name">Organization name</label>
       <input
-        [(ngModel)]="createOrgParams.name"
-        name="name"
-        required
-        minlength="3"
-        maxlength="50"
-        id="name"
-        pInputText
         #nameField="ngModel"
-        [class.border]="true"
+        [(ngModel)]="createOrgParams.name"
         [class.border-red-500!]="form.submitted && nameField.invalid"
+        [class.border]="true"
+        id="name"
+        maxlength="50"
+        minlength="3"
+        name="name"
+        pInputText
+        required
       />
     </div>
     <div class="flex flex-col gap-2 mb-5">
       <label for="description">Organization description</label>
       <textarea
+        #descriptionField="ngModel"
         [(ngModel)]="createOrgParams.description"
-        name="description"
-        required
-        minlength="3"
-        maxlength="200"
+        [class.border-red-500!]="form.submitted && descriptionField.invalid"
+        [class.border]="true"
         id="description"
+        maxlength="200"
+        minlength="3"
+        name="description"
         pTextarea
+        required
         rows="5"
         style="resize: none"
-        #descriptionField="ngModel"
-        [class.border]="true"
-        [class.border-red-500!]="form.submitted && descriptionField.invalid"
       ></textarea>
     </div>
     <div class="flex justify-end gap-2">

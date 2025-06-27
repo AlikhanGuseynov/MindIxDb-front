@@ -21,22 +21,22 @@ export class OrganizationService {
   }
 
   getAll(): Observable<OrganizationRes[]> {
-    return this._http.get<OrganizationRes[]>(this.baseUrl);
+    return this._http.get<OrganizationRes[]>(this.baseUrl).pipe(shareReplay(1));
   }
 
   getById(id: string): Observable<OrganizationRes> {
-    return this._http.get<OrganizationRes>(`${this.baseUrl}/${id}`);
+    return this._http.get<OrganizationRes>(`${this.baseUrl}/${id}`).pipe(shareReplay(1));
   }
 
   create(body: OrganizationReq): Observable<OrganizationRes> {
-    return this._http.post<OrganizationRes>(this.baseUrl, body);
+    return this._http.post<OrganizationRes>(this.baseUrl, body).pipe(shareReplay(1));
   }
 
   update(id: string, body: OrganizationReq): Observable<OrganizationRes> {
-    return this._http.put<OrganizationRes>(`${this.baseUrl}/${id}`, body);
+    return this._http.put<OrganizationRes>(`${this.baseUrl}/${id}`, body).pipe(shareReplay(1));
   }
 
   delete(id: string): Observable<void> {
-    return this._http.delete<void>(`${this.baseUrl}/${id}`);
+    return this._http.delete<void>(`${this.baseUrl}/${id}`).pipe(shareReplay(1));
   }
 }

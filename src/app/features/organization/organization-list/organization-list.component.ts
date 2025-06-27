@@ -11,7 +11,7 @@ import {InputIcon} from 'primeng/inputicon';
 import {InputText} from 'primeng/inputtext';
 import {OrganizationService} from '@api/organization/organization.service';
 import {OrganizationRes} from '@api/organization/models/organization.res';
-import {map, Observable, take, tap} from 'rxjs';
+import {map, Observable, shareReplay, take, tap} from 'rxjs';
 import {Router, RouterLink} from '@angular/router';
 import {OrganizationReq} from '@api/organization/models/organization.req';
 import {Dialog} from 'primeng/dialog';
@@ -73,20 +73,7 @@ export class OrganizationListComponent {
   }
 
   orgList() {
-    this.orgList$ = this.organizationService.getAll()
-      .pipe(
-        map(orgList => {
-          orgList.map(a => {
-            a.members.push(...a.members)
-            a.members.push(...a.members)
-            a.members.push(...a.members)
-            a.members.push(...a.members)
-            return a
-          })
-          console.log(0)
-          return orgList;
-        })
-      );
+    this.orgList$ = this.organizationService.getAll();
   }
 
   createOrganization(form: NgForm) {
