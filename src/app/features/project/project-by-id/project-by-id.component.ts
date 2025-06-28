@@ -16,7 +16,7 @@ import {SkeletonModule} from 'primeng/skeleton';
 import {ConfirmationService, MessageService} from 'primeng/api';
 
 import {ProjectServiceSome} from '../services/project.service';
-import {ProjectChat, ProjectScript, ProjectTable} from '../models/project.model';
+import {ProjectChat, ProjectScript} from '../models/project.model';
 import {Textarea} from 'primeng/textarea';
 import {SelectButton} from 'primeng/selectbutton';
 import {Password} from 'primeng/password';
@@ -26,6 +26,7 @@ import {ProjectRes} from '@api/project/models/project.res';
 import {AvatarGroup} from 'primeng/avatargroup';
 import {Avatar} from 'primeng/avatar';
 import {Tooltip} from 'primeng/tooltip';
+import {TableSchema} from '@api/data-base/models/table-schema';
 
 @Component({
   selector: 'app-project-by-id',
@@ -56,7 +57,7 @@ import {Tooltip} from 'primeng/tooltip';
 })
 export class ProjectByIdComponent implements OnInit {
   project = signal<ProjectRes>(new ProjectRes());
-  tables = signal<ProjectTable[]>([]);
+  tables = signal<TableSchema[]>([]);
   scripts = signal<ProjectScript[]>([]);
   chats = signal<ProjectChat[]>([]);
   showScriptDialog = signal(false);
@@ -71,7 +72,6 @@ export class ProjectByIdComponent implements OnInit {
   tableOptions = computed(() => {
     return this.tables().map(table => ({
       label: table.name,
-      value: table.id
     }));
   });
   stateOptions: any[] = [
@@ -125,7 +125,7 @@ export class ProjectByIdComponent implements OnInit {
     this.showScriptDialog.set(true);
   }
 
-  toggleDialog() {
+  toggleAddTableDialog() {
     this.showDbDialog.update(v => !v);
   }
 
@@ -135,14 +135,14 @@ export class ProjectByIdComponent implements OnInit {
 
   createScript() {
     const script = this.newScript();
-    const linkedTable = this.tables().find(t => t.id === script.linkedTableId);
+    // const linkedTable = this.tables().find(t => t.id === script.linkedTableId);
+    //
+    // const newScript = this.projectServiceSome().addScript({
+    //   ...script,
+    //   linkedTableName: linkedTable?.name
+    // });
 
-    const newScript = this.projectServiceSome().addScript({
-      ...script,
-      linkedTableName: linkedTable?.name
-    });
-
-    this.scripts.update(scripts => [...scripts, newScript]);
+    // this.scripts.update(scripts => [...scripts, newScript]);
     this.hideScriptDialog();
 
     this.messageService().add({
@@ -175,8 +175,7 @@ export class ProjectByIdComponent implements OnInit {
       header: 'Подтверждение удаления',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.projectServiceSome().deleteTable(tableId);
-        this.tables.update(tables => tables.filter(t => t.id !== tableId));
+        // this.tables.update(tables => tables.filter(t => t.id !== tableId));
         this.messageService().add({
           severity: 'success',
           summary: 'Успешно',

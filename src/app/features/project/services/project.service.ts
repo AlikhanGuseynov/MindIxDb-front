@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { Project, ProjectTable, ProjectScript, ProjectChat } from '../models/project.model';
+import { Project, ProjectScript, ProjectChat } from '../models/project.model';
 
 @Injectable({
   providedIn: 'root'
@@ -12,33 +12,6 @@ export class ProjectServiceSome {
     createdAt: new Date('2024-01-15'),
     updatedAt: new Date('2024-12-20')
   });
-
-  private mockTables = signal<ProjectTable[]>([
-    {
-      id: '1',
-      name: 'users',
-      rowCount: 15420,
-      lastUpdate: new Date('2024-12-19'),
-      linkedScriptsCount: 3,
-      projectId: '1'
-    },
-    {
-      id: '2',
-      name: 'orders',
-      rowCount: 8945,
-      lastUpdate: new Date('2024-12-20'),
-      linkedScriptsCount: 5,
-      projectId: '1'
-    },
-    {
-      id: '3',
-      name: 'products',
-      rowCount: 2341,
-      lastUpdate: new Date('2024-12-18'),
-      linkedScriptsCount: 2,
-      projectId: '1'
-    }
-  ]);
 
   private mockScripts = signal<ProjectScript[]>([
     {
@@ -94,10 +67,6 @@ export class ProjectServiceSome {
     return this.mockProject();
   }
 
-  getProjectTables(projectId: string) {
-    return this.mockTables();
-  }
-
   getProjectScripts(projectId: string) {
     return this.mockScripts();
   }
@@ -119,9 +88,6 @@ export class ProjectServiceSome {
     this.mockScripts.update(scripts => scripts.filter(s => s.id !== id));
   }
 
-  deleteTable(id: string) {
-    this.mockTables.update(tables => tables.filter(t => t.id !== id));
-  }
 
 
 }

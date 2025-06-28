@@ -6,15 +6,6 @@ export interface Project {
   updatedAt: Date;
 }
 
-export interface ProjectTable {
-  id: string;
-  name: string;
-  rowCount: number;
-  lastUpdate: Date;
-  linkedScriptsCount: number;
-  projectId: string;
-}
-
 export interface ProjectScript {
   id: string;
   name: string;

@@ -46,7 +46,7 @@
     </p-button>
     <p-button
       *ngIf="value === 'data-base'"
-      (onClick)="toggleDialog()"
+      (onClick)="toggleAddTableDialog()"
       icon="pi pi-table"
       size="small"
       label="Добавить таблицу"
@@ -65,9 +65,11 @@
             <h3 class="text-xl font-semibold text-blue-900 mb-2">Нет таблиц в проекте</h3>
             <p class="text-blue-600 mb-6">Создайте первую таблицу для начала работы</p>
             <p-button
-              label="Создать таблицу"
+              (onClick)="toggleAddTableDialog()"
+              label="Добавить таблицу"
               severity="primary"
-              icon="pi pi-plus">
+              size="small"
+              icon="pi pi-table">
             </p-button>
           </div>
         } @else {
