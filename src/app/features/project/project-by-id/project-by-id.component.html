@@ -1,4 +1,4 @@
-<div class="w-full bg-white" *ngIf="project().id">
+<div *ngIf="project().id" class="w-full bg-white">
   <!-- Project Header -->
   <div class="flex justify-between items-center p-4 bg-blue-50 rounded-xl m-3 mb-6">
     <div>
@@ -12,15 +12,16 @@
             [image]="member.avatarUrl"
             [label]="member.name[0].toUpperCase()"
             [pTooltip]="member.name + ' ' + member.surname"
-            tooltipPosition="top"
             shape="circle"
+            tooltipPosition="top"
           />
         </ng-container>
-        <p-avatar *ngIf="project().members.length > 5" [label]="'+' + ((project().members.length || 0) - 5)" shape="circle"/>
+        <p-avatar *ngIf="project().members.length > 5" [label]="'+' + ((project().members.length || 0) - 5)"
+                  shape="circle"/>
       </p-avatar-group>
       <p-button
-        icon="pi pi-pencil"
         class="ml-5"
+        icon="pi pi-pencil"
         label="Редактировать"
         severity="primary"
         size="small">
@@ -37,26 +38,26 @@
       optionValue="value">
     </p-selectbutton>
     <p-button
-      *ngIf="value === 'scripts'"
       (onClick)="showAddScriptDialog()"
+      *ngIf="value === 'scripts'"
       icon="pi pi-code"
-      size="small"
       label="Добавить скрипт"
-      severity="primary">
+      severity="primary"
+      size="small">
     </p-button>
     <p-button
-      *ngIf="value === 'data-base'"
       (onClick)="toggleAddTableDialog()"
+      *ngIf="value === 'data-base'"
       icon="pi pi-table"
-      size="small"
       label="Добавить таблицу"
-      severity="primary">
+      severity="primary"
+      size="small">
     </p-button>
   </div>
 
 
-  <div class="p-3" [ngSwitch]="value">
-    <div class="animate__animated animate__fadeIn" *ngSwitchCase="'data-base'">
+  <div [ngSwitch]="value" class="p-3">
+    <div *ngSwitchCase="'data-base'" class="animate__animated animate__fadeIn">
       <div class="w-full">
         @if (tables().length === 0) {
           <!-- Empty State -->
@@ -135,7 +136,7 @@
         }
       </div>
     </div>
-    <div class="animate__animated animate__fadeIn" *ngSwitchCase="'scripts'">
+    <div *ngSwitchCase="'scripts'" class="animate__animated animate__fadeIn">
       <div class="w-full">
         @if (scripts().length === 0) {
           <!-- Empty State -->
@@ -207,7 +208,7 @@
         <!-- Add Script Button -->
       </div>
     </div>
-    <div class="animate__animated animate__fadeIn" *ngSwitchCase="'chats'">
+    <div *ngSwitchCase="'chats'" class="animate__animated animate__fadeIn">
       <div class="w-full">
         @if (chats().length === 0) {
           <!-- Empty State -->
@@ -339,105 +340,114 @@
   <!-- Database Connection Dialog -->
   <p-dialog
     [(visible)]="showDbDialog"
-    header="Подключение к базе данных"
+    [closable]="true"
     [modal]="true"
     [style]="{width: '50vw', maxWidth: '800px'}"
-    [closable]="true">
+    header="Подключение к базе данных">
 
-    <div class="grid gap-4 md:grid-cols-2 p-4">
-      <!-- Database Type -->
-      <div class="md:col-span-2">
-        <label for="dbType" class="block text-sm font-medium text-gray-700 mb-1">
-          Тип базы данных
-        </label>
-        <p-dropdown
-          id="dbType"
-          [options]="dbTypes"
-          placeholder="Выберите тип базы"
-          optionLabel="label"
-          optionValue="value"
-          class="w-full">
-        </p-dropdown>
+    <form #form='ngForm'>
+      <div class="grid gap-4 md:grid-cols-2 p-4">
+        <!-- Database Type -->
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium text-gray-700 mb-1" for="dbType">
+            Тип базы данных
+          </label>
+          <p-select
+            [options]="dbTypes"
+            id="dbType"
+            placeholder="Выберите тип базы"
+            optionLabel="label"
+            optionValue="value"
+            class="w-full h-9 text-sm"
+            size="small"/>
+        </div>
+
+        <!-- Host -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1" for="dbHost">
+            Хост
+          </label>
+          <input
+            class="w-full"
+            id="dbHost"
+            pInputText
+            pSize="small"
+            placeholder="localhost">
+        </div>
+
+        <!-- Port -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1" for="dbPort">
+            Порт
+          </label>
+          <input
+            class="w-full"
+            id="dbPort"
+            pInputText
+            pSize="small"
+            placeholder="5432">
+        </div>
+
+        <!-- Username -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1" for="dbUsername">
+            Имя пользователя
+          </label>
+          <input
+            class="w-full"
+            id="dbUsername"
+            pInputText
+            pSize="small"
+            placeholder="postgres">
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1" for="dbPassword">
+            Пароль
+          </label>
+          <p-password
+            [feedback]="false"
+            [toggleMask]="true"
+            class="w-full"
+            id="dbPassword"
+            placeholder="Введите пароль"
+            size="small">
+          </p-password>
+        </div>
+
+        <!-- Database Name -->
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium text-gray-700 mb-1" for="dbName">
+            Название базы данных
+          </label>
+          <input
+            class="w-full"
+            id="dbName"
+            pInputText
+            pSize="small"
+            placeholder="my_database">
+        </div>
       </div>
 
-      <!-- Host -->
-      <div>
-        <label for="dbHost" class="block text-sm font-medium text-gray-700 mb-1">
-          Хост
-        </label>
-        <input
-          pInputText
-          id="dbHost"
-          placeholder="localhost"
-          class="w-full">
-      </div>
-
-      <!-- Port -->
-      <div>
-        <label for="dbPort" class="block text-sm font-medium text-gray-700 mb-1">
-          Порт
-        </label>
-        <input
-          pInputText
-          id="dbPort"
-          placeholder="5432"
-          class="w-full">
-      </div>
-
-      <!-- Username -->
-      <div>
-        <label for="dbUsername" class="block text-sm font-medium text-gray-700 mb-1">
-          Имя пользователя
-        </label>
-        <input
-          pInputText
-          id="dbUsername"
-          placeholder="postgres"
-          class="w-full">
-      </div>
-
-      <!-- Password -->
-      <div>
-        <label for="dbPassword" class="block text-sm font-medium text-gray-700 mb-1">
-          Пароль
-        </label>
-        <p-password
-          id="dbPassword"
-          placeholder="Введите пароль"
-          [toggleMask]="true"
-          [feedback]="false"
-          class="w-full">
-        </p-password>
-      </div>
-
-      <!-- Database Name -->
-      <div class="md:col-span-2">
-        <label for="dbName" class="block text-sm font-medium text-gray-700 mb-1">
-          Название базы данных
-        </label>
-        <input
-          pInputText
-          id="dbName"
-          placeholder="my_database"
-          class="w-full">
-      </div>
-    </div>
-
-    <ng-template pTemplate="footer">
-      <div class="flex gap-2 justify-end">
+      <div class="flex gap-2 justify-end p-4">
         <p-button
+          (onClick)="hideDbDialog()"
           label="Отмена"
           severity="secondary"
-          (onClick)="hideDbDialog()">
+          size="small">
         </p-button>
         <p-button
+          (onClick)="connectDatabase()"
+          [disabled]="true"
           label="Подключить"
           severity="primary"
-          (onClick)="connectDatabase()"
-          [disabled]="!isDbFormValid()">
+          size="small">
         </p-button>
       </div>
-    </ng-template>
+    </form>
+
+
   </p-dialog>
 
 

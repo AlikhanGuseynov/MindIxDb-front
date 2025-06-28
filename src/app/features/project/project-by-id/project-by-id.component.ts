@@ -27,6 +27,8 @@ import {AvatarGroup} from 'primeng/avatargroup';
 import {Avatar} from 'primeng/avatar';
 import {Tooltip} from 'primeng/tooltip';
 import {TableSchema} from '@api/data-base/models/table-schema';
+import {CreateDatabaseReq} from '@api/data-base/models/create-database.req';
+import {Select} from 'primeng/select';
 
 @Component({
   selector: 'app-project-by-id',
@@ -48,7 +50,8 @@ import {TableSchema} from '@api/data-base/models/table-schema';
     Password,
     AvatarGroup,
     Avatar,
-    Tooltip
+    Tooltip,
+    Select
   ],
   templateUrl: './project-by-id.component.html',
   styleUrl: './project-by-id.component.scss',
@@ -83,14 +86,7 @@ export class ProjectByIdComponent implements OnInit {
   value: string = 'data-base';
 
   showDbDialog = signal(false);
-  dbConnection = signal({
-    type: '',
-    host: 'localhost',
-    port: '5432',
-    username: '',
-    password: '',
-    database: ''
-  });
+  createDatabaseParams = new CreateDatabaseReq();
 
   dbTypes = [
     {label: 'PostgreSQL', value: 'postgresql'},
@@ -204,16 +200,7 @@ export class ProjectByIdComponent implements OnInit {
 
   connectDatabase() {
     // Логика подключения к БД
-    console.log('Connecting to database:', this.dbConnection());
-
-
-
     this.hideDbDialog();
-  }
-
-  isDbFormValid(): boolean {
-    const conn = this.dbConnection();
-    return !!(conn.type && conn.host && conn.username && conn.database);
   }
 
   loadProjectData(projectId: string) {
