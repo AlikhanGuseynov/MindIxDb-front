@@ -15,11 +15,17 @@ import {ConfirmDialogModule} from 'primeng/confirmdialog';
 import {SkeletonModule} from 'primeng/skeleton';
 import {ConfirmationService, MessageService} from 'primeng/api';
 
-import {ProjectService} from '../services/project.service';
-import {Project, ProjectChat, ProjectScript, ProjectTable} from '../models/project.model';
+import {ProjectServiceSome} from '../services/project.service';
+import {ProjectChat, ProjectScript, ProjectTable} from '../models/project.model';
 import {Textarea} from 'primeng/textarea';
 import {SelectButton} from 'primeng/selectbutton';
 import {Password} from 'primeng/password';
+import {ProjectService} from '@api/project/project.service';
+import {take, tap} from 'rxjs';
+import {ProjectRes} from '@api/project/models/project.res';
+import {AvatarGroup} from 'primeng/avatargroup';
+import {Avatar} from 'primeng/avatar';
+import {Tooltip} from 'primeng/tooltip';
 
 @Component({
   selector: 'app-project-by-id',
@@ -38,7 +44,10 @@ import {Password} from 'primeng/password';
     SkeletonModule,
     Textarea,
     SelectButton,
-    Password
+    Password,
+    AvatarGroup,
+    Avatar,
+    Tooltip
   ],
   templateUrl: './project-by-id.component.html',
   styleUrl: './project-by-id.component.scss',
@@ -46,7 +55,7 @@ import {Password} from 'primeng/password';
   providers: [MessageService, ConfirmationService],
 })
 export class ProjectByIdComponent implements OnInit {
-  project = signal<Project | null>(null);
+  project = signal<ProjectRes>(new ProjectRes());
   tables = signal<ProjectTable[]>([]);
   scripts = signal<ProjectScript[]>([]);
   chats = signal<ProjectChat[]>([]);
@@ -68,8 +77,9 @@ export class ProjectByIdComponent implements OnInit {
   stateOptions: any[] = [
     {label: 'Базы данных', value: 'data-base'},
     {label: 'Скрипты', value: 'scripts'},
-    {label: 'AI-чаты', value: 'chats'}
-  ] ;
+    {label: 'AI-чаты', value: 'chats'},
+    {label: 'Участники', value: 'members'},
+  ];
   value: string = 'data-base';
 
   showDbDialog = signal(false);
@@ -83,20 +93,23 @@ export class ProjectByIdComponent implements OnInit {
   });
 
   dbTypes = [
-    { label: 'PostgreSQL', value: 'postgresql' },
-    { label: 'MySQL', value: 'mysql' },
-    { label: 'SQLite', value: 'sqlite' },
-    { label: 'SQL Server', value: 'mssql' }
+    {label: 'PostgreSQL', value: 'postgresql'},
+    {label: 'MySQL', value: 'mysql'},
+    {label: 'SQLite', value: 'sqlite'},
+    {label: 'SQL Server', value: 'mssql'}
   ];
-  private projectService = signal(new ProjectService());
+  private projectServiceSome = signal(new ProjectServiceSome());
   private messageService = signal(new MessageService());
   private confirmationService = signal(new ConfirmationService());
 
-  constructor(private route: ActivatedRoute) {
+  constructor(
+    private route: ActivatedRoute,
+    private projectService: ProjectService
+  ) {
   }
 
   ngOnInit() {
-    const projectId = this.route.snapshot.paramMap.get('id') || '1';
+    const projectId = this.route.snapshot.paramMap.get('projectId') || '';
     this.loadProjectData(projectId);
   }
 
@@ -124,7 +137,7 @@ export class ProjectByIdComponent implements OnInit {
     const script = this.newScript();
     const linkedTable = this.tables().find(t => t.id === script.linkedTableId);
 
-    const newScript = this.projectService().addScript({
+    const newScript = this.projectServiceSome().addScript({
       ...script,
       linkedTableName: linkedTable?.name
     });
@@ -145,7 +158,7 @@ export class ProjectByIdComponent implements OnInit {
       header: 'Подтверждение удаления',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.projectService().deleteScript(scriptId);
+        this.projectServiceSome().deleteScript(scriptId);
         this.scripts.update(scripts => scripts.filter(s => s.id !== scriptId));
         this.messageService().add({
           severity: 'success',
@@ -162,7 +175,7 @@ export class ProjectByIdComponent implements OnInit {
       header: 'Подтверждение удаления',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.projectService().deleteTable(tableId);
+        this.projectServiceSome().deleteTable(tableId);
         this.tables.update(tables => tables.filter(t => t.id !== tableId));
         this.messageService().add({
           severity: 'success',
@@ -186,15 +199,6 @@ export class ProjectByIdComponent implements OnInit {
     }
   }
 
-  private loadProjectData(projectId: string) {
-    const service = this.projectService();
-    this.project.set(service.getProject(projectId));
-    this.tables.set(service.getProjectTables(projectId));
-    this.scripts.set(service.getProjectScripts(projectId));
-    this.chats.set(service.getProjectChats(projectId));
-  }
-
-
   hideDbDialog() {
     this.showDbDialog.set(false);
   }
@@ -208,5 +212,29 @@ export class ProjectByIdComponent implements OnInit {
   isDbFormValid(): boolean {
     const conn = this.dbConnection();
     return !!(conn.type && conn.host && conn.username && conn.database);
+  }
+
+  loadProjectData(projectId: string) {
+    console.log(projectId)
+    this.projectService.getById(projectId)
+      .pipe(
+        take(1),
+        tap((res: ProjectRes) => {
+          this.project.set(res)
+        })
+      )
+      .subscribe()
+  }
+
+  openAddDialog() {
+
+  }
+
+  removeMember(member: any) {
+
+  }
+
+  getInitials(name: string) {
+    return undefined;
   }
 }

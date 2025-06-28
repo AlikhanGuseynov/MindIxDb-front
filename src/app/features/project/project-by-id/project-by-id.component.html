@@ -1,16 +1,31 @@
-<div class="w-full bg-white ">
+<div class="w-full bg-white" *ngIf="project().id">
   <!-- Project Header -->
   <div class="flex justify-between items-center p-4 bg-blue-50 rounded-xl m-3 mb-6">
     <div>
-      <h1 class="text-2xl font-bold text-blue-900">{{ project()?.name }}</h1>
-      <p class="text-blue-700 text-sm mt-1">{{ project()?.description }}</p>
+      <h1 class="text-2xl font-bold text-blue-900">{{ project().name }}</h1>
+      <p class="text-blue-700 text-sm mt-1">{{ project().description }}</p>
     </div>
-    <p-button
-      icon="pi pi-pencil"
-      label="Редактировать"
-      severity="primary"
-      size="small">
-    </p-button>
+    <div class="flex align-center">
+      <p-avatar-group>
+        <ng-container *ngFor="let member of project().members | slice : 0: 5">
+          <p-avatar
+            [image]="member.avatarUrl"
+            [label]="member.name[0].toUpperCase()"
+            [pTooltip]="member.name + ' ' + member.surname"
+            tooltipPosition="top"
+            shape="circle"
+          />
+        </ng-container>
+        <p-avatar *ngIf="project().members.length > 5" [label]="'+' + ((project().members.length || 0) - 5)" shape="circle"/>
+      </p-avatar-group>
+      <p-button
+        icon="pi pi-pencil"
+        class="ml-5"
+        label="Редактировать"
+        severity="primary"
+        size="small">
+      </p-button>
+    </div>
   </div>
 
   <div class="p-3 flex justify-between">
@@ -231,6 +246,11 @@
             }
           </div>
         }
+      </div>
+    </div>
+    <div class="animate__animated animate__fadeIn">
+      <div class="w-full">
+
       </div>
     </div>
   </div>

@@ -4,7 +4,7 @@ import { Project, ProjectTable, ProjectScript, ProjectChat } from '../models/pro
 @Injectable({
   providedIn: 'root'
 })
-export class ProjectService {
+export class ProjectServiceSome {
   private mockProject = signal<Project>({
     id: '1',
     name: 'E-commerce Analytics',

@@ -1,11 +1,11 @@
 import {Role} from '@shared/enums/role.enum';
 
-export interface ProjectRes {
-  id: string;
-  name: string;
-  description: string;
-  organizationId: string;
-  members: ProjectResMembers[];
+export class ProjectRes {
+  id = '';
+  name = '';
+  description = '';
+  organizationId = '';
+  members: ProjectResMembers[] = [];
 }
 
 export interface ProjectResMembers {
