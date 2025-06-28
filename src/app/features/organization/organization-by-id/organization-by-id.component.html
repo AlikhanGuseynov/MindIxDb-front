@@ -75,6 +75,8 @@
                 <p-avatar
                   *ngFor="let member of project.members.slice(0, 3); trackBy: trackByMemberId"
                   [label]="getInitials(member.name)"
+                  [pTooltip]="member.name + ' ' + member.surname"
+                  tooltipPosition="top"
                   [style]="{'background-color': getAvatarColor(member.name), 'color': 'white'}"
                   shape="circle"
                   styleClass="border-2 border-white text-xs">

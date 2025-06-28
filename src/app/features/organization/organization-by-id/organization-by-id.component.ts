@@ -21,16 +21,10 @@ import {finalize, take, tap} from 'rxjs';
 import {OrganizationRes} from '@api/organization/models/organization.res';
 import {OrganizationByIdHeaderComponent} from '../organization-by-id-header/organization-by-id-header.component';
 import {ProjectService} from '@api/project/project.service';
-import {ProjectRes} from '@api/project/models/project.res';
+import {ProjectRes, ProjectResMembers} from '@api/project/models/project.res';
 import {Textarea} from 'primeng/textarea';
 import {CreateProjectReq} from '@api/project/models/create-project.req';
-
-interface ProjectMember {
-  id: string;
-  name: string;
-  avatar: string;
-  role: string;
-}
+import {Tooltip} from 'primeng/tooltip';
 
 interface DatabaseType {
   label: string;
@@ -57,7 +51,8 @@ interface DatabaseType {
     TagModule,
     DividerModule,
     OrganizationByIdHeaderComponent,
-    Textarea
+    Textarea,
+    Tooltip
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './organization-by-id.component.html',
@@ -173,7 +168,7 @@ export class OrganizationByIdComponent implements OnInit {
     return project.id;
   }
 
-  trackByMemberId(index: number, member: ProjectMember): string {
-    return member.id;
+  trackByMemberId(index: number, member: ProjectResMembers): string {
+    return member.userId;
   }
 }
