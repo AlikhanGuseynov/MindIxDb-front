@@ -15,6 +15,7 @@ import { AvatarGroupModule } from 'primeng/avatargroup';
 import { InputTextModule } from 'primeng/inputtext';
 import { TagModule } from 'primeng/tag';
 import { DividerModule } from 'primeng/divider';
+import {OrganizaionByIdHeaderComponent} from '../organizaion-by-id-header/organizaion-by-id-header.component';
 
 interface Organization {
   id: string;
@@ -67,7 +68,8 @@ interface DatabaseType {
     AvatarGroupModule,
     InputTextModule,
     TagModule,
-    DividerModule
+    DividerModule,
+    OrganizaionByIdHeaderComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './organization-by-id.component.html',
