@@ -1,10 +1,11 @@
 import {Role} from '@shared/enums/role.enum';
 
-export interface OrganizationRes {
-  id: string;
-  name: string;
-  description: string;
-  members: OrganizationResMember[];
+export class OrganizationRes {
+  id = '';
+  name = '';
+  description = '';
+  createdAt = '';
+  members: OrganizationResMember[] = [];
 }
 
 export interface OrganizationResMember {

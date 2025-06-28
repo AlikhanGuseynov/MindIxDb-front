@@ -15,7 +15,11 @@ import { AvatarGroupModule } from 'primeng/avatargroup';
 import { InputTextModule } from 'primeng/inputtext';
 import { TagModule } from 'primeng/tag';
 import { DividerModule } from 'primeng/divider';
-import {OrganizaionByIdHeaderComponent} from '../organizaion-by-id-header/organizaion-by-id-header.component';
+import {OrganizationService} from '@api/organization/organization.service';
+import {ActivatedRoute} from '@angular/router';
+import {take, tap} from 'rxjs';
+import {OrganizationRes} from '@api/organization/models/organization.res';
+import {OrganizationByIdHeaderComponent} from '../organization-by-id-header/organization-by-id-header.component';
 
 interface Organization {
   id: string;
@@ -69,14 +73,14 @@ interface DatabaseType {
     InputTextModule,
     TagModule,
     DividerModule,
-    OrganizaionByIdHeaderComponent
+    OrganizationByIdHeaderComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './organization-by-id.component.html',
 })
 export class OrganizationByIdComponent implements OnInit {
   // Signals for reactive state management
-  organization = signal<Organization>({
+  organizatissson = signal<Organization>({
     id: '1',
     name: 'TechCorp Solutions',
     description: 'Инновационная IT-компания, специализирующаяся на разработке корпоративных решений и управлении данными',
@@ -130,9 +134,9 @@ export class OrganizationByIdComponent implements OnInit {
       createdAt: new Date('2024-03-01')
     }
   ]);
-
   showCreateDialog = signal<boolean>(false);
   isCreating = signal<boolean>(false);
+  organization = signal<OrganizationRes>(new OrganizationRes())
 
   createProjectForm!: FormGroup;
 
@@ -145,12 +149,29 @@ export class OrganizationByIdComponent implements OnInit {
     { label: 'Oracle Database', value: 'oracle' }
   ];
 
-  constructor(private fb: FormBuilder) {
+  constructor(
+    private fb: FormBuilder,
+    private organizationService: OrganizationService,
+    private _route: ActivatedRoute,
+  ) {
     this.initializeForm();
   }
 
   ngOnInit(): void {
     // Component initialization logic if needed
+    this.loadOrgInfo();
+  }
+
+  loadOrgInfo(){
+    const id = this._route.snapshot.params['orgId'];
+    this.organizationService.getById(id)
+      .pipe(
+        take(1),
+        tap((res: OrganizationRes) => {
+            this.organization.set(res)
+        })
+      )
+      .subscribe()
   }
 
   private initializeForm(): void {
