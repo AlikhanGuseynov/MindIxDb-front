@@ -206,6 +206,9 @@ export class ProjectByIdComponent implements OnInit {
   connectDatabase() {
     // Логика подключения к БД
     console.log('Connecting to database:', this.dbConnection());
+
+
+
     this.hideDbDialog();
   }
 
