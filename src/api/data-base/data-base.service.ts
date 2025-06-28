@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {AppConfigService} from '@shared/service/app-config.service';
 import {Observable} from 'rxjs';
@@ -14,10 +14,7 @@ export class DataBaseService {
   constructor(
     private _http: HttpClient,
     private appConfig: AppConfigService
-  ) {}
-
-  private getBaseUrl(projectId: string): string {
-    return `${this.appConfig.baseUrl}/api/projects/${projectId}/databases`;
+  ) {
   }
 
   getAll(projectId: string): Observable<DatabaseRes[]> {
@@ -28,7 +25,7 @@ export class DataBaseService {
     return this._http.get<DatabaseRes>(`${this.getBaseUrl(projectId)}/${databaseId}`);
   }
 
-  create(projectId: string, body: CreateDatabaseReq): Observable<string> {
+  add(projectId: string, body: CreateDatabaseReq): Observable<string> {
     return this._http.post<string>(this.getBaseUrl(projectId), body);
   }
 
@@ -40,8 +37,8 @@ export class DataBaseService {
     return this._http.delete<void>(`${this.getBaseUrl(projectId)}/${databaseId}`);
   }
 
-  testConnection(body: CreateDatabaseReq): Observable<void> {
-    return this._http.post<void>(
+  testConnection(body: CreateDatabaseReq): Observable<{success: boolean}> {
+    return this._http.post<{ success: boolean }>(
       `${this.appConfig.baseUrl}/api/projects/databases/test-connection`,
       body
     );
@@ -51,5 +48,9 @@ export class DataBaseService {
     return this._http.get<TableSchema[]>(
       `${this.getBaseUrl(projectId)}/${databaseId}/schema`
     );
+  }
+
+  private getBaseUrl(projectId: string): string {
+    return `${this.appConfig.baseUrl}/api/projects/${projectId}/databases`;
   }
 }

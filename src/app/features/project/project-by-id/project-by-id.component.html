@@ -32,7 +32,9 @@
   <div class="p-3 flex justify-between">
     <p-selectbutton
       [(ngModel)]="value"
+      name="value"
       [options]="stateOptions"
+      [ngModelOptions]="{standalone: true}"
       aria-labelledby="basic"
       optionLabel="label"
       optionValue="value">
@@ -345,21 +347,43 @@
     [style]="{width: '50vw', maxWidth: '800px'}"
     header="Подключение к базе данных">
 
-    <form #form='ngForm'>
+    <form #createDatabaseForm='ngForm'>
       <div class="grid gap-4 md:grid-cols-2 p-4">
         <!-- Database Type -->
-        <div class="md:col-span-2">
+        <div>
           <label class="block text-sm font-medium text-gray-700 mb-1" for="dbType">
             Тип базы данных
           </label>
           <p-select
+            [(ngModel)]="createDatabaseParams.type"
+            [ngModelOptions]="{standalone: true}"
             [options]="dbTypes"
+            #dbTypesTemplate='ngModel'
+            required
+            name="type"
+            class="w-full h-9 text-sm"
             id="dbType"
-            placeholder="Выберите тип базы"
             optionLabel="label"
             optionValue="value"
-            class="w-full h-9 text-sm"
+            placeholder="Выберите тип базы"
             size="small"/>
+        </div>
+
+        <!-- Name -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1" for="name">
+            Name
+          </label>
+          <input
+            [(ngModel)]="createDatabaseParams.name"
+            [ngModelOptions]="{standalone: true}"
+            name="name"
+            class="w-full"
+            id="name"
+            maxlength="50"
+            pInputText
+            pSize="small"
+            placeholder="Enter name for display">
         </div>
 
         <!-- Host -->
@@ -369,6 +393,8 @@
           </label>
           <input
             class="w-full"
+            [(ngModel)]="createDatabaseParams.host"
+            [ngModelOptions]="{standalone: true}"
             id="dbHost"
             pInputText
             pSize="small"
@@ -381,7 +407,11 @@
             Порт
           </label>
           <input
+            [(ngModel)]="createDatabaseParams.port"
+            [ngModelOptions]="{standalone: true}"
+            name="dbPort"
             class="w-full"
+            type="number"
             id="dbPort"
             pInputText
             pSize="small"
@@ -394,6 +424,9 @@
             Имя пользователя
           </label>
           <input
+            [(ngModel)]="createDatabaseParams.username"
+            [ngModelOptions]="{standalone: true}"
+            name="username"
             class="w-full"
             id="dbUsername"
             pInputText
@@ -407,6 +440,9 @@
             Пароль
           </label>
           <p-password
+            [(ngModel)]="createDatabaseParams.password"
+            [ngModelOptions]="{standalone: true}"
+            name="dbPassword"
             [feedback]="false"
             [toggleMask]="true"
             class="w-full"
@@ -422,6 +458,9 @@
             Название базы данных
           </label>
           <input
+            [(ngModel)]="createDatabaseParams.databaseName"
+            [ngModelOptions]="{standalone: true}"
+            name="databaseName"
             class="w-full"
             id="dbName"
             pInputText
@@ -430,24 +469,45 @@
         </div>
       </div>
 
-      <div class="flex gap-2 justify-end p-4">
-        <p-button
-          (onClick)="hideDbDialog()"
-          label="Отмена"
-          severity="secondary"
-          size="small">
-        </p-button>
-        <p-button
-          (onClick)="connectDatabase()"
-          [disabled]="true"
-          label="Подключить"
-          severity="primary"
-          size="small">
-        </p-button>
+      <div class="flex p-4 justify-between">
+        <div class="flex items-center">
+          <p-button
+            (onClick)="testConnection()"
+            label="Test connection"
+            [loading]="testConnectionLoading()"
+            variant="text"
+            severity="warn"
+            class="mr-3"
+            size="small">
+          </p-button>
+          @if (this.testConnectionResult() !== null) {
+            @if (this.testConnectionResult()) {
+              <p class="text-green-500 text-sm">Connected</p>
+            } @else{
+              <p class="text-red-600 text-sm">Unable to connect</p>
+            }
+          }
+        </div>
+
+        <div class="flex gap-2 justify-end">
+          <p-button
+            (onClick)="hideDbDialog()"
+            label="Отмена"
+            severity="secondary"
+            [loading]="connectionLoading()"
+            size="small">
+          </p-button>
+          <p-button
+            (onClick)="connectDatabase()"
+            [disabled]="createDatabaseForm.invalid"
+            [loading]="connectionLoading()"
+            label="Подключить"
+            severity="primary"
+            size="small">
+          </p-button>
+        </div>
       </div>
     </form>
-
-
   </p-dialog>
 
 

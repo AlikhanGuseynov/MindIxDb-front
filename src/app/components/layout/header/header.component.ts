@@ -6,7 +6,6 @@ import {Ripple} from 'primeng/ripple';
   selector: 'app-header',
   imports: [
     Button,
-    Ripple
   ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',

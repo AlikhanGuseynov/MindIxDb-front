@@ -1,6 +1,6 @@
-import {ChangeDetectionStrategy, Component, computed, OnInit, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, OnInit, signal, ViewChild, ViewChildren} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {FormsModule} from '@angular/forms';
+import {FormsModule, NgForm} from '@angular/forms';
 import {ActivatedRoute} from '@angular/router';
 
 // PrimeNG imports
@@ -21,7 +21,7 @@ import {Textarea} from 'primeng/textarea';
 import {SelectButton} from 'primeng/selectbutton';
 import {Password} from 'primeng/password';
 import {ProjectService} from '@api/project/project.service';
-import {take, tap} from 'rxjs';
+import {finalize, take, tap} from 'rxjs';
 import {ProjectRes} from '@api/project/models/project.res';
 import {AvatarGroup} from 'primeng/avatargroup';
 import {Avatar} from 'primeng/avatar';
@@ -29,6 +29,8 @@ import {Tooltip} from 'primeng/tooltip';
 import {TableSchema} from '@api/data-base/models/table-schema';
 import {CreateDatabaseReq} from '@api/data-base/models/create-database.req';
 import {Select} from 'primeng/select';
+import {DataBaseService} from '@api/data-base/data-base.service';
+import {DatabaseTypeEnum} from '@shared/enums/database-type.enum';
 
 @Component({
   selector: 'app-project-by-id',
@@ -89,19 +91,33 @@ export class ProjectByIdComponent implements OnInit {
   createDatabaseParams = new CreateDatabaseReq();
 
   dbTypes = [
-    {label: 'PostgreSQL', value: 'postgresql'},
-    {label: 'MySQL', value: 'mysql'},
-    {label: 'SQLite', value: 'sqlite'},
-    {label: 'SQL Server', value: 'mssql'}
+    {label: 'PostgreSQL', value: DatabaseTypeEnum.PostgreSql},
+    {label: 'MySQL', value: DatabaseTypeEnum.MySql},
+    {label: 'Mssql', value: DatabaseTypeEnum.Mssql},
   ];
+  testConnectionLoading = signal<boolean>(false)
+  connectionLoading = signal<boolean>(false)
+  testConnectionResult = signal<boolean | null>(null)
   private projectServiceSome = signal(new ProjectServiceSome());
   private messageService = signal(new MessageService());
   private confirmationService = signal(new ConfirmationService());
+  @ViewChild('createDatabaseForm') createDatabaseForm!: NgForm;
+
 
   constructor(
     private route: ActivatedRoute,
-    private projectService: ProjectService
+    private projectService: ProjectService,
+    private dataBaseService: DataBaseService,
   ) {
+    this.createDatabaseParams = {
+      databaseName: 'northwind',
+      host: 'localhost',
+      name: 'name',
+      password: 'admin',
+      port: 5432,
+      type: DatabaseTypeEnum.PostgreSql,
+      username: 'postgres'
+    }
   }
 
   ngOnInit() {
@@ -195,12 +211,21 @@ export class ProjectByIdComponent implements OnInit {
   }
 
   hideDbDialog() {
+    this.createDatabaseForm.reset();
     this.showDbDialog.set(false);
   }
 
   connectDatabase() {
-    // Логика подключения к БД
-    this.hideDbDialog();
+    this.connectionLoading.set(true);
+    this.dataBaseService.add(this.project().id, this.createDatabaseParams)
+      .pipe(
+        take(1),
+        tap((res: string) => {
+          this.hideDbDialog();
+        }),
+        finalize(() => this.connectionLoading.set(false))
+      )
+      .subscribe()
   }
 
   loadProjectData(projectId: string) {
@@ -225,5 +250,18 @@ export class ProjectByIdComponent implements OnInit {
 
   getInitials(name: string) {
     return undefined;
+  }
+
+  testConnection() {
+    this.testConnectionLoading.set(true);
+    this.dataBaseService.testConnection(this.createDatabaseParams)
+      .pipe(
+        take(1),
+        tap((res: { success: boolean }) => {
+          this.testConnectionResult.set(res.success);
+        }),
+        finalize(() => this.testConnectionLoading.set(false))
+      )
+      .subscribe()
   }
 }
