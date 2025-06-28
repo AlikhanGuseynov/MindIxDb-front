@@ -22,10 +22,10 @@
     <div *ngIf="projects().length === 0" class="p-8 md:p-12 text-center">
       <div class="w-full">
         <div class="w-20 h-20 md:w-24 md:h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-          <i class="pi pi-folder-open text-blue-600 text-2xl md:text-3xl"></i>
+          <i class="pi pi-folder-open text-blue-600 text-2xl md:text-3xl" style="font-size: 2.5rem"></i>
         </div>
         <h3 class="text-lg md:text-xl font-semibold text-gray-900 mb-3">Пока нет проектов</h3>
-        <p class="text-gray-600 mb-6 md:mb-8 leading-relaxed text-sm md:text-base">
+        <p class="text-gray-600 mb-6 md:mb-8 leading-relaxed text-sm md:text-base mx-auto w-96">
           Создайте первый проект для начала работы с базами данных, чатами и скриптами
         </p>
         <p-button
@@ -33,7 +33,7 @@
           class="w-full sm:w-auto"
           icon="pi pi-plus"
           label="Создать первый проект"
-          size="large">
+          size="small">
         </p-button>
       </div>
     </div>
@@ -128,8 +128,8 @@
 
       <p-accordion styleClass="w-full">
         <p-accordionTab
-          *ngFor="let project of projects(); trackBy: trackByProjectId"
-          [header]="project.name">
+          *ngFor="let project of projects()"
+          [header]="project.name || ''">
 
           <div class="bg-blue-50 p-4 md:p-6 rounded-lg">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
@@ -143,7 +143,7 @@
                 <div class="space-y-2 text-xs md:text-sm">
                   <div class="flex justify-between">
                     <span class="text-gray-600">Тип:</span>
-                    <span class="font-medium text-blue-800">{{ project.dbType }}</span>
+<!--                    <span class="font-medium text-blue-800">{{ project.dbType }}</span>-->
                   </div>
                   <div class="flex justify-between">
                     <span class="text-gray-600">Статус:</span>
@@ -165,7 +165,7 @@
                 <div class="space-y-2 text-xs md:text-sm">
                   <div class="flex justify-between">
                     <span class="text-gray-600">Активных:</span>
-                    <span class="font-medium text-blue-800">{{ project.chatCount }}</span>
+<!--                    <span class="font-medium text-blue-800">{{ project.chatCount }}</span>-->
                   </div>
                   <div class="flex justify-between">
                     <span class="text-gray-600">Лимит:</span>
@@ -183,7 +183,7 @@
                 <div class="space-y-2 text-xs md:text-sm">
                   <div class="flex justify-between">
                     <span class="text-gray-600">Всего:</span>
-                    <span class="font-medium text-blue-800">{{ project.scriptCount }}</span>
+<!--                    <span class="font-medium text-blue-800">{{ project.scriptCount }}</span>-->
                   </div>
                   <div class="flex justify-between">
                     <span class="text-gray-600">Выполняется:</span>
@@ -223,84 +223,46 @@
   [draggable]="false"
   [modal]="true"
   [resizable]="false"
-  header="Создание нового проекта"
+  header="Creating a new project"
   styleClass="w-11/12 md:w-full md:max-w-lg">
 
-  <form (ngSubmit)="createProject()" [formGroup]="createProjectForm" class="space-y-4 md:space-y-6">
-    <!-- Project Name -->
-    <div>
-      <label class="block text-sm font-semibold text-gray-700 mb-2" for="projectName">
-        Название проекта <span class="text-red-500">*</span>
-      </label>
+  <form #form='ngForm' (submit)="createProject(form)">
+    <div class="flex flex-col gap-2 mb-2">
+      <label for="name">Project name</label>
       <input
-        class="w-full"
-        formControlName="name"
-        id="projectName"
+        #nameField="ngModel"
+        [(ngModel)]="createProjectParams.name"
+        [class.border-red-500!]="form.submitted && nameField.invalid"
+        [class.border]="true"
+        id="name"
+        maxlength="50"
+        minlength="3"
+        name="name"
         pInputText
-        placeholder="Введите название проекта">
-      <small class="text-gray-500 text-xs mt-1 block">
-        Уникальное название для идентификации проекта
-      </small>
-      <div *ngIf="createProjectForm.get('name')?.invalid && createProjectForm.get('name')?.touched"
-           class="text-red-500 text-xs mt-1">
-        Название проекта обязательно
-      </div>
+        required
+      />
     </div>
-
-    <!-- Database Type -->
-    <div>
-      <label class="block text-sm font-semibold text-gray-700 mb-2" for="dbType">
-        Тип базы данных <span class="text-red-500">*</span>
-      </label>
-      <p-dropdown
-        [options]="databaseTypes"
-        formControlName="dbType"
-        id="dbType"
-        optionLabel="label"
-        optionValue="value"
-        placeholder="Выберите тип БД"
-        styleClass="w-full">
-      </p-dropdown>
-      <small class="text-gray-500 text-xs mt-1 block">
-        Выберите подходящий тип базы данных для проекта
-      </small>
-    </div>
-
-    <!-- Description -->
-    <div>
-      <label class="block text-sm font-semibold text-gray-700 mb-2" for="description">
-        Описание
-      </label>
+    <div class="flex flex-col gap-2 mb-5">
+      <label for="description">Project description</label>
       <textarea
-        class="w-full resize-none"
-        formControlName="description"
+        #descriptionField="ngModel"
+        [(ngModel)]="createProjectParams.description"
+        [class.border-red-500!]="form.submitted && descriptionField.invalid"
+        [class.border]="true"
         id="description"
-        pInputTextarea
-        placeholder="Краткое описание проекта (необязательно)"
-        rows="3">
-          </textarea>
-      <small class="text-gray-500 text-xs mt-1 block">
-        Опциональное описание назначения проекта
-      </small>
+        maxlength="200"
+        minlength="3"
+        name="description"
+        pTextarea
+        required
+        rows="5"
+        style="resize: none"
+      ></textarea>
+    </div>
+    <div class="flex justify-end gap-2">
+      <p-button (click)="showCreateDialog.set(false)" label="Cancel" severity="secondary"/>
+      <p-button label="Create" [loading]="isCreating()" type="submit"/>
     </div>
   </form>
 
-  <ng-template pTemplate="footer">
-    <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4">
-      <p-button
-        (click)="hideCreateProjectDialog()"
-        icon="pi pi-times"
-        label="Отмена"
-        styleClass="p-button-outlined w-full sm:w-auto">
-      </p-button>
-      <p-button
-        (click)="createProject()"
-        [disabled]="createProjectForm.invalid || isCreating()"
-        [loading]="isCreating()"
-        icon="pi pi-check"
-        label="Создать проект"
-        styleClass="w-full sm:w-auto">
-      </p-button>
-    </div>
-  </ng-template>
 </p-dialog>
