@@ -16,7 +16,7 @@ import {InputTextModule} from 'primeng/inputtext';
 import {TagModule} from 'primeng/tag';
 import {DividerModule} from 'primeng/divider';
 import {OrganizationService} from '@api/organization/organization.service';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, RouterLink} from '@angular/router';
 import {finalize, take, tap} from 'rxjs';
 import {OrganizationRes} from '@api/organization/models/organization.res';
 import {OrganizationByIdHeaderComponent} from '../organization-by-id-header/organization-by-id-header.component';
@@ -25,11 +25,8 @@ import {ProjectRes, ProjectResMembers} from '@api/project/models/project.res';
 import {Textarea} from 'primeng/textarea';
 import {CreateProjectReq} from '@api/project/models/create-project.req';
 import {Tooltip} from 'primeng/tooltip';
-
-interface DatabaseType {
-  label: string;
-  value: string;
-}
+import {ConfirmationService, MessageService} from 'primeng/api';
+import {ConfirmDialog} from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-organization-by-id',
@@ -52,8 +49,11 @@ interface DatabaseType {
     DividerModule,
     OrganizationByIdHeaderComponent,
     Textarea,
-    Tooltip
+    Tooltip,
+    ConfirmDialog,
+    RouterLink
   ],
+  providers: [ConfirmationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './organization-by-id.component.html',
 })
@@ -70,6 +70,8 @@ export class OrganizationByIdComponent implements OnInit {
     private organizationService: OrganizationService,
     private projectService: ProjectService,
     private _route: ActivatedRoute,
+    private confirmationService: ConfirmationService,
+    private messageService: MessageService
   ) {
   }
 
@@ -121,6 +123,7 @@ export class OrganizationByIdComponent implements OnInit {
         take(1),
         tap((res: ProjectRes) => {
           this.showCreateDialog.set(false);
+          this.projects.update(prev => [...prev, res]);
           form.reset();
         }),
         finalize(() => {
@@ -170,5 +173,45 @@ export class OrganizationByIdComponent implements OnInit {
 
   trackByMemberId(index: number, member: ProjectResMembers): string {
     return member.userId;
+  }
+
+  deleteProject(projectId: string): void {
+    this.projectService.delete(projectId)
+      .pipe(
+        take(1),
+        tap(() => {
+          this.projects.update(prev => {
+            return prev.filter((p) => p.id !== projectId);
+          })
+
+          this.messageService.add({
+            severity: 'info',
+            summary: 'Confirmed',
+            detail: 'Project was deleted.',
+            life: 3000
+          })
+        })
+      )
+      .subscribe()
+  }
+
+  confirmDelete(event: Event, projectId: string) {
+    this.confirmationService.confirm({
+      target: event.target as EventTarget,
+      message: 'Do you want to delete this record?',
+      header: 'Danger Zone',
+      icon: 'pi pi-info-circle',
+      rejectLabel: 'Cancel',
+      rejectButtonProps: {
+        label: 'Cancel',
+        severity: 'secondary',
+        outlined: true,
+      },
+      acceptButtonProps: {
+        label: 'Delete',
+        severity: 'danger',
+      },
+      accept: () => this.deleteProject(projectId),
+    });
   }
 }
