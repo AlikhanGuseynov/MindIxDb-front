@@ -2,10 +2,31 @@ import {DatabaseTypeEnum} from '@shared/enums/database-type.enum';
 
 export interface DatabaseRes {
   id: string;
-  name: string | null;
+  name: string;
   type: DatabaseTypeEnum;
-  host: string | null;
+  host: string;
   port: number;
-  username: string | null;
-  databaseName: string | null;
+  username: string;
+  databaseName: string;
+  tables: DatabaseResTable[]
+}
+
+
+export interface DatabaseResTable {
+  id: number;
+  name: string;
+  displayName: string;
+  description: string;
+  columns: DatabaseResColumn[]
+}
+
+export interface DatabaseResColumn {
+  id: number;
+  name: string;
+  type: string;
+  description: string;
+  isPrimaryKey: false,
+  isForeignKey: false,
+  referenceTableId: number;
+  referenceColumnId: number;
 }

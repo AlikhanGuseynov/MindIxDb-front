@@ -32,10 +32,10 @@
   <div class="p-3 flex justify-between">
     <p-selectbutton
       [(ngModel)]="value"
-      name="value"
-      [options]="stateOptions"
       [ngModelOptions]="{standalone: true}"
+      [options]="stateOptions"
       aria-labelledby="basic"
+      name="value"
       optionLabel="label"
       optionValue="value">
     </p-selectbutton>
@@ -61,7 +61,7 @@
   <div [ngSwitch]="value" class="p-3">
     <div *ngSwitchCase="'data-base'" class="animate__animated animate__fadeIn">
       <div class="w-full">
-        @if (tables().length === 0) {
+        @if (dataBaseList().length === 0) {
           <!-- Empty State -->
           <div class="text-center py-16">
             <i class="pi pi-table text-6xl text-blue-300 mb-4"></i>
@@ -81,21 +81,26 @@
             <p-table [value]="dataBaseList()" [tableStyle]="{'min-width': '50rem'}" styleClass="p-datatable-sm">
               <ng-template pTemplate="header">
                 <tr>
-                  <th class="text-sm font-semibold text-blue-900">Название таблицы</th>
-                  <th class="text-sm font-semibold text-blue-900 text-center">Количество строк</th>
+                  <th class="text-sm font-semibold text-blue-900">Database name</th>
+                  <th class="text-sm font-semibold text-blue-900 text-center">Table count</th>
                   <th class="text-sm font-semibold text-blue-900 text-center">Последнее обновление</th>
                   <th class="text-sm font-semibold text-blue-900 text-center">Привязанные скрипты</th>
                   <th class="text-sm font-semibold text-blue-900 text-center">Действия</th>
                 </tr>
               </ng-template>
-              <ng-template pTemplate="body" let-table>
+              <ng-template pTemplate="body" let-database>
                 <tr>
-                  <td class="font-mono text-sm">{{ table.name }}</td>
-                  <td class="text-center text-sm">{{ table.rowCount | number }}</td>
-                  <td class="text-center text-sm">{{ table.lastUpdate | date:'dd.MM.yyyy HH:mm' }}</td>
+                  <td class="font-mono text-sm">{{ database.databaseName }}</td>
+                  <td class="text-center text-sm">
+                    <span
+                      [pTooltip]="getTableTooltip(database)"
+                      tooltipPosition="top"
+                    >{{ database.tables.length | number }}</span>
+                  </td>
+                  <td class="text-center text-sm">{{ database.lastUpdate | date:'dd.MM.yyyy HH:mm' }}</td>
                   <td class="text-center text-sm">
                         <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">
-                          {{ table.linkedScriptsCount }}
+                          {{ database.linkedScriptsCount }}
                         </span>
                   </td>
                   <td class="text-center">
@@ -105,6 +110,7 @@
                         severity="secondary"
                         size="small"
                         [text]="true"
+                        tooltipPosition="top"
                         pTooltip="Посмотреть схему">
                       </p-button>
                       <p-button
@@ -112,6 +118,7 @@
                         severity="secondary"
                         size="small"
                         [text]="true"
+                        tooltipPosition="top"
                         pTooltip="Изменить">
                       </p-button>
                       <p-button
@@ -119,6 +126,7 @@
                         severity="secondary"
                         size="small"
                         [text]="true"
+                        tooltipPosition="top"
                         pTooltip="Открыть чат и анализ">
                       </p-button>
                       <p-button
@@ -126,8 +134,9 @@
                         severity="danger"
                         size="small"
                         [text]="true"
+                        tooltipPosition="top"
                         pTooltip="Удалить"
-                        (onClick)="confirmDeleteTable(table.id)">
+                        (onClick)="confirmDeleteTable(database.id)">
                       </p-button>
                     </div>
                   </td>
@@ -355,17 +364,17 @@
             Тип базы данных
           </label>
           <p-select
+            #dbTypesTemplate='ngModel'
             [(ngModel)]="createDatabaseParams.type"
             [ngModelOptions]="{standalone: true}"
             [options]="dbTypes"
-            #dbTypesTemplate='ngModel'
-            required
-            name="type"
             class="w-full h-9 text-sm"
             id="dbType"
+            name="type"
             optionLabel="label"
             optionValue="value"
             placeholder="Выберите тип базы"
+            required
             size="small"/>
         </div>
 
@@ -377,10 +386,10 @@
           <input
             [(ngModel)]="createDatabaseParams.name"
             [ngModelOptions]="{standalone: true}"
-            name="name"
             class="w-full"
             id="name"
             maxlength="50"
+            name="name"
             pInputText
             pSize="small"
             placeholder="Enter name for display">
@@ -392,9 +401,9 @@
             Хост
           </label>
           <input
-            class="w-full"
             [(ngModel)]="createDatabaseParams.host"
             [ngModelOptions]="{standalone: true}"
+            class="w-full"
             id="dbHost"
             pInputText
             pSize="small"
@@ -409,13 +418,13 @@
           <input
             [(ngModel)]="createDatabaseParams.port"
             [ngModelOptions]="{standalone: true}"
-            name="dbPort"
             class="w-full"
-            type="number"
             id="dbPort"
+            name="dbPort"
             pInputText
             pSize="small"
-            placeholder="5432">
+            placeholder="5432"
+            type="number">
         </div>
 
         <!-- Username -->
@@ -426,9 +435,9 @@
           <input
             [(ngModel)]="createDatabaseParams.username"
             [ngModelOptions]="{standalone: true}"
-            name="username"
             class="w-full"
             id="dbUsername"
+            name="username"
             pInputText
             pSize="small"
             placeholder="postgres">
@@ -441,12 +450,12 @@
           </label>
           <p-password
             [(ngModel)]="createDatabaseParams.password"
-            [ngModelOptions]="{standalone: true}"
-            name="dbPassword"
             [feedback]="false"
+            [ngModelOptions]="{standalone: true}"
             [toggleMask]="true"
             class="w-full"
             id="dbPassword"
+            name="dbPassword"
             placeholder="Введите пароль"
             size="small">
           </p-password>
@@ -460,9 +469,9 @@
           <input
             [(ngModel)]="createDatabaseParams.databaseName"
             [ngModelOptions]="{standalone: true}"
-            name="databaseName"
             class="w-full"
             id="dbName"
+            name="databaseName"
             pInputText
             pSize="small"
             placeholder="my_database">
@@ -473,17 +482,17 @@
         <div class="flex items-center">
           <p-button
             (onClick)="testConnection()"
-            label="Test connection"
             [loading]="testConnectionLoading()"
-            variant="text"
-            severity="warn"
             class="mr-3"
-            size="small">
+            label="Test connection"
+            severity="warn"
+            size="small"
+            variant="text">
           </p-button>
           @if (this.testConnectionResult() !== null) {
             @if (this.testConnectionResult()) {
               <p class="text-green-500 text-sm">Connected</p>
-            } @else{
+            } @else {
               <p class="text-red-600 text-sm">Unable to connect</p>
             }
           }
@@ -492,9 +501,9 @@
         <div class="flex gap-2 justify-end">
           <p-button
             (onClick)="hideDbDialog()"
+            [loading]="connectionLoading()"
             label="Отмена"
             severity="secondary"
-            [loading]="connectionLoading()"
             size="small">
           </p-button>
           <p-button

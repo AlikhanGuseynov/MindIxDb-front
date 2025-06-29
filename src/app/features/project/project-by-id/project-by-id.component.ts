@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, OnInit, signal, ViewChild, ViewChildren} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, OnInit, signal, ViewChild} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule, NgForm} from '@angular/forms';
 import {ActivatedRoute} from '@angular/router';
@@ -99,12 +99,11 @@ export class ProjectByIdComponent implements OnInit {
   testConnectionLoading = signal<boolean>(false)
   connectionLoading = signal<boolean>(false)
   testConnectionResult = signal<boolean | null>(null)
+  @ViewChild('createDatabaseForm') createDatabaseForm!: NgForm;
+  dataBaseList = signal<DatabaseRes[]>([])
   private projectServiceSome = signal(new ProjectServiceSome());
   private messageService = signal(new MessageService());
   private confirmationService = signal(new ConfirmationService());
-  @ViewChild('createDatabaseForm') createDatabaseForm!: NgForm;
-  dataBaseList = signal<DatabaseRes[]>([])
-
 
   constructor(
     private route: ActivatedRoute,
@@ -264,5 +263,9 @@ export class ProjectByIdComponent implements OnInit {
         finalize(() => this.testConnectionLoading.set(false))
       )
       .subscribe()
+  }
+
+  getTableTooltip(database: DatabaseRes) {
+    return database.tables.map(i => i.name).join(', ');
   }
 }
