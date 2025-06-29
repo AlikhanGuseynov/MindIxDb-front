@@ -31,6 +31,7 @@ import {CreateDatabaseReq} from '@api/data-base/models/create-database.req';
 import {Select} from 'primeng/select';
 import {DataBaseService} from '@api/data-base/data-base.service';
 import {DatabaseTypeEnum} from '@shared/enums/database-type.enum';
+import {DatabaseRes} from '@api/data-base/models/database.res';
 
 @Component({
   selector: 'app-project-by-id',
@@ -102,6 +103,7 @@ export class ProjectByIdComponent implements OnInit {
   private messageService = signal(new MessageService());
   private confirmationService = signal(new ConfirmationService());
   @ViewChild('createDatabaseForm') createDatabaseForm!: NgForm;
+  dataBaseList = signal<DatabaseRes[]>([])
 
 
   constructor(
@@ -123,6 +125,7 @@ export class ProjectByIdComponent implements OnInit {
   ngOnInit() {
     const projectId = this.route.snapshot.paramMap.get('projectId') || '';
     this.loadProjectData(projectId);
+    this.loadProjectDatabases(projectId);
   }
 
   showAddScriptDialog() {
@@ -229,12 +232,22 @@ export class ProjectByIdComponent implements OnInit {
   }
 
   loadProjectData(projectId: string) {
-    console.log(projectId)
     this.projectService.getById(projectId)
       .pipe(
         take(1),
         tap((res: ProjectRes) => {
           this.project.set(res)
+        })
+      )
+      .subscribe()
+  }
+
+  loadProjectDatabases(projectId: string) {
+    this.dataBaseService.getAll(projectId)
+      .pipe(
+        take(1),
+        tap((res: DatabaseRes[]) => {
+          this.dataBaseList.set(res)
         })
       )
       .subscribe()
