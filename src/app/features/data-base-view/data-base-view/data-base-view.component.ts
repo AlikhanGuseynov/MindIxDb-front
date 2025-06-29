@@ -70,7 +70,6 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
     this.loadSchema()
   }
 
-
   loadSchema() {
     this.dataBaseService.getSchema(this.projectId, this.dataBaseId)
       .pipe(

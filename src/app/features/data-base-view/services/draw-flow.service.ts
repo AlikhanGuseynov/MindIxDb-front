@@ -13,6 +13,7 @@ export class DrawFlowService {
   }
 
   initDrawFlow(nativeElement: HTMLDivElement): Drawflow {
+    console.log(nativeElement)
     this.editor = new Drawflow(nativeElement);
     this.editor.start();
     return this.editor;
@@ -20,6 +21,7 @@ export class DrawFlowService {
 
   import(tables: TableSchema[]) {
     const a = this.convertTablesToDrawflow(tables);
+    console.log(a)
     this.editor.import(a);
   }
 
@@ -141,10 +143,6 @@ export class DrawFlowService {
       .filter(c => c.isPrimaryKey)
       .map(c => `<div class="drawflow-output port" data-output="${c.name}"></div>`)
       .join('');
-
-    console.log('--------------------- ------------ -----')
-    console.log('inputsHtml => ', inputsHtml);
-    console.log('outputsHtml => ', outputsHtml);
 
     return `
     <div class="w-[220px] rounded-xl border border-blue-200 bg-blue-50 shadow-sm text-sm text-blue-900 font-medium overflow-hidden relative">
