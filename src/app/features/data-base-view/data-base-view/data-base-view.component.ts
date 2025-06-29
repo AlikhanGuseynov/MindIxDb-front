@@ -20,6 +20,10 @@ import {ToastModule} from 'primeng/toast';
 import {CardModule} from 'primeng/card';
 import {MessageService} from 'primeng/api';
 import {DrawFlowService} from '../services/draw-flow.service';
+import {DataBaseService} from '@api/data-base/data-base.service';
+import {ActivatedRoute} from '@angular/router';
+import {take, tap} from 'rxjs';
+import {TableSchema} from '@api/data-base/models/table-schema';
 
 interface WorkflowNode {
   id: string;
@@ -50,152 +54,39 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
   @ViewChild('drawflowContainer', {static: true}) drawflowContainer!: ElementRef;
   selectedNode = signal<WorkflowNode | null>(null);
   editor!: Drawflow;
+  orgId = '';
+  projectId = '';
+  dataBaseId = '';
   private messageService = signal(new MessageService());
-  private readonly drawFlowService = inject(DrawFlowService);
+
+  constructor(
+    private dataBaseService: DataBaseService,
+    private _route: ActivatedRoute,
+    private drawFlowService: DrawFlowService,
+  ) {
+    this.orgId = this._route.snapshot.params['orgId'];
+    this.projectId = this._route.snapshot.params['projectId'];
+    this.dataBaseId = this._route.snapshot.params['dataBaseId'];
+    this.loadSchema()
+  }
+
+
+  loadSchema() {
+    this.dataBaseService.getSchema(this.projectId, this.dataBaseId)
+      .pipe(
+        take(1),
+        tap((res: TableSchema[]) => {
+          this.drawFlowService.import(res)
+        })
+      )
+      .subscribe()
+  }
 
   ngOnInit() {
   }
 
   ngAfterViewInit() {
-    this.editor = new Drawflow(this.drawflowContainer.nativeElement);
-    this.editor.start();
-    this.editor.import({
-      drawflow: {
-        Home: {
-          data: {
-            1: {
-              id: 1,
-              name: 'table',
-              data: {
-                tableName: 'users',
-                columns: ['id', 'name', 'email']
-              },
-              class: 'table-node',
-              html: `<div class="table-node-wrapper">
-  <div class="header">
-    <span class="title">orders</span>
-    <span class="count">4 поля</span>
-  </div>
-
-  <div class="body">
-    <div class="row">
-      <div class="col-name">id</div>
-      <div class="col-type">INT</div>
-    </div>
-    <div class="row">
-      <div class="col-name">user_id</div>
-      <div class="col-type">UUID</div>
-    </div>
-    <div class="row">
-      <div class="col-name">created_at</div>
-      <div class="col-type">TIMESTAMP</div>
-    </div>
-  </div>
-
-  <!-- Порты -->
-  <div class="port port--input"></div>
-  <div class="port port--output"></div>
-</div>
-`,
-              typenode: false,
-              inputs: {},
-              outputs: {},
-              pos_x: 300,
-              pos_y: 100
-            }
-          }
-        },
-      }
-    });
-    this.editor.import({
-      drawflow: {
-        Home: {
-          data: {
-            1: {
-              id: 1,
-              name: 'table',
-              data: {
-                tableName: 'users',
-                columns: ['id', 'name', 'email']
-              },
-              class: 'table-node',
-              html: `<div class="table-node-wrapper">
-  <div class="header">
-    <span class="title">orders</span>
-    <span class="count">4 поля</span>
-  </div>
-
-  <div class="body">
-    <div class="row">
-      <div class="col-name">id</div>
-      <div class="col-type">INT</div>
-    </div>
-    <div class="row">
-      <div class="col-name">user_id</div>
-      <div class="col-type">UUID</div>
-    </div>
-    <div class="row">
-      <div class="col-name">created_at</div>
-      <div class="col-type">TIMESTAMP</div>
-    </div>
-  </div>
-
-  <!-- Порты -->
-  <div class="port port--input"></div>
-  <div class="port port--output"></div>
-</div>
-`,
-              typenode: false,
-              inputs: {},
-              outputs: {},
-              pos_x: 300,
-              pos_y: 100
-            },
-            2: {
-              id:2,
-              name: 'table',
-              data: {
-                tableName: 'users',
-                columns: ['id', 'name', 'email']
-              },
-              class: 'table-node',
-              html: `<div class="table-node-wrapper">
-  <div class="header">
-    <span class="title">orders</span>
-    <span class="count">4 поля</span>
-  </div>
-
-  <div class="body">
-    <div class="row">
-      <div class="col-name">id</div>
-      <div class="col-type">INT</div>
-    </div>
-    <div class="row">
-      <div class="col-name">user_id</div>
-      <div class="col-type">UUID</div>
-    </div>
-    <div class="row">
-      <div class="col-name">created_at</div>
-      <div class="col-type">TIMESTAMP</div>
-    </div>
-  </div>
-
-  <!-- Порты -->
-  <div class="port port--input"></div>
-  <div class="port port--output"></div>
-</div>
-`,
-              typenode: false,
-              inputs: {},
-              outputs: {},
-              pos_x: 300,
-              pos_y: 100
-            }
-          }
-        },
-      }
-    });
-
+    this.editor = this.drawFlowService.initDrawFlow(this.drawflowContainer.nativeElement)
   }
 
   saveWorkflow() {
