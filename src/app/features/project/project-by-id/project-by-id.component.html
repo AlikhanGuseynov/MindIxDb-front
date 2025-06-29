@@ -48,10 +48,10 @@
       size="small">
     </p-button>
     <p-button
-      (onClick)="toggleAddTableDialog()"
+      (onClick)="toggleAddDatabaseDialog()"
       *ngIf="value === 'data-base'"
       icon="pi pi-table"
-      label="Добавить таблицу"
+      label="Добавить базу данных"
       severity="primary"
       size="small">
     </p-button>
@@ -65,11 +65,11 @@
           <!-- Empty State -->
           <div class="text-center py-16">
             <i class="pi pi-table text-6xl text-blue-300 mb-4"></i>
-            <h3 class="text-xl font-semibold text-blue-900 mb-2">Нет таблиц в проекте</h3>
-            <p class="text-blue-600 mb-6">Создайте первую таблицу для начала работы</p>
+            <h3 class="text-xl font-semibold text-blue-900 mb-2">Нету базы данных в проекте</h3>
+            <p class="text-blue-600 mb-6">Создайте первую базу данных для начала работы</p>
             <p-button
-              (onClick)="toggleAddTableDialog()"
-              label="Добавить таблицу"
+              (onClick)="toggleAddDatabaseDialog()"
+              label="Добавить базу данных"
               severity="primary"
               size="small"
               icon="pi pi-table">

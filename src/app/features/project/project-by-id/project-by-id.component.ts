@@ -140,7 +140,7 @@ export class ProjectByIdComponent implements OnInit {
     this.showScriptDialog.set(true);
   }
 
-  toggleAddTableDialog() {
+  toggleAddDatabaseDialog() {
     this.showDbDialog.update(v => !v);
   }
 
@@ -251,18 +251,6 @@ export class ProjectByIdComponent implements OnInit {
         })
       )
       .subscribe()
-  }
-
-  openAddDialog() {
-
-  }
-
-  removeMember(member: any) {
-
-  }
-
-  getInitials(name: string) {
-    return undefined;
   }
 
   testConnection() {
