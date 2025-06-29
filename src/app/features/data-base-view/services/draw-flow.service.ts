@@ -19,7 +19,8 @@ export class DrawFlowService {
   }
 
   import(tables: TableSchema[]) {
-    this.editor.import(this.convertTablesToDrawflow(tables));
+    const a = this.convertTablesToDrawflow(tables);
+    this.editor.import(a);
   }
 
   getEditor() {
@@ -29,7 +30,7 @@ export class DrawFlowService {
   convertTablesToDrawflow(tables: TableSchema[]) {
     const drawflow = {
       drawflow: {
-        Home: { data: {} as Record<number, any> }
+        Home: {data: {} as Record<number, any>}
       }
     };
 
@@ -45,10 +46,10 @@ export class DrawFlowService {
 
       for (const col of table.columns) {
         if (col.isForeignKey && col.referenceTableId != null) {
-          inputs[col.name] = { connections: [] };
+          inputs[col.name] = {connections: []};
         }
         if (col.isPrimaryKey) {
-          outputs[col.name] = { connections: [] };
+          outputs[col.name] = {connections: []};
         }
       }
 
@@ -73,7 +74,7 @@ export class DrawFlowService {
     // 3) второй проход — заполняем connections
     tables.forEach((table, i) => {
       const srcNodeId = i + 1;
-      const srcNode  = drawflow.drawflow.Home.data[srcNodeId];
+      const srcNode = drawflow.drawflow.Home.data[srcNodeId];
 
       for (const col of table.columns) {
         if (!(col.isForeignKey && col.referenceTableId != null && col.referenceColumnId != null)) {
@@ -99,7 +100,7 @@ export class DrawFlowService {
         }
 
         const outputKey = refCol.name;
-        const inputKey  = col.name;
+        const inputKey = col.name;
 
         // проверяем, что в узле есть нужные поля
         if (!tgtNode.outputs?.[outputKey]) {
@@ -119,17 +120,12 @@ export class DrawFlowService {
             output: outputKey
           });
         }
-        console.log(srcNode)
       }
     });
-    console.log(drawflow)
     return drawflow;
   }
 
-
-
   generateNodeUi(table: TableSchema) {
-    // 1) HTML-строки для колонок
     const rows = table.columns.map(col => `
     <div class="flex items-center justify-between px-3 py-2">
       <div class="text-blue-800 truncate">${col.name}</div>
@@ -137,23 +133,21 @@ export class DrawFlowService {
     </div>
   `).join('');
 
-    // 2) Порты входа (для FK)
     const inputsHtml = table.columns
-      .filter(col => col.isForeignKey)
-      .map(col => `
-      <div class="drawflow-input port" data-input="${col.name}"></div>
-    `).join('');
-
-    // 3) Порты выхода (для PK)
+      .filter(c => c.isForeignKey)
+      .map(c => `<div class="drawflow-input port" data-input="${c.name}"></div>`)
+      .join('');
     const outputsHtml = table.columns
-      .filter(col => col.isPrimaryKey)
-      .map(col => `
-      <div class="drawflow-output port" data-output="${col.name}"></div>
-    `).join('');
+      .filter(c => c.isPrimaryKey)
+      .map(c => `<div class="drawflow-output port" data-output="${c.name}"></div>`)
+      .join('');
 
-    // 4) Собираем всё вместе
+    console.log('--------------------- ------------ -----')
+    console.log('inputsHtml => ', inputsHtml);
+    console.log('outputsHtml => ', outputsHtml);
+
     return `
-    <div class="w-[220px] rounded-xl border border-blue-200 bg-blue-50 shadow-sm text-sm text-blue-900 font-medium overflow-hidden">
+    <div class="w-[220px] rounded-xl border border-blue-200 bg-blue-50 shadow-sm text-sm text-blue-900 font-medium overflow-hidden relative">
       <div class="flex items-center justify-between bg-blue-100 px-3 py-2 border-b border-blue-200">
         <span class="truncate font-semibold text-sm">${table.name}</span>
         <span class="text-xs text-blue-600">${table.columns.length} полей</span>
@@ -161,13 +155,11 @@ export class DrawFlowService {
       <div class="divide-y divide-blue-100 text-xs">
         ${rows}
       </div>
-      <!-- вот они, порты для Drawflow -->
       ${inputsHtml}
       ${outputsHtml}
     </div>
   `;
   }
-
 
 
 }
