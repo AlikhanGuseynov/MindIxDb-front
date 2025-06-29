@@ -35,7 +35,7 @@ export const routes: Routes = [
         loadComponent: () => import('./features/project/project-by-id/project-by-id.component').then(com => com.ProjectByIdComponent)
       },
       {
-        path: 'organization/:orgId/data-base/:dataBaseId',
+        path: 'organization/:orgId/project/:projectId/data-base/:dataBaseId',
         loadComponent: () => import('./features/data-base-view/data-base-view/data-base-view.component').then(com => com.DataBaseViewComponent)
       }
     ]

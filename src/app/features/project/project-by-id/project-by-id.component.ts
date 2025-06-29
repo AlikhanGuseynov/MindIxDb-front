@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, computed, OnInit, signal, ViewChild} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule, NgForm} from '@angular/forms';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, RouterLink} from '@angular/router';
 
 // PrimeNG imports
 import {TableModule} from 'primeng/table';
@@ -54,7 +54,8 @@ import {DatabaseRes} from '@api/data-base/models/database.res';
     AvatarGroup,
     Avatar,
     Tooltip,
-    Select
+    Select,
+    RouterLink
   ],
   templateUrl: './project-by-id.component.html',
   styleUrl: './project-by-id.component.scss',
