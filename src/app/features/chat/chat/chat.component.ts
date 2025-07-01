@@ -4,6 +4,7 @@ import {ChatService} from '../services/chat.service';
 import {FormsModule} from '@angular/forms';
 import {SignalrService} from '@shared/service/signalr.service';
 import {NgForOf, NgIf} from '@angular/common';
+import {ActivatedRoute} from '@angular/router';
 
 export interface Message {
   id: string;
@@ -46,6 +47,7 @@ export class ChatComponent {
   constructor(
     private chatService: ChatService,
     private signalrService: SignalrService,
+    private _router: ActivatedRoute,
   ) {
     this.initConnection()
   }
@@ -60,7 +62,7 @@ export class ChatComponent {
   }
 
   initConnection() {
-    // this.signalrService.startConnection()
+    this.signalrService.startConnection(this._router.snapshot.params['chatId'])
   }
 
   ngAfterViewChecked(): void {

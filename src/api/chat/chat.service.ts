@@ -5,6 +5,7 @@ import {HttpClient, HttpParams} from '@angular/common/http';
 import {AppConfigService} from '@shared/service/app-config.service';
 import {MessageRes} from '@api/chat/models/message.res';
 import {CreateMessageReq} from '@api/chat/models/create-message.req';
+import {CreateChatRes} from '@api/chat/models/create-chat.res';
 
 @Injectable({
   providedIn: 'root'
@@ -20,8 +21,8 @@ export class ChatService {
     return `${this.appConfig.baseUrl}/api/chat`;
   }
 
-  createChat(body: CreateChatReq): Observable<string> {
-    return this._http.post(this.baseUrl, body, {responseType: "text"});
+  createChat(body: CreateChatReq): Observable<CreateChatRes> {
+    return this._http.post<CreateChatRes>(this.baseUrl, body);
   }
 
   getMessages(

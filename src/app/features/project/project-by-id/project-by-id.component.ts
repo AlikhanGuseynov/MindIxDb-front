@@ -277,8 +277,8 @@ export class ProjectByIdComponent implements OnInit {
     this.chatService.createChat({projectId: this.project().id, databaseId})
       .pipe(
         take(1),
-        tap((chatId: string) => {
-          this._router.navigate(['/chat', chatId]);
+        tap((res: { chatId: string }) => {
+          this._router.navigate(['/chat', res.chatId]);
         })
       )
       .subscribe()
