@@ -1,1 +1,93 @@
-<p>chat works!</p>
+<div class="chat-container">
+  <!-- Chat Header -->
+  <div class="chat-header">
+    <div class="header-info">
+      <div class="avatar">
+        <div class="avatar-image">AI</div>
+        <div class="status-indicator"></div>
+      </div>
+      <div class="chat-details">
+        <h3>AI Assistant</h3>
+        <p class="status">{{ chatState.onlineUsers }} online • Always active</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="action-btn">
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+          <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+          <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Messages Area -->
+  <div class="messages-container" #messagesContainer>
+    <div class="messages-list">
+      <div
+        *ngFor="let message of chatState.messages; trackBy: trackByMessageId"
+        class="message-wrapper"
+        [class.own-message]="message.isOwn"
+      >
+        <div class="message-bubble">
+          <div class="message-content">
+            {{ message.text }}
+          </div>
+          <div class="message-meta">
+                <span class="timestamp">
+                  {{ formatTime(message.timestamp) }}
+                </span>
+            <span *ngIf="message.isOwn" class="message-status">
+                  <svg *ngIf="message.status === 'sending'" class="status-icon sending" width="12" height="12" fill="currentColor" viewBox="0 0 12 12">
+                    <circle cx="6" cy="6" r="1"/>
+                  </svg>
+                  <svg *ngIf="message.status === 'sent'" class="status-icon sent" width="12" height="12" fill="currentColor" viewBox="0 0 12 12">
+                    <path d="M10.97 4.97a.75.75 0 0 0-1.06-1.06L6 7.94 3.09 5.03a.75.75 0 0 0-1.06 1.06l3.5 3.5a.75.75 0 0 0 1.06 0l4.5-4.5Z" />
+                  </svg>
+                  <svg *ngIf="message.status === 'delivered' || message.status === 'read'" class="status-icon delivered" width="12" height="12" fill="currentColor" viewBox="0 0 12 12">
+                    <path d="M10.97 4.97a.75.75 0 0 0-1.06-1.06L6 7.94 3.09 5.03a.75.75 0 0 0-1.06 1.06l3.5 3.5a.75.75 0 0 0 1.06 0l4.5-4.5Z" />
+                    <path d="M8.97 2.97a.75.75 0 0 0-1.06-1.06L4 5.94 1.09 3.03a.75.75 0 0 0-1.06 1.06l3.5 3.5a.75.75 0 0 0 1.06 0l4.5-4.5Z" />
+                  </svg>
+                </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Typing Indicator -->
+      <div *ngIf="chatState.isTyping" class="message-wrapper typing-indicator">
+        <div class="message-bubble typing">
+          <div class="typing-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message Input -->
+  <div class="message-input-container">
+    <div class="input-wrapper">
+      <input
+        #messageInput
+        type="text"
+        [(ngModel)]="newMessage"
+        (keydown.enter)="sendMessage()"
+        placeholder="Type a message..."
+        class="message-input"
+        [disabled]="chatState.isTyping"
+      />
+      <button
+        (click)="sendMessage()"
+        [disabled]="!newMessage.trim() || chatState.isTyping"
+        class="send-button"
+      >
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
