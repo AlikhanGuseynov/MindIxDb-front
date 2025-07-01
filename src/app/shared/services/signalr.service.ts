@@ -43,9 +43,10 @@ export class SignalrService {
     this.hubConnection.on('ReceiveMessage', callback);
   }
 
-  public sendMessage(user: string, message: string) {
+  public sendMessage(chatId: string, message: string) {
     this.hubConnection
-      .invoke('SendMessage', user, message)
-      .catch(err => console.error(err));
+      .invoke('SendMessage', chatId, message)
+      .then((res: any) => console.log(res))
+      .catch(err => console.log(err));
   }
 }

@@ -41,6 +41,7 @@ export class ChatComponent {
   };
 
   newMessage = '';
+  chatId: string;
   private subscription = new Subscription();
   private shouldScrollToBottom = false;
 
@@ -50,6 +51,7 @@ export class ChatComponent {
     private _router: ActivatedRoute,
   ) {
     this.initConnection()
+    this.chatId = this._router.snapshot.params['chatId'];
   }
 
   ngOnInit(): void {
@@ -62,7 +64,7 @@ export class ChatComponent {
   }
 
   initConnection() {
-    this.signalrService.startConnection(this._router.snapshot.params['chatId'])
+    this.signalrService.startConnection(this.chatId)
   }
 
   ngAfterViewChecked(): void {
@@ -77,10 +79,7 @@ export class ChatComponent {
   }
 
   sendMessage(): void {
-    if (this.newMessage.trim() && !this.chatState.isTyping) {
-      this.chatService.sendMessage(this.newMessage.trim());
-      this.newMessage = '';
-    }
+    this.signalrService.sendMessage(this.chatId, this.newMessage)
   }
 
   trackByMessageId(index: number, message: Message): string {
