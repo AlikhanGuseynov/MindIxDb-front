@@ -2,6 +2,8 @@ import {ChangeDetectionStrategy, Component, ElementRef, ViewChild} from '@angula
 import {Subscription} from 'rxjs';
 import {ChatService} from '../services/chat.service';
 import {FormsModule} from '@angular/forms';
+import {SignalrService} from '@shared/service/signalr.service';
+import {NgForOf, NgIf} from '@angular/common';
 
 export interface Message {
   id: string;
@@ -20,7 +22,9 @@ export interface ChatState {
 @Component({
   selector: 'app-chat',
   imports: [
-    FormsModule
+    FormsModule,
+    NgForOf,
+    NgIf
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
@@ -39,7 +43,12 @@ export class ChatComponent {
   private subscription = new Subscription();
   private shouldScrollToBottom = false;
 
-  constructor(private chatService: ChatService) {}
+  constructor(
+    private chatService: ChatService,
+    private signalrService: SignalrService,
+  ) {
+    this.initConnection()
+  }
 
   ngOnInit(): void {
     this.subscription.add(
@@ -48,6 +57,10 @@ export class ChatComponent {
         this.shouldScrollToBottom = true;
       })
     );
+  }
+
+  initConnection() {
+    this.signalrService.startConnection()
   }
 
   ngAfterViewChecked(): void {
