@@ -20,8 +20,8 @@ export class ChatService {
     return `${this.appConfig.baseUrl}/api/chat`;
   }
 
-  createChat(body: CreateChatReq): Observable<void> {
-    return this._http.post<void>(this.baseUrl, body);
+  createChat(body: CreateChatReq): Observable<string> {
+    return this._http.post(this.baseUrl, body, {responseType: "text"});
   }
 
   getMessages(

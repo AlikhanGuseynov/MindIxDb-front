@@ -60,7 +60,7 @@ export class ChatComponent {
   }
 
   initConnection() {
-    this.signalrService.startConnection()
+    // this.signalrService.startConnection()
   }
 
   ngAfterViewChecked(): void {

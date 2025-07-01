@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, computed, OnInit, signal, ViewChild} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule, NgForm} from '@angular/forms';
-import {ActivatedRoute, RouterLink} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 
 // PrimeNG imports
 import {TableModule} from 'primeng/table';
@@ -32,6 +32,7 @@ import {Select} from 'primeng/select';
 import {DataBaseService} from '@api/data-base/data-base.service';
 import {DatabaseTypeEnum} from '@shared/enums/database-type.enum';
 import {DatabaseRes} from '@api/data-base/models/database.res';
+import {ChatService} from '@api/chat/chat.service';
 
 @Component({
   selector: 'app-project-by-id',
@@ -108,8 +109,10 @@ export class ProjectByIdComponent implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
+    private _router: Router,
     private projectService: ProjectService,
     private dataBaseService: DataBaseService,
+    private chatService: ChatService,
   ) {
     this.createDatabaseParams = {
       databaseName: 'northwind',
@@ -268,5 +271,16 @@ export class ProjectByIdComponent implements OnInit {
 
   getTableTooltip(database: DatabaseRes) {
     return database.tables.map(i => i.name).join(', ');
+  }
+
+  initChat(databaseId: number) {
+    this.chatService.createChat({projectId: this.project().id, databaseId})
+      .pipe(
+        take(1),
+        tap((chatId: string) => {
+          this._router.navigate(['/chat', chatId]);
+        })
+      )
+      .subscribe()
   }
 }
