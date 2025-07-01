@@ -2,33 +2,21 @@ import {ChangeDetectionStrategy, Component, ElementRef, signal, ViewChild, Writa
 import {Subscription, take, tap} from 'rxjs';
 import {FormsModule} from '@angular/forms';
 import {SignalrService} from '@shared/service/signalr.service';
-import {NgForOf, NgIf} from '@angular/common';
+import {DatePipe, NgForOf, NgIf} from '@angular/common';
 import {ActivatedRoute} from '@angular/router';
 import {ChatService} from '@api/chat/chat.service';
 import {PaginationParams} from '@shared/models/pagination.params';
 import {PaginationRes} from '@shared/models/pagination.res';
 import {MessageRes} from '@api/chat/models/message.res';
 
-export interface Message {
-  id: string;
-  text: string;
-  timestamp: Date;
-  isOwn: boolean;
-  status: 'sending' | 'sent' | 'delivered' | 'read';
-}
-
-export interface ChatState {
-  messages: Message[];
-  isTyping: boolean;
-  onlineUsers: number;
-}
 
 @Component({
   selector: 'app-chat',
   imports: [
     FormsModule,
     NgForOf,
-    NgIf
+    NgIf,
+    DatePipe
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
@@ -37,11 +25,6 @@ export interface ChatState {
 export class ChatComponent {
   @ViewChild('messagesContainer') messagesContainer!: ElementRef;
 
-  chatState: ChatState = {
-    messages: [],
-    isTyping: false,
-    onlineUsers: 0
-  };
   newMessage = '';
   chatId: string;
   pagination = new PaginationParams();
@@ -104,17 +87,10 @@ export class ChatComponent {
     this.signalrService.sendMessage(this.chatId, this.newMessage)
   }
 
-  trackByMessageId(index: number, message: Message): string {
+  trackByMessageId(index: number, message: MessageRes): string {
     return message.id;
   }
 
-  formatTime(date: Date): string {
-    return new Intl.DateTimeFormat('en-US', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true
-    }).format(date);
-  }
 
   private scrollToBottom(): void {
     try {

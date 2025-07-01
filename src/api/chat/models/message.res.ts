@@ -1,3 +1,7 @@
 export interface MessageRes {
-  [key: string]: any;
+  answer: string;
+  createdAt: string;
+  id: string;
+  question: string;
+  senderId: string;
 }

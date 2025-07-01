@@ -5,42 +5,42 @@
       <div
         *ngFor="let message of messages().items; trackBy: trackByMessageId"
         class="message-wrapper"
-        [class.own-message]="message.isOwn"
+        [class.own-message]="!!message.question"
       >
         <div class="message-bubble">
           <div class="message-content">
-            {{ message.text }}
+            {{ message.question }}
           </div>
           <div class="message-meta">
                 <span class="timestamp">
-                  {{ formatTime(message) }}
+                  {{ message.createdAt | date : 'hh:mm' }}
                 </span>
-            <span *ngIf="message.isOwn" class="message-status">
-                  <svg *ngIf="message.status === 'sending'" class="status-icon sending" width="12" height="12" fill="currentColor" viewBox="0 0 12 12">
-                    <circle cx="6" cy="6" r="1"/>
-                  </svg>
-                  <svg *ngIf="message.status === 'sent'" class="status-icon sent" width="12" height="12" fill="currentColor" viewBox="0 0 12 12">
-                    <path d="M10.97 4.97a.75.75 0 0 0-1.06-1.06L6 7.94 3.09 5.03a.75.75 0 0 0-1.06 1.06l3.5 3.5a.75.75 0 0 0 1.06 0l4.5-4.5Z" />
-                  </svg>
-                  <svg *ngIf="message.status === 'delivered' || message.status === 'read'" class="status-icon delivered" width="12" height="12" fill="currentColor" viewBox="0 0 12 12">
-                    <path d="M10.97 4.97a.75.75 0 0 0-1.06-1.06L6 7.94 3.09 5.03a.75.75 0 0 0-1.06 1.06l3.5 3.5a.75.75 0 0 0 1.06 0l4.5-4.5Z" />
-                    <path d="M8.97 2.97a.75.75 0 0 0-1.06-1.06L4 5.94 1.09 3.03a.75.75 0 0 0-1.06 1.06l3.5 3.5a.75.75 0 0 0 1.06 0l4.5-4.5Z" />
-                  </svg>
-                </span>
-          </div>
+<!--            <span *ngIf="message.isOwn" class="message-status">-->
+<!--                  <svg *ngIf="message.status === 'sending'" class="status-icon sending" width="12" height="12" fill="currentColor" viewBox="0 0 12 12">-->
+<!--                    <circle cx="6" cy="6" r="1"/>-->
+<!--                  </svg>-->
+<!--                  <svg *ngIf="message.status === 'sent'" class="status-icon sent" width="12" height="12" fill="currentColor" viewBox="0 0 12 12">-->
+<!--                    <path d="M10.97 4.97a.75.75 0 0 0-1.06-1.06L6 7.94 3.09 5.03a.75.75 0 0 0-1.06 1.06l3.5 3.5a.75.75 0 0 0 1.06 0l4.5-4.5Z" />-->
+<!--                  </svg>-->
+<!--                  <svg *ngIf="message.status === 'delivered' || message.status === 'read'" class="status-icon delivered" width="12" height="12" fill="currentColor" viewBox="0 0 12 12">-->
+<!--                    <path d="M10.97 4.97a.75.75 0 0 0-1.06-1.06L6 7.94 3.09 5.03a.75.75 0 0 0-1.06 1.06l3.5 3.5a.75.75 0 0 0 1.06 0l4.5-4.5Z" />-->
+<!--                    <path d="M8.97 2.97a.75.75 0 0 0-1.06-1.06L4 5.94 1.09 3.03a.75.75 0 0 0-1.06 1.06l3.5 3.5a.75.75 0 0 0 1.06 0l4.5-4.5Z" />-->
+<!--                  </svg>-->
+<!--                </span>-->
+<!--          </div>-->
         </div>
       </div>
 
       <!-- Typing Indicator -->
-      <div *ngIf="chatState.isTyping" class="message-wrapper typing-indicator">
-        <div class="message-bubble typing">
-          <div class="typing-dots">
-            <span></span>
-            <span></span>
-            <span></span>
-          </div>
-        </div>
-      </div>
+<!--      <div *ngIf="chatState.isTyping" class="message-wrapper typing-indicator">-->
+<!--        <div class="message-bubble typing">-->
+<!--          <div class="typing-dots">-->
+<!--            <span></span>-->
+<!--            <span></span>-->
+<!--            <span></span>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
     </div>
   </div>
 
@@ -54,11 +54,10 @@
         (keydown.enter)="sendMessage()"
         placeholder="Type a message..."
         class="message-input"
-        [disabled]="chatState.isTyping"
       />
       <button
         (click)="sendMessage()"
-        [disabled]="!newMessage.trim() || chatState.isTyping"
+        [disabled]="!newMessage.trim()"
         class="send-button"
       >
         <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
