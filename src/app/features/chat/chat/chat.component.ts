@@ -1,8 +1,18 @@
-import {ChangeDetectionStrategy, Component, ElementRef, signal, ViewChild, WritableSignal} from '@angular/core';
+import {
+  AfterViewChecked,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnDestroy,
+  signal,
+  ViewChild,
+  WritableSignal
+} from '@angular/core';
 import {Subscription, take, tap} from 'rxjs';
 import {FormsModule} from '@angular/forms';
 import {SignalrService} from '@shared/service/signalr.service';
-import {DatePipe, NgForOf, NgIf} from '@angular/common';
+import {DatePipe, NgForOf} from '@angular/common';
 import {ActivatedRoute} from '@angular/router';
 import {ChatService} from '@api/chat/chat.service';
 import {PaginationParams} from '@shared/models/pagination.params';
@@ -15,15 +25,14 @@ import {MessageRes} from '@api/chat/models/message.res';
   imports: [
     FormsModule,
     NgForOf,
-    NgIf,
     DatePipe
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ChatComponent {
-  @ViewChild('messagesContainer') messagesContainer!: ElementRef;
+export class ChatComponent implements OnDestroy, AfterViewChecked {
+  @ViewChild('messagesList') messagesList!: ElementRef;
 
   newMessage = '';
   chatId: string;
@@ -35,15 +44,46 @@ export class ChatComponent {
   constructor(
     private chatService: ChatService,
     private signalrService: SignalrService,
+    private _cdr: ChangeDetectorRef,
     private _router: ActivatedRoute,
   ) {
     this.chatId = this._router.snapshot.params['chatId'];
     this.initConnection();
+    this.checkConnection();
     this.getMessages();
   }
 
   ngOnInit(): void {
+  }
 
+  checkConnection() {
+    this.signalrService.isConnected$()
+      .pipe(
+        tap((isConnected: boolean) => {
+          if (isConnected) {
+            this.subOnNewMessage()
+          }
+        })
+      )
+      .subscribe()
+  }
+
+  subOnNewMessage(): void {
+    this.signalrService.onNewMessage$()
+      .pipe(
+        tap((res: MessageRes) => {
+          this.messages.update((prev: PaginationRes<MessageRes>) => {
+            let data = JSON.parse(JSON.stringify(prev));
+            data.items.push(res);
+            data.total++;
+            return data;
+          })
+          setTimeout(() => {
+            this.scrollToBottom();
+          }, 10)
+        })
+      )
+      .subscribe()
   }
 
   getMessages() {
@@ -53,6 +93,9 @@ export class ChatComponent {
         tap((res: PaginationRes<MessageRes>) => {
           if (this.pagination.page === 1) {
             this.messages.set(res)
+            setTimeout(() => {
+              this.scrollToBottom(false);
+            }, 10)
           } else {
             this.messages.update((prev: PaginationRes<MessageRes>) => {
               const data = prev;
@@ -74,7 +117,7 @@ export class ChatComponent {
 
   ngAfterViewChecked(): void {
     if (this.shouldScrollToBottom) {
-      this.scrollToBottom();
+      this.scrollToBottom(false);
       this.shouldScrollToBottom = false;
     }
   }
@@ -91,11 +134,13 @@ export class ChatComponent {
     return message.id;
   }
 
-
-  private scrollToBottom(): void {
+  private scrollToBottom(smooth: boolean = true): void {
     try {
-      const container = this.messagesContainer.nativeElement;
-      container.scrollTop = container.scrollHeight;
+      const container = this.messagesList.nativeElement;
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: smooth ? 'smooth' : 'auto',
+      });
     } catch (err) {
       console.error('Error scrolling to bottom:', err);
     }

@@ -19,6 +19,7 @@
   flex-direction: column;
   gap: 12px;
   height: calc(100vh - 160px);
+  overflow: auto;
 }
 
 .message-wrapper {

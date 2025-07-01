@@ -2,6 +2,8 @@ import {Injectable} from '@angular/core';
 import * as signalR from '@microsoft/signalr';
 import {AppConfigService} from '@shared/service/app-config.service';
 import {AuthService} from '@api/auth/auth.service';
+import {BehaviorSubject, Observable, Subject} from 'rxjs';
+import {MessageRes} from '@api/chat/models/message.res';
 
 @Injectable({
   providedIn: 'root'
@@ -9,6 +11,8 @@ import {AuthService} from '@api/auth/auth.service';
 export class SignalrService {
 
   private hubConnection!: signalR.HubConnection;
+  private connected = new BehaviorSubject<boolean>(false);
+  private newMessage$ = new Subject<MessageRes>();
 
   constructor(
     private appConfig: AppConfigService,
@@ -18,6 +22,10 @@ export class SignalrService {
 
   private get connectionUrl() {
     return this.appConfig.baseUrl + '/hubs/chat'
+  }
+
+  isConnected$(): Observable<boolean> {
+    return this.connected.asObservable();
   }
 
   public startConnection(chatId: string) {
@@ -31,16 +39,23 @@ export class SignalrService {
     this.hubConnection
       .start()
       .then(() => {
-        // Подключаемся к нужной комнате чата
         this.hubConnection
           .invoke('JoinChatGroup', chatId)
-          .catch(err => console.error('JoinChatGroup error:', err));
+          .then(() => {
+            this.connected.next(true)
+            this.subOnReceiveMessage();
+          })
+          .catch(err => this.connected.next(false));
       })
       .catch(err => console.error('SignalR error:', err));
   }
 
-  public onReceiveMessage(callback: (user: string, message: string) => void) {
-    this.hubConnection.on('ReceiveMessage', callback);
+  private subOnReceiveMessage() {
+    this.hubConnection.on('newMessage', (res: MessageRes) => this.newMessage$.next(res));
+  }
+
+  onNewMessage$(): Observable<MessageRes> {
+    return this.newMessage$.asObservable();
   }
 
   public sendMessage(chatId: string, message: string) {

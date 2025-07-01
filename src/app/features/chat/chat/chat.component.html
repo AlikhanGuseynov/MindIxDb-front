@@ -1,15 +1,15 @@
 <div class="chat-container">
   <!-- Messages Area -->
-  <div class="messages-container" #messagesContainer>
-    <div class="messages-list">
+  <div class="messages-container" >
+    <div class="messages-list" #messagesList>
       <div
-        *ngFor="let message of messages().items; trackBy: trackByMessageId"
+        *ngFor="let message of messages().items; let i = index;"
         class="message-wrapper"
         [class.own-message]="!!message.question"
       >
         <div class="message-bubble">
           <div class="message-content">
-            {{ message.question }}
+            {{i}} - {{ message.question }}
           </div>
           <div class="message-meta">
                 <span class="timestamp">
