@@ -37,7 +37,15 @@ export const routes: Routes = [
       {
         path: 'organization/:orgId/project/:projectId/data-base/:dataBaseId',
         loadComponent: () => import('./features/data-base-view/data-base-view/data-base-view.component').then(com => com.DataBaseViewComponent)
-      }
+      },
+      {
+        path: 'organization/:orgId/project/:projectId/data-base/:dataBaseId',
+        loadComponent: () => import('./features/data-base-view/data-base-view/data-base-view.component').then(com => com.DataBaseViewComponent)
+      },
+      {
+        path: 'chat/:chatId',
+        loadComponent: () => import('./features/chat/chat/chat.component').then(com => com.ChatComponent)
+      },
     ]
   }
 ];
