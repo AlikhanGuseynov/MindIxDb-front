@@ -3,7 +3,7 @@
   <div class="messages-container" #messagesContainer>
     <div class="messages-list">
       <div
-        *ngFor="let message of chatState.messages; trackBy: trackByMessageId"
+        *ngFor="let message of messages().items; trackBy: trackByMessageId"
         class="message-wrapper"
         [class.own-message]="message.isOwn"
       >
@@ -13,7 +13,7 @@
           </div>
           <div class="message-meta">
                 <span class="timestamp">
-                  {{ formatTime(message.timestamp) }}
+                  {{ formatTime(message) }}
                 </span>
             <span *ngIf="message.isOwn" class="message-status">
                   <svg *ngIf="message.status === 'sending'" class="status-icon sending" width="12" height="12" fill="currentColor" viewBox="0 0 12 12">

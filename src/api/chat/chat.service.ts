@@ -6,6 +6,8 @@ import {AppConfigService} from '@shared/service/app-config.service';
 import {MessageRes} from '@api/chat/models/message.res';
 import {CreateMessageReq} from '@api/chat/models/create-message.req';
 import {CreateChatRes} from '@api/chat/models/create-chat.res';
+import {PaginationParams} from '@shared/models/pagination.params';
+import {PaginationRes} from '@shared/models/pagination.res';
 
 @Injectable({
   providedIn: 'root'
@@ -25,27 +27,12 @@ export class ChatService {
     return this._http.post<CreateChatRes>(this.baseUrl, body);
   }
 
-  getMessages(
-    chatId: string,
-    page: number = 1,
-    limit: number = 20
-  ): Observable<MessageRes[]> {
-    const params = new HttpParams()
-      .set('page', page.toString())
-      .set('limit', limit.toString());
-    return this._http.get<MessageRes[]>(
-      `${this.baseUrl}/${chatId}/messages`,
-      {params}
-    );
+  getMessages(chatId: string, pagination: PaginationParams): Observable<PaginationRes<MessageRes>> {
+    const params = new HttpParams().appendAll({...pagination})
+    return this._http.get<PaginationRes<MessageRes>>(`${this.baseUrl}/${chatId}/messages`, {params});
   }
 
-  sendMessage(
-    chatId: string,
-    body: CreateMessageReq
-  ): Observable<void> {
-    return this._http.post<void>(
-      `${this.baseUrl}/${chatId}/messages`,
-      body
-    );
+  sendMessage(chatId: string, body: CreateMessageReq): Observable<void> {
+    return this._http.post<void>(`${this.baseUrl}/${chatId}/messages`, body);
   }
 }

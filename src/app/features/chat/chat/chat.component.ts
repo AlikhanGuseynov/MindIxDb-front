@@ -1,10 +1,13 @@
-import {ChangeDetectionStrategy, Component, ElementRef, ViewChild} from '@angular/core';
-import {Subscription} from 'rxjs';
-import {ChatService} from '../services/chat.service';
+import {ChangeDetectionStrategy, Component, ElementRef, signal, ViewChild, WritableSignal} from '@angular/core';
+import {Subscription, take, tap} from 'rxjs';
 import {FormsModule} from '@angular/forms';
 import {SignalrService} from '@shared/service/signalr.service';
 import {NgForOf, NgIf} from '@angular/common';
 import {ActivatedRoute} from '@angular/router';
+import {ChatService} from '@api/chat/chat.service';
+import {PaginationParams} from '@shared/models/pagination.params';
+import {PaginationRes} from '@shared/models/pagination.res';
+import {MessageRes} from '@api/chat/models/message.res';
 
 export interface Message {
   id: string;
@@ -39,9 +42,10 @@ export class ChatComponent {
     isTyping: false,
     onlineUsers: 0
   };
-
   newMessage = '';
   chatId: string;
+  pagination = new PaginationParams();
+  messages: WritableSignal<PaginationRes<MessageRes>> = signal(new PaginationRes<MessageRes>)
   private subscription = new Subscription();
   private shouldScrollToBottom = false;
 
@@ -50,17 +54,35 @@ export class ChatComponent {
     private signalrService: SignalrService,
     private _router: ActivatedRoute,
   ) {
-    this.initConnection()
     this.chatId = this._router.snapshot.params['chatId'];
+    this.initConnection();
+    this.getMessages();
   }
 
   ngOnInit(): void {
-    this.subscription.add(
-      this.chatService.chatState$.subscribe(state => {
-        this.chatState = state;
-        this.shouldScrollToBottom = true;
-      })
-    );
+
+  }
+
+  getMessages() {
+    this.chatService.getMessages(this.chatId, this.pagination)
+      .pipe(
+        take(1),
+        tap((res: PaginationRes<MessageRes>) => {
+          if (this.pagination.page === 1) {
+            this.messages.set(res)
+          } else {
+            this.messages.update((prev: PaginationRes<MessageRes>) => {
+              const data = prev;
+              data.page = res.page;
+              data.limit = res.limit;
+              data.total = res.total;
+              data.items.push(...res.items);
+              return data;
+            })
+          }
+        })
+      )
+      .subscribe()
   }
 
   initConnection() {
