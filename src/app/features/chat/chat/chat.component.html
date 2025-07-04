@@ -1,70 +1,54 @@
 <div class="chat-container">
   <!-- Messages Area -->
-  <div class="messages-container" >
-    <div class="messages-list" #messagesList>
-      <div
-        *ngFor="let message of messages().items; let i = index;"
-        class="message-wrapper"
-        [class.own-message]="!!message.question"
-      >
-        <div class="message-bubble">
-          <div class="message-content">
-            {{i}} - {{ message.question }}
-            {{i}} - {{ message.answer }}
-          </div>
-          <div class="message-meta">
+  <div class="messages-container">
+    <div #messagesList class="messages-list">
+      @for (  message of messages().items; track message.id; let idx = $index) {
+        <div
+          *ngIf="message.question || message.answer"
+          [class.own-message]="!!message.question"
+          class="message-wrapper"
+        >
+          <div class="message-bubble">
+            <div *ngIf="message.question" class="message-content">
+              {{ message.question }}
+            </div>
+            <div *ngIf="message.answer" class="message-content">
+              {{ message.answer }}
+            </div>
+            <div class="message-meta">
                 <span class="timestamp">
                   {{ message.createdAt | date : 'hh:mm' }}
                 </span>
-<!--            <span *ngIf="message.isOwn" class="message-status">-->
-<!--                  <svg *ngIf="message.status === 'sending'" class="status-icon sending" width="12" height="12" fill="currentColor" viewBox="0 0 12 12">-->
-<!--                    <circle cx="6" cy="6" r="1"/>-->
-<!--                  </svg>-->
-<!--                  <svg *ngIf="message.status === 'sent'" class="status-icon sent" width="12" height="12" fill="currentColor" viewBox="0 0 12 12">-->
-<!--                    <path d="M10.97 4.97a.75.75 0 0 0-1.06-1.06L6 7.94 3.09 5.03a.75.75 0 0 0-1.06 1.06l3.5 3.5a.75.75 0 0 0 1.06 0l4.5-4.5Z" />-->
-<!--                  </svg>-->
-<!--                  <svg *ngIf="message.status === 'delivered' || message.status === 'read'" class="status-icon delivered" width="12" height="12" fill="currentColor" viewBox="0 0 12 12">-->
-<!--                    <path d="M10.97 4.97a.75.75 0 0 0-1.06-1.06L6 7.94 3.09 5.03a.75.75 0 0 0-1.06 1.06l3.5 3.5a.75.75 0 0 0 1.06 0l4.5-4.5Z" />-->
-<!--                    <path d="M8.97 2.97a.75.75 0 0 0-1.06-1.06L4 5.94 1.09 3.03a.75.75 0 0 0-1.06 1.06l3.5 3.5a.75.75 0 0 0 1.06 0l4.5-4.5Z" />-->
-<!--                  </svg>-->
-<!--                </span>-->
-<!--          </div>-->
+            </div>
+          </div>
         </div>
+        <div *ngIf="message.status === messageStatusEnum.Answering" class="message-wrapper typing-indicator">
+          <div class="spinner"></div>
+        </div>
+      }
+    </div>
+
+    <!-- Message Input -->
+    <div class="message-input-container">
+      <div class="input-wrapper">
+        <input
+          #messageInput
+          (keydown.enter)="sendMessage()"
+          [(ngModel)]="newMessage"
+          class="message-input"
+          placeholder="Type a message..."
+          type="text"
+        />
+        <button
+          (click)="sendMessage()"
+          [disabled]="!newMessage.trim()"
+          class="send-button"
+        >
+          <svg fill="currentColor" height="20" viewBox="0 0 20 20" width="20">
+            <path
+              d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/>
+          </svg>
+        </button>
       </div>
-
-      <!-- Typing Indicator -->
-<!--      <div *ngIf="chatState.isTyping" class="message-wrapper typing-indicator">-->
-<!--        <div class="message-bubble typing">-->
-<!--          <div class="typing-dots">-->
-<!--            <span></span>-->
-<!--            <span></span>-->
-<!--            <span></span>-->
-<!--          </div>-->
-<!--        </div>-->
-<!--      </div>-->
     </div>
   </div>
-
-  <!-- Message Input -->
-  <div class="message-input-container">
-    <div class="input-wrapper">
-      <input
-        #messageInput
-        type="text"
-        [(ngModel)]="newMessage"
-        (keydown.enter)="sendMessage()"
-        placeholder="Type a message..."
-        class="message-input"
-      />
-      <button
-        (click)="sendMessage()"
-        [disabled]="!newMessage.trim()"
-        class="send-button"
-      >
-        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
-          <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/>
-        </svg>
-      </button>
-    </div>
-  </div>
-</div>

@@ -13,6 +13,7 @@ export class SignalrService {
   private hubConnection!: signalR.HubConnection;
   private connected = new BehaviorSubject<boolean>(false);
   private newMessage$ = new Subject<MessageRes>();
+  private updateMessage$ = new Subject<MessageRes>();
 
   constructor(
     private appConfig: AppConfigService,
@@ -44,6 +45,7 @@ export class SignalrService {
           .then(() => {
             this.connected.next(true)
             this.subOnReceiveMessage();
+            this.subOnUpdateMessage();
           })
           .catch(err => this.connected.next(false));
       })
@@ -54,14 +56,22 @@ export class SignalrService {
     this.hubConnection.on('newMessage', (res: MessageRes) => this.newMessage$.next(res));
   }
 
+  private subOnUpdateMessage() {
+    this.hubConnection.on('updateMessage', (res: MessageRes) => this.updateMessage$.next(res));
+  }
+
   onNewMessage$(): Observable<MessageRes> {
     return this.newMessage$.asObservable();
+  }
+
+  onUpdateMessage$(): Observable<MessageRes> {
+    return this.updateMessage$.asObservable();
   }
 
   public sendMessage(chatId: string, message: string) {
     this.hubConnection
       .invoke('SendMessage', chatId, message)
-      .then((res: any) => console.log(res))
+      .then()
       .catch(err => console.log(err));
   }
 }

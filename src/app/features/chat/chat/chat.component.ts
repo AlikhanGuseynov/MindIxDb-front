@@ -12,12 +12,13 @@ import {
 import {Subscription, take, tap} from 'rxjs';
 import {FormsModule} from '@angular/forms';
 import {SignalrService} from '@shared/service/signalr.service';
-import {DatePipe, NgForOf} from '@angular/common';
+import {DatePipe, NgForOf, NgIf} from '@angular/common';
 import {ActivatedRoute} from '@angular/router';
 import {ChatService} from '@api/chat/chat.service';
 import {PaginationParams} from '@shared/models/pagination.params';
 import {PaginationRes} from '@shared/models/pagination.res';
 import {MessageRes} from '@api/chat/models/message.res';
+import {MessageStatusEnum} from '@shared/enums/message-status.enum';
 
 
 @Component({
@@ -25,7 +26,8 @@ import {MessageRes} from '@api/chat/models/message.res';
   imports: [
     FormsModule,
     NgForOf,
-    DatePipe
+    DatePipe,
+    NgIf
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
@@ -40,6 +42,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
   messages: WritableSignal<PaginationRes<MessageRes>> = signal(new PaginationRes<MessageRes>)
   private subscription = new Subscription();
   private shouldScrollToBottom = false;
+  messageStatusEnum = MessageStatusEnum;
 
   constructor(
     private chatService: ChatService,
@@ -62,6 +65,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
         tap((isConnected: boolean) => {
           if (isConnected) {
             this.subOnNewMessage()
+            this.subOnUpdateMessage()
           }
         })
       )
@@ -72,12 +76,30 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     this.signalrService.onNewMessage$()
       .pipe(
         tap((res: MessageRes) => {
+          console.log(res)
           this.messages.update((prev: PaginationRes<MessageRes>) => {
             let data = JSON.parse(JSON.stringify(prev));
             data.items.push(res);
             data.total++;
             return data;
           })
+          setTimeout(() => {
+            this.scrollToBottom();
+          }, 10)
+        })
+      )
+      .subscribe()
+  }
+
+  subOnUpdateMessage(){
+    this.signalrService.onUpdateMessage$()
+      .pipe(
+        tap((res: MessageRes) => {
+          this.messages.update(prev => ({
+            ...prev,
+            items: prev.items.map(ms => ms.id === res.id ? res : ms)
+          }));
+
           setTimeout(() => {
             this.scrollToBottom();
           }, 10)
@@ -146,4 +168,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
       console.error('Error scrolling to bottom:', err);
     }
   }
+
+
+
 }
