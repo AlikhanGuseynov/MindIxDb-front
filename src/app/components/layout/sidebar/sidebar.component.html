@@ -1,50 +1,51 @@
-<div class="p-5 sidebar h-full flex flex-col justify-between w-auto">
-  <div class="w-12 flex flex-col items-center">
-    <div class="flex flex-col gap-2">
-      <div
-        class="px-4 py-1 flex items-center gap-1 cursor-pointer text-base rounded-lg transition-all select-none w-12 justify-center py-4 text-primary-contrast bg-primary hover:bg-primary-emphasis ng-star-inserted"
-        pc612=""><i class="pi pi-home"></i><span class="hidden">・</span><span class="hidden">Overview</span></div>
-      <!---->
-      <div
-        class="px-4 py-1 flex items-center gap-1 cursor-pointer text-base rounded-lg transition-all select-none w-12 justify-center py-4 text-muted-color hover:bg-emphasis bg-transparent ng-star-inserted"
-        pc613=""><i class="pi pi-comment"></i><span class="hidden">・</span><span class="hidden">Chat</span></div>
-      <!---->
-      <div
-        class="px-4 py-1 flex items-center gap-1 cursor-pointer text-base rounded-lg transition-all select-none w-12 justify-center py-4 text-muted-color hover:bg-emphasis bg-transparent ng-star-inserted"
-        pc614=""><i class="pi pi-inbox"></i><span class="hidden">・</span><span class="hidden">Inbox</span></div><!---->
-      <div
-        class="px-4 py-1 flex items-center gap-1 cursor-pointer text-base rounded-lg transition-all select-none w-12 justify-center py-4 text-muted-color hover:bg-emphasis bg-transparent ng-star-inserted"
-        pc615=""><i class="pi pi-th-large"></i><span class="hidden">・</span><span class="hidden">Cards</span></div>
-      <!---->
-      <div
-        class="px-4 py-1 flex items-center gap-1 cursor-pointer text-base rounded-lg transition-all select-none w-12 justify-center py-4 text-muted-color hover:bg-emphasis bg-transparent ng-star-inserted"
-        pc616=""><i class="pi pi-user"></i><span class="hidden">・</span><span class="hidden">Customers</span></div>
-      <!---->
-      <div
-        class="px-4 py-1 flex items-center gap-1 cursor-pointer text-base rounded-lg transition-all select-none w-12 justify-center py-4 text-muted-color hover:bg-emphasis bg-transparent ng-star-inserted"
-        pc617=""><i class="pi pi-video"></i><span class="hidden">・</span><span class="hidden">Movies</span></div>
-      <!----><!----></div>
-  </div>
-  <div class="w-12 flex flex-col items-center">
-    <div class="mt-10 flex flex-col gap-2"><!---->
-      <div
-        class="px-4 py-1 flex items-center gap-1 cursor-pointer text-base rounded-lg transition-all select-none w-12 justify-center py-4 text-muted-color hover:bg-emphasis bg-transparent ng-star-inserted"
-        pc618=""><i class="pi pi-cog"></i><span class="hidden">・</span><span class="hidden">Settings</span></div>
-      <!----><!----></div>
-    <p-divider aria-orientation="horizontal"
-               class="p-divider p-component p-divider-horizontal p-divider-solid p-divider-left" data-pc-name="divider"
-               pc582="" role="separator">
-      <div class="p-divider-content"></div>
-    </p-divider>
-    <div class="flex items-center justify-center">
-      <p-avatar class="shrink-0 p-avatar p-component p-avatar-circle p-avatar-lg p-avatar-image" data-pc-name="avatar"
-                image="https://www.primefaces.org/cdn/primevue/images/landing/apps/main-avatar.png" pc583=""
-                shape="circle" size="large">
-      </p-avatar>
-      <div>
-        <div class="hidden">Robin Jonas</div>
-        <div class="hidden">hixyz</div>
+<aside class="w-64 glass-card rounded-none border-0 border-r border-gray-200/50 z-50">
+  <div class="flex flex-col">
+    <!-- Logo Section -->
+    <div class="p-8 border-b border-gray-200/50">
+      <div class="flex items-center space-x-4">
+        <div class="w-12 h-12 bg-gray-900 rounded-xl flex items-center justify-center shadow-lg">
+          <span class="text-white font-bold text-xl">M</span>
+        </div>
+        <div>
+          <h1 class="text-xl font-light text-gray-900">MindixDB</h1>
+          <p class="text-xs text-gray-500 mt-1">Analytics Platform</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 p-6">
+      <div class="space-y-2">
+        <a
+          *ngFor="let item of navigationItems"
+          [routerLink]="item.route"
+          routerLinkActive="bg-gray-900 text-white shadow-lg"
+          class="flex items-center space-x-4 px-4 py-3 rounded-xl text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-all duration-200 group"
+        >
+          <div class="w-6 h-6 flex items-center justify-center">
+            <span [innerHTML]="item.icon | safeHtml"></span>
+          </div>
+          <span class="font-medium">{{ item.label }}</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- User Profile Section -->
+    <div class="p-6 border-t border-gray-200/50">
+      <div class="flex items-center space-x-4 p-4 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer">
+        <div class="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center shadow-sm">
+          <span class="text-sm font-medium text-gray-700">A</span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium text-gray-900 truncate">Alixan</p>
+          <p class="text-xs text-gray-500 truncate">alixan&#64;company.com</p>
+        </div>
+        <div class="w-5 h-5 text-gray-400">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </div>
       </div>
     </div>
   </div>
-</div>
+</aside>
