@@ -1,16 +1,13 @@
-.sidebar{
-  width: 200px;
-}
-.main-content-body {
-  height: calc(100vh - 69px);
+.side-bar-wrapper {
+
 }
 
 .main-content-body {
   display: flex;
+  flex-wrap: nowrap;
 }
 
 .router-outlet-wrapper {
-  width: 100%;
   height: calc(100vh - 69px);
-  overflow: auto;
+  overflow-y: auto;
 }

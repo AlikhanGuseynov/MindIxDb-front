@@ -1,6 +1,4 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import {Divider} from 'primeng/divider';
-import {Avatar} from 'primeng/avatar';
 import {RouterLink, RouterLinkActive} from '@angular/router';
 import {NgForOf} from '@angular/common';
 import {SafeHtmlPipe} from 'primeng/menu';
@@ -15,8 +13,6 @@ interface NavigationItem {
 @Component({
   selector: 'app-sidebar',
   imports: [
-    Divider,
-    Avatar,
     RouterLink,
     RouterLinkActive,
     NgForOf,
