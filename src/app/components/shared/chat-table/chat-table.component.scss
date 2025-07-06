@@ -708,12 +708,11 @@
   width: 8px;
   height: 100%;
   cursor: col-resize;
-  background: transparent;
+  background: rgba(59, 130, 246, 0.1);
   z-index: 100;
 }
 
 .resize-handle:hover {
-  background: rgba(59, 130, 246, 0.1);
 }
 
 .resize-handle::after {
@@ -724,15 +723,14 @@
   transform: translate(-50%, -50%);
   width: 3px;
   height: 30px;
-  background: #cbd5e1;
   border-radius: 2px;
-  opacity: 0;
   transition: opacity 0.2s ease;
+  opacity: 1;
+  background: #3b82f6;
 }
 
 .resize-handle:hover::after {
-  opacity: 1;
-  background: #3b82f6;
+
 }
 
 /* Typing Indicator */

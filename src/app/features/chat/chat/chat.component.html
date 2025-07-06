@@ -37,7 +37,7 @@
               {{ message.explanation }}
             </div>
           </div>
-          <div *ngIf="message.tableData" class="message-bubble">
+          <div *ngIf="message.tableData" class="mt-3">
             <app-chat-table
               [data]="message.tableDataAsJSON"
             ></app-chat-table>

@@ -99,7 +99,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     this.signalrService.onUpdateMessage$()
       .pipe(
         tap((res: MessageRes) => {
-          console.log('onUpdateMessage$ => ', res.tableData)
+          res.tableDataAsJSON = res.tableData? JSON.parse(res.tableData) : res.tableData;
           if (res.errorMessage) {
             this.notificationService.showError(res.errorMessage)
           }
