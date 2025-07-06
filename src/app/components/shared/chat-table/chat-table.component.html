@@ -1,0 +1,63 @@
+<div class="w-full bg-white shadow rounded">
+  <div class="flex justify-between items-center p-4 border-b">
+    <div>
+      <h2 class="text-lg font-semibold">{{ title }}</h2>
+      <p class="text-sm text-gray-500">{{ data?.length }} entries</p>
+    </div>
+    <div class="relative">
+      <button (click)="toggleMenu()" class="p-2 rounded hover:bg-gray-100">
+        ⋮
+      </button>
+      <div *ngIf="showMenu" class="absolute right-0 mt-2 bg-white shadow rounded z-10">
+        <button class="block px-4 py-2 hover:bg-gray-100 w-full text-left">Export CSV</button>
+        <button class="block px-4 py-2 hover:bg-gray-100 w-full text-left">Reset</button>
+        <button class="block px-4 py-2 hover:bg-gray-100 w-full text-left">Fit Content
+        </button>
+        <button class="block px-4 py-2 hover:bg-gray-100 w-full text-left">Filter</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="min-w-full text-sm text-left">
+      <thead class="bg-gray-50">
+      <tr>
+        <th (click)="col.sortable && sort(col.key)"
+            *ngFor="let col of columns"
+            [class.cursor-pointer]="col.sortable"
+            [style.min-width]="col.width || '100px'"
+            class="px-4 py-2 font-semibold">
+          {{ col.label }}
+          <span *ngIf="sortColumn === col.key">
+              {{ sortDirection === 'asc' ? '▲' : '▼' }}
+            </span>
+        </th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let row of paginatedData" class="hover:bg-gray-50">
+        <td *ngFor="let col of columns" class="px-4 py-2">
+          <ng-container [ngSwitch]="col.key">
+            <span
+              *ngSwitchCase="'status'"
+              [ngClass]="row[col.key].toLowerCase()"
+              class="px-2 py-1 rounded text-xs"
+            >{{ row[col.key] }}</span>
+            <span *ngSwitchCase="'salary'" class="font-medium">{{ row[col.key] }}</span>
+            <span *ngSwitchDefault>{{ row[col.key] }}</span>
+          </ng-container>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+<!--  <div *ngIf="totalPages > 1" class="flex justify-between items-center p-4 border-t">-->
+<!--    <button (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1" class="px-3 py-1 text-sm">← Prev-->
+<!--    </button>-->
+<!--    <div class="text-sm">Page {{ currentPage }} of {{ totalPages }}</div>-->
+<!--    <button (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages" class="px-3 py-1 text-sm">Next-->
+<!--      →-->
+<!--    </button>-->
+<!--  </div>-->
+</div>

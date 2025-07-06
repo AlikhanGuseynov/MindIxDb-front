@@ -9,6 +9,8 @@ export interface MessageRes {
   errorMessage: string;
   query: string;
   explanation: string;
+  tableData: string;
+  tableDataAsJSON: any[];
   status: MessageStatusEnum;
   chatId: number;
 }

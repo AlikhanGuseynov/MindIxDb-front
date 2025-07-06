@@ -32,10 +32,15 @@
             </div>
           </div>
 
-          <div *ngIf="message.explanation" class="message-bubble" >
+          <div *ngIf="message.explanation" class="message-bubble">
             <div class="message-content">
               {{ message.explanation }}
             </div>
+          </div>
+          <div *ngIf="message.tableData" class="message-bubble">
+            <app-chat-table
+              [data]="message.tableDataAsJSON"
+            ></app-chat-table>
           </div>
 
 
