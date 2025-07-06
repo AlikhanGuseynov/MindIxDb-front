@@ -24,11 +24,13 @@
 
 .message-wrapper {
   display: flex;
+  flex-direction: column;
   animation: messageSlideIn 0.3s ease-out;
 }
 
 .message-wrapper.own-message {
   justify-content: flex-end;
+  align-items: flex-end;
 }
 
 .message-bubble {
@@ -65,6 +67,19 @@
   margin-top: 4px;
   justify-content: flex-end;
   margin-left: 10px;
+}
+
+.query-message {
+  max-width: 70%;
+  position: relative;
+  //color: white;
+}
+
+.copy {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  cursor: pointer;
 }
 
 .timestamp {
@@ -238,35 +253,34 @@
 }
 
 
-
- .spinner {
-   width: 24px;
-   height: 24px;
-   display: grid;
- }
+.spinner {
+  width: 24px;
+  height: 24px;
+  display: grid;
+}
 
 .spinner::before,
 .spinner::after {
   content: "";
   grid-area: 1/1;
-  background: var(--c) 50%  0,
-  var(--c) 50%  100%,
+  background: var(--c) 50% 0,
+  var(--c) 50% 100%,
   var(--c) 100% 50%,
-  var(--c) 0    50%;
+  var(--c) 0 50%;
   background-size: 5.8px 5.8px;
   background-repeat: no-repeat;
   animation: spinner-3hs4a3 1s infinite;
 }
 
 .spinner::before {
-  --c: radial-gradient(farthest-side,#474bff 92%,#0000);
+  --c: radial-gradient(farthest-side, #474bff 92%, #0000);
   margin: 1.9px;
   background-size: 3.8px 3.8px;
   animation-timing-function: linear;
 }
 
 .spinner::after {
-  --c: radial-gradient(farthest-side,#474bff 92%,#0000);
+  --c: radial-gradient(farthest-side, #474bff 92%, #0000);
 }
 
 @keyframes spinner-3hs4a3 {

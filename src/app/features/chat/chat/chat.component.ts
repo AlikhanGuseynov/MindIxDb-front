@@ -19,6 +19,7 @@ import {PaginationParams} from '@shared/models/pagination.params';
 import {PaginationRes} from '@shared/models/pagination.res';
 import {MessageRes} from '@api/chat/models/message.res';
 import {MessageStatusEnum} from '@shared/enums/message-status.enum';
+import {NotificationService} from '@shared/service/notification.service';
 
 
 @Component({
@@ -43,12 +44,12 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
   private subscription = new Subscription();
   private shouldScrollToBottom = false;
   messageStatusEnum = MessageStatusEnum;
-
   constructor(
     private chatService: ChatService,
     private signalrService: SignalrService,
     private _cdr: ChangeDetectorRef,
     private _router: ActivatedRoute,
+    private notificationService: NotificationService,
   ) {
     this.chatId = this._router.snapshot.params['chatId'];
     this.initConnection();
@@ -76,7 +77,6 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     this.signalrService.onNewMessage$()
       .pipe(
         tap((res: MessageRes) => {
-          console.log(res)
           this.messages.update((prev: PaginationRes<MessageRes>) => {
             let data = JSON.parse(JSON.stringify(prev));
             data.items.push(res);
@@ -95,6 +95,10 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     this.signalrService.onUpdateMessage$()
       .pipe(
         tap((res: MessageRes) => {
+          console.log(res)
+          if (res.errorMessage){
+            this.notificationService.showError(res.errorMessage)
+          }
           this.messages.update(prev => ({
             ...prev,
             items: prev.items.map(ms => ms.id === res.id ? res : ms)
@@ -170,5 +174,8 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
   }
 
 
-
+  copy(text: string) {
+    navigator.clipboard.writeText(text)
+    this.notificationService.showSuccess('');
+  }
 }

@@ -6,7 +6,9 @@ export interface MessageRes {
   id: string;
   question: string;
   senderId: string;
-  error: string;
+  errorMessage: string;
+  query: string;
+  explanation: string;
   status: MessageStatusEnum;
   chatId: number;
 }
