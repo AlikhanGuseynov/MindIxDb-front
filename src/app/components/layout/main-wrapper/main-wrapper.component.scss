@@ -2,9 +2,14 @@
 
 }
 
+.other-content {
+  width: calc(100% - 256px);
+}
+
 .main-content-body {
   display: flex;
   flex-wrap: nowrap;
+  justify-content: space-between;
 }
 
 .router-outlet-wrapper {

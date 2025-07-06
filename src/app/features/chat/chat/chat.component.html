@@ -22,7 +22,7 @@
             </div>
           </div>
 
-          <div *ngIf="message.query" class="" style="width: 100%">
+          <div *ngIf="message.query">
             <div
               class="bg-gray-900 text-green-200 font-mono text-sm p-4 rounded-xl mb-4 overflow-auto query-message">
               <button class="copy" (click)="copy(message.query)">
@@ -32,7 +32,7 @@
             </div>
           </div>
 
-          <div *ngIf="message.explanation" class="message-bubble" style="width: 100%">
+          <div *ngIf="message.explanation" class="message-bubble" >
             <div class="message-content">
               {{ message.explanation }}
             </div>
