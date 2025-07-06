@@ -1,7 +1,6 @@
 import {
   AfterViewChecked,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   Component,
   ElementRef,
   OnDestroy,
@@ -49,7 +48,6 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
   constructor(
     private chatService: ChatService,
     private signalrService: SignalrService,
-    private _cdr: ChangeDetectorRef,
     private _router: ActivatedRoute,
     private notificationService: NotificationService,
   ) {
@@ -80,7 +78,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
       .pipe(
         tap((res: MessageRes) => {
           console.log('onNewMessage$ => ', res.tableData)
-          res.tableDataAsJSON = res.tableData? JSON.parse(res.tableData) : res.tableData;
+          res.tableDataAsJSON = res.tableData ? JSON.parse(res.tableData) : res.tableData;
           this.messages.update((prev: PaginationRes<MessageRes>) => {
             let data = JSON.parse(JSON.stringify(prev));
             data.items.push(res);
@@ -99,7 +97,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     this.signalrService.onUpdateMessage$()
       .pipe(
         tap((res: MessageRes) => {
-          res.tableDataAsJSON = res.tableData? JSON.parse(res.tableData) : res.tableData;
+          res.tableDataAsJSON = res.tableData ? JSON.parse(res.tableData) : res.tableData;
           if (res.errorMessage) {
             this.notificationService.showError(res.errorMessage)
           }
@@ -123,7 +121,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
         tap((res: PaginationRes<MessageRes>) => {
           res.items = res.items.reverse();
           res.items.forEach((msg: MessageRes) => {
-            msg.tableDataAsJSON = msg.tableData? JSON.parse(msg.tableData) : msg.tableData;
+            msg.tableDataAsJSON = msg.tableData ? JSON.parse(msg.tableData) : msg.tableData;
           });
           if (this.pagination.page === 1) {
             this.messages.set(res)

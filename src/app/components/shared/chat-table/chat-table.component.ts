@@ -208,6 +208,46 @@ export class ChatTableComponent {
     this.showMenu = false;
   }
 
+  fitContent2() {
+    const tempTable = document.createElement('table');
+    tempTable.style.visibility = 'hidden';
+    tempTable.style.position = 'absolute';
+    tempTable.style.whiteSpace = 'nowrap';
+    tempTable.className = 'data-table';
+
+    // Add header row
+    const headerRow = document.createElement('tr');
+    this.columns.forEach(col => {
+      const th = document.createElement('th');
+      th.textContent = col.label;
+      th.style.padding = '8px 10px';
+      headerRow.appendChild(th);
+    });
+    tempTable.appendChild(headerRow);
+
+    // Add a few data rows for measurement
+    this.dataRows.slice(0, 3).forEach(row => {
+      const tr = document.createElement('tr');
+      this.columns.forEach(col => {
+        const td = document.createElement('td');
+        td.textContent = String(row[col.key]);
+        td.style.padding = '6px 10px';
+        tr.appendChild(td);
+      });
+      tempTable.appendChild(tr);
+    });
+
+    document.body.appendChild(tempTable);
+    const measuredWidth = tempTable.offsetWidth + 40;
+    document.body.removeChild(tempTable);
+
+    const parentWidth = this.containerRef.nativeElement.parentElement.offsetWidth;
+    const optimalWidth = Math.min(this.maxWidth, Math.max(this.minWidth, measuredWidth, parentWidth));
+
+    this.tableWidth.set(optimalWidth);
+    this.showMenu = false;
+  }
+
   attachResizeListener() {
     const handle = this.containerRef.nativeElement.querySelector('.resize-handle');
     this.renderer.listen(handle, 'mousedown', (e: MouseEvent) => {
