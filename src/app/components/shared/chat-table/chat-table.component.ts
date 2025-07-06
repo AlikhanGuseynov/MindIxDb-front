@@ -201,7 +201,7 @@ export class ChatTableComponent {
     });
 
     document.body.appendChild(temp);
-    const newWidth = Math.min(this.maxWidth, Math.max(this.minWidth, temp.offsetWidth + 40));
+    const newWidth = Math.min(this.maxWidth, Math.max(this.minWidth, temp.offsetWidth));
     document.body.removeChild(temp);
 
     this.tableWidth.set(newWidth);
