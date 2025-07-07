@@ -77,7 +77,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     this.signalrService.onNewMessage$()
       .pipe(
         tap((res: MessageRes) => {
-          console.log('onNewMessage$ => ', res.tableData)
+          console.log('onNewMessage$ => ', res)
           res.tableDataAsJSON = res.tableData ? JSON.parse(res.tableData) : res.tableData;
           this.messages.update((prev: PaginationRes<MessageRes>) => {
             let data = JSON.parse(JSON.stringify(prev));
@@ -97,6 +97,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     this.signalrService.onUpdateMessage$()
       .pipe(
         tap((res: MessageRes) => {
+          console.log('onNewMessage$ => ', res)
           res.tableDataAsJSON = res.tableData ? JSON.parse(res.tableData) : res.tableData;
           if (res.errorMessage) {
             this.notificationService.showError(res.errorMessage)
