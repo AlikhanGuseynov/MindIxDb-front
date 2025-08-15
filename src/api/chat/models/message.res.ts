@@ -2,6 +2,7 @@ import {MessageStatusEnum} from '@shared/enums/message-status.enum';
 
 export interface MessageRes {
   answer: string;
+  aiAnswer: string;
   createdAt: string;
   id: string;
   question: string;

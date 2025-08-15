@@ -11,7 +11,7 @@ import {
 import {Subscription, take, tap} from 'rxjs';
 import {FormsModule} from '@angular/forms';
 import {SignalrService} from '@shared/service/signalr.service';
-import {DatePipe, NgIf} from '@angular/common';
+import {DatePipe, JsonPipe, NgIf} from '@angular/common';
 import {ActivatedRoute} from '@angular/router';
 import {ChatService} from '@api/chat/chat.service';
 import {PaginationParams} from '@shared/models/pagination.params';
@@ -28,7 +28,8 @@ import {ChatTableComponent} from '@shared/components/shared/chat-table/chat-tabl
     FormsModule,
     DatePipe,
     NgIf,
-    ChatTableComponent
+    ChatTableComponent,
+    JsonPipe
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
@@ -77,7 +78,6 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     this.signalrService.onNewMessage$()
       .pipe(
         tap((res: MessageRes) => {
-          console.log('onNewMessage$ => ', res)
           res.tableDataAsJSON = res.tableData ? JSON.parse(res.tableData) : res.tableData;
           this.messages.update((prev: PaginationRes<MessageRes>) => {
             let data = JSON.parse(JSON.stringify(prev));
@@ -97,7 +97,6 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     this.signalrService.onUpdateMessage$()
       .pipe(
         tap((res: MessageRes) => {
-          console.log('onNewMessage$ => ', res)
           res.tableDataAsJSON = res.tableData ? JSON.parse(res.tableData) : res.tableData;
           if (res.errorMessage) {
             this.notificationService.showError(res.errorMessage)
@@ -123,6 +122,9 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
           res.items = res.items.reverse();
           res.items.forEach((msg: MessageRes) => {
             msg.tableDataAsJSON = msg.tableData ? JSON.parse(msg.tableData) : msg.tableData;
+            // @ts-ignore
+            msg.tableDataAsJSON = JSON.parse(msg.tableDataAsJSON);
+            console.log(msg.tableDataAsJSON)
           });
           if (this.pagination.page === 1) {
             this.messages.set(res)
@@ -180,7 +182,11 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
         behavior: smooth ? 'smooth' : 'auto',
       });
     } catch (err) {
-      console.error('Error scrolling to bottom:', err);
+      // console.error('Error scrolling to bottom:', err);
     }
+  }
+
+  getAiAnswer(aiAnswer: string) {
+    return JSON.parse(aiAnswer? aiAnswer : '{}');
   }
 }

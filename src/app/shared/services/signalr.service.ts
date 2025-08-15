@@ -53,11 +53,29 @@ export class SignalrService {
   }
 
   private subOnReceiveMessage() {
-    this.hubConnection.on('newMessage', (res: MessageRes) => this.newMessage$.next(res));
+    this.hubConnection.on('newMessage', (res: MessageRes) => {
+      console.log('newMessage => ', res)
+      this.newMessage$.next(res)
+    });
   }
 
   private subOnUpdateMessage() {
-    this.hubConnection.on('updateMessage', (res: MessageRes) => this.updateMessage$.next(res));
+    this.hubConnection.on('updateMessage', (res: MessageRes) => {
+      console.log('updateMessage => ', res)
+      this.updateMessage$.next(res)
+    });
+  }
+
+  private subOnStepCompleted() {
+    this.hubConnection.on('stepCompleted', (res: MessageRes) => {
+      console.log('stepCompleted => ', res)
+    });
+  }
+
+  private subOnTablePreview() {
+    this.hubConnection.on('tablePreview', (res: MessageRes) => {
+      console.log('tablePreview => ', res)
+    });
   }
 
   onNewMessage$(): Observable<MessageRes> {
