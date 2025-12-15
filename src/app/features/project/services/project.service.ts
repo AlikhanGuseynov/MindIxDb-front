@@ -1,93 +1,92 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { AppConfigService } from '@shared/service/app-config.service';
+import { API_ENDPOINTS } from '../../../core/constants/api.constants';
 import { Project, ProjectScript, ProjectChat } from '../models/project.model';
 
 @Injectable({
   providedIn: 'root'
 })
-export class ProjectServiceSome {
-  private mockProject = signal<Project>({
-    id: '1',
-    name: 'E-commerce Analytics',
-    description: 'Analytics dashboard for e-commerce platform',
-    createdAt: new Date('2024-01-15'),
-    updatedAt: new Date('2024-12-20')
-  });
+export class ProjectService {
+  constructor(
+    private http: HttpClient,
+    private appConfig: AppConfigService
+  ) { }
 
-  private mockScripts = signal<ProjectScript[]>([
-    {
-      id: '1',
-      name: 'Weekly Active Users',
-      description: 'Calculate weekly active users for the past 7 days',
-      linkedTableId: '1',
-      linkedTableName: 'users',
-      lastUpdate: new Date('2024-12-19'),
-      sqlCode: 'SELECT COUNT(DISTINCT user_id) as active_users\nFROM users \nWHERE last_activity >= NOW() - INTERVAL \'7 days\';',
-      projectId: '1'
-    },
-    {
-      id: '2',
-      name: 'Daily Revenue',
-      description: 'Calculate daily revenue from completed orders',
-      linkedTableId: '2',
-      linkedTableName: 'orders',
-      lastUpdate: new Date('2024-12-20'),
-      sqlCode: 'SELECT DATE(created_at) as date, SUM(total_amount) as revenue\nFROM orders \nWHERE status = \'completed\'\nGROUP BY DATE(created_at)\nORDER BY date DESC;',
-      projectId: '1'
-    }
-  ]);
-
-  private mockChats = signal<ProjectChat[]>([
-    {
-      id: '1',
-      name: 'User Analysis Discussion',
-      messageCount: 42,
-      accessType: 'Private',
-      projectId: '1',
-      createdAt: new Date('2024-12-15')
-    },
-    {
-      id: '2',
-      name: 'Sales Performance Review',
-      messageCount: 28,
-      accessType: 'Shared',
-      projectId: '1',
-      createdAt: new Date('2024-12-18')
-    },
-    {
-      id: '3',
-      name: 'Product Insights',
-      messageCount: 15,
-      accessType: 'Public',
-      projectId: '1',
-      createdAt: new Date('2024-12-20')
-    }
-  ]);
-
-  getProject(id: string) {
-    return this.mockProject();
+  private get baseUrl(): string {
+    return this.appConfig.baseUrl;
   }
 
-  getProjectScripts(projectId: string) {
-    return this.mockScripts();
+  /**
+   * Get project by ID
+   */
+  getProject(orgId: string, projectId: string): Observable<Project> {
+    const url = this.baseUrl + API_ENDPOINTS.PROJECT.BY_ID(orgId, projectId);
+    return this.http.get<Project>(url);
   }
 
-  getProjectChats(projectId: string) {
-    return this.mockChats();
+  /**
+   * Get all projects for organization
+   */
+  getProjects(orgId: string): Observable<Project[]> {
+    const url = this.baseUrl + API_ENDPOINTS.PROJECT.LIST(orgId);
+    return this.http.get<Project[]>(url);
   }
 
-  addScript(script: Omit<ProjectScript, 'id'>) {
-    const newScript: ProjectScript = {
-      ...script,
-      id: Math.random().toString(36).substr(2, 9)
-    };
-    this.mockScripts.update(scripts => [...scripts, newScript]);
-    return newScript;
+  /**
+   * Create new project
+   */
+  createProject(orgId: string, project: Omit<Project, 'id' | 'createdAt' | 'updatedAt'>): Observable<Project> {
+    const url = this.baseUrl + API_ENDPOINTS.PROJECT.CREATE(orgId);
+    return this.http.post<Project>(url, project);
   }
 
-  deleteScript(id: string) {
-    this.mockScripts.update(scripts => scripts.filter(s => s.id !== id));
+  /**
+   * Update project
+   */
+  updateProject(orgId: string, projectId: string, project: Partial<Project>): Observable<Project> {
+    const url = this.baseUrl + API_ENDPOINTS.PROJECT.UPDATE(orgId, projectId);
+    return this.http.put<Project>(url, project);
   }
 
+  /**
+   * Delete project
+   */
+  deleteProject(orgId: string, projectId: string): Observable<void> {
+    const url = this.baseUrl + API_ENDPOINTS.PROJECT.DELETE(orgId, projectId);
+    return this.http.delete<void>(url);
+  }
 
+  /**
+   * Get project scripts
+   */
+  getProjectScripts(orgId: string, projectId: string): Observable<ProjectScript[]> {
+    const url = this.baseUrl + API_ENDPOINTS.PROJECT.SCRIPTS(orgId, projectId);
+    return this.http.get<ProjectScript[]>(url);
+  }
 
+  /**
+   * Get project chats
+   */
+  getProjectChats(orgId: string, projectId: string): Observable<ProjectChat[]> {
+    const url = this.baseUrl + API_ENDPOINTS.PROJECT.CHATS(orgId, projectId);
+    return this.http.get<ProjectChat[]>(url);
+  }
+
+  /**
+   * Add script to project
+   */
+  addScript(orgId: string, projectId: string, script: Omit<ProjectScript, 'id' | 'lastUpdate'>): Observable<ProjectScript> {
+    const url = this.baseUrl + API_ENDPOINTS.PROJECT.SCRIPTS(orgId, projectId);
+    return this.http.post<ProjectScript>(url, script);
+  }
+
+  /**
+   * Delete script
+   */
+  deleteScript(orgId: string, projectId: string, scriptId: string): Observable<void> {
+    const url = `${this.baseUrl}${API_ENDPOINTS.PROJECT.SCRIPTS(orgId, projectId)}/${scriptId}`;
+    return this.http.delete<void>(url);
+  }
 }

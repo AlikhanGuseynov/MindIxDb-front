@@ -97,6 +97,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     this.signalrService.onUpdateMessage$()
       .pipe(
         tap((res: MessageRes) => {
+          console.log(res)
           res.tableDataAsJSON = res.tableData ? JSON.parse(res.tableData) : res.tableData;
           if (res.errorMessage) {
             this.notificationService.showError(res.errorMessage)
@@ -122,9 +123,6 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
           res.items = res.items.reverse();
           res.items.forEach((msg: MessageRes) => {
             msg.tableDataAsJSON = msg.tableData ? JSON.parse(msg.tableData) : msg.tableData;
-            // @ts-ignore
-            msg.tableDataAsJSON = JSON.parse(msg.tableDataAsJSON);
-            console.log(msg.tableDataAsJSON)
           });
           if (this.pagination.page === 1) {
             this.messages.set(res)

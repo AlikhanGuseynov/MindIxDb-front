@@ -1,13 +1,15 @@
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, ErrorHandler, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
-import {providePrimeNG} from 'primeng/config';
+import { providePrimeNG } from 'primeng/config';
 import Aura from '@primeng/themes/aura';
-import {definePreset} from '@primeng/themes';
-import {provideAnimations} from '@angular/platform-browser/animations';
-import {HTTP_INTERCEPTORS, provideHttpClient, withFetch, withInterceptorsFromDi} from '@angular/common/http';
-import {AuthInterceptor} from './shared/interceptors/auth.interceptor';
-import {MessageService} from 'primeng/api';
+import { definePreset } from '@primeng/themes';
+import { provideAnimations } from '@angular/platform-browser/animations';
+import { HTTP_INTERCEPTORS, provideHttpClient, withFetch, withInterceptors, withInterceptorsFromDi } from '@angular/common/http';
+import { AuthInterceptor } from './shared/interceptors/auth.interceptor';
+import { MessageService } from 'primeng/api';
+import { errorInterceptor } from './core/interceptors/error.interceptor';
+import { GlobalErrorHandler } from './core/handlers/global-error.handler';
 
 
 const MyPreset = definePreset(Aura, {
@@ -34,11 +36,13 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideAnimations(),
     MessageService,
+    { provide: ErrorHandler, useClass: GlobalErrorHandler },
     provideHttpClient(
       withInterceptorsFromDi(),
+      withInterceptors([errorInterceptor]),
       withFetch()
     ),
-    {provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true},
+    { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
     providePrimeNG({
       theme: {
         preset: MyPreset

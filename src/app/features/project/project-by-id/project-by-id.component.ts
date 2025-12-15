@@ -15,7 +15,6 @@ import {ConfirmDialogModule} from 'primeng/confirmdialog';
 import {SkeletonModule} from 'primeng/skeleton';
 import {ConfirmationService, MessageService} from 'primeng/api';
 
-import {ProjectServiceSome} from '../services/project.service';
 import {ProjectChat, ProjectScript} from '../models/project.model';
 import {Textarea} from 'primeng/textarea';
 import {SelectButton} from 'primeng/selectbutton';
@@ -103,7 +102,7 @@ export class ProjectByIdComponent implements OnInit {
   testConnectionResult = signal<boolean | null>(null)
   @ViewChild('createDatabaseForm') createDatabaseForm!: NgForm;
   dataBaseList = signal<DatabaseRes[]>([])
-  private projectServiceSome = signal(new ProjectServiceSome());
+  // private projectServiceSome = signal(new ProjectServiceSome());
   private messageService = signal(new MessageService());
   private confirmationService = signal(new ConfirmationService());
 
@@ -176,7 +175,7 @@ export class ProjectByIdComponent implements OnInit {
       header: 'Подтверждение удаления',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        this.projectServiceSome().deleteScript(scriptId);
+        // this.projectServiceSome().deleteScript(scriptId);
         this.scripts.update(scripts => scripts.filter(s => s.id !== scriptId));
         this.messageService().add({
           severity: 'success',

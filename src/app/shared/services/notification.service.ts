@@ -10,7 +10,6 @@ export class NotificationService {
   }
 
   showError(detail: string, summary = 'Ошибка') {
-    console.log(detail)
     this.messageService.add({severity: 'error', summary, detail});
   }
 

@@ -68,7 +68,6 @@ export class ChatTableComponent {
     Object.entries(this.data[0]).forEach(([key, value]) => {
       arr.push({key, label: key})
     })
-    console.log(arr)
     return arr;
   }
 
