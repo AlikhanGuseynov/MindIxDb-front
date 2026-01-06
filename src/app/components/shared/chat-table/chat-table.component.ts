@@ -52,9 +52,6 @@ export class ChatTableComponent {
     private renderer: Renderer2,
     private _cdr: ChangeDetectorRef,
   ) {
-    setTimeout(() => {
-      console.log(this.data)
-    }, 2000)
   }
 
   get columns() {

@@ -51,6 +51,7 @@ export const SIGNALR_EVENTS = {
     UPDATE_MESSAGE: 'updateMessage',
     STEP_COMPLETED: 'stepCompleted',
     TABLE_PREVIEW: 'tablePreview',
+    PART_ADDED: 'messagePartAdded',
 
     // Client -> Server methods
     JOIN_CHAT_GROUP: 'JoinChatGroup',

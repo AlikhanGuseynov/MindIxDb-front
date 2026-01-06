@@ -42,11 +42,16 @@
                 {{getAiAnswer(message.aiAnswer) | json}}
               </pre>
           </div>
-          <div *ngIf="message.tableData" class="mt-3">
-            <app-chat-table
-              [data]="message.tableDataAsJSON"
-            ></app-chat-table>
-          </div>
+
+          <ng-container *ngFor="let item of message.parts">
+            <div *ngIf="item" class="mt-3">
+              <app-chat-table
+                [data]="item.payloadJson"
+              ></app-chat-table>
+            </div>
+          </ng-container>
+
+
 
 
         </div>

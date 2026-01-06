@@ -5,6 +5,7 @@ import { AuthService } from '@api/auth/auth.service';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { MessageRes } from '@api/chat/models/message.res';
 import { SIGNALR_EVENTS, SIGNALR_HUBS } from '../../core/constants/api.constants';
+import {MessagePartRes} from '@api/chat/models/message-part.res';
 
 @Injectable({
   providedIn: 'root'
@@ -17,6 +18,7 @@ export class SignalrService {
   private updateMessage$ = new Subject<MessageRes>();
   private stepCompleted$ = new Subject<MessageRes>();
   private tablePreview$ = new Subject<MessageRes>();
+  private partAdded$ = new Subject<MessagePartRes>();
 
   constructor(
     private appConfig: AppConfigService,
@@ -80,6 +82,7 @@ export class SignalrService {
   private subscribeToEvents(): void {
     this.subOnReceiveMessage();
     this.subOnUpdateMessage();
+    this.subOnMessagePartAdded();
     this.subOnStepCompleted();
     this.subOnTablePreview();
   }
@@ -105,8 +108,13 @@ export class SignalrService {
 
   private subOnTablePreview(): void {
     this.hubConnection.on(SIGNALR_EVENTS.TABLE_PREVIEW, (res: MessageRes) => {
-      console.log('tablePreview => ', res);
       this.tablePreview$.next(res);
+    });
+  }
+
+  private subOnMessagePartAdded(): void {
+    this.hubConnection.on(SIGNALR_EVENTS.PART_ADDED, (res: MessagePartRes) => {
+      this.partAdded$.next(res);
     });
   }
 
@@ -124,6 +132,10 @@ export class SignalrService {
 
   onTablePreview$(): Observable<MessageRes> {
     return this.tablePreview$.asObservable();
+  }
+
+  onPartAdded$(): Observable<MessagePartRes> {
+    return this.partAdded$.asObservable();
   }
 
   public sendMessage(chatId: string, message: string): void {

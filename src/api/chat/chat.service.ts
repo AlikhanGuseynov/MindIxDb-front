@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {CreateChatReq} from '@api/chat/models/create-chat.req';
-import {Observable} from 'rxjs';
+import {map, Observable} from 'rxjs';
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {AppConfigService} from '@shared/service/app-config.service';
 import {MessageRes} from '@api/chat/models/message.res';
@@ -29,7 +29,21 @@ export class ChatService {
 
   getMessages(chatId: string, pagination: PaginationParams): Observable<PaginationRes<MessageRes>> {
     const params = new HttpParams().appendAll({...pagination})
-    return this._http.get<PaginationRes<MessageRes>>(`${this.baseUrl}/${chatId}/messages`, {params});
+    return this._http.get<PaginationRes<MessageRes>>(`${this.baseUrl}/${chatId}/messages`, {params})
+      .pipe(
+        map((res: PaginationRes<MessageRes>) => {
+          console.log(res)
+          res.items = res.items.map((message: MessageRes) => {
+            message.parts = message.parts?.map(a => {
+              console.log(a.payloadJson)
+              a.payloadJson = JSON.parse(a.payloadJson);
+              return a;
+            })
+            return message;
+          })
+          return res;
+        })
+      );
   }
 
   sendMessage(chatId: string, body: CreateMessageReq): Observable<void> {
