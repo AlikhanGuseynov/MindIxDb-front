@@ -8,3 +8,8 @@ export interface MessagePartRes {
   payloadJson: any;
   createdAt: string;
 }
+
+interface ChartPayload {
+  stepId: string;
+  chart: unknown;
+}

@@ -150,10 +150,9 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
       .pipe(
         take(1),
         tap((res: PaginationRes<MessageRes>) => {
-          console.log(res.items)
-          res.items = res.items.reverse();
-          res.items.forEach((msg: MessageRes) => {
-          });
+          // res.items = res.items.reverse();
+          // res.items.forEach((msg: MessageRes) => {
+          // });
           if (this.pagination.page === 1) {
             this.messages.set(res)
             setTimeout(() => {
