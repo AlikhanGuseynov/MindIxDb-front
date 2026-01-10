@@ -22,6 +22,7 @@ import {NotificationService} from '@shared/service/notification.service';
 import {ChatTableComponent} from '@shared/components/shared/chat-table/chat-table.component';
 import {MessagePartRes} from '@api/chat/models/message-part.res';
 import {MessagePartType} from '@api/chat/models/message-part.type';
+import {ChatChartComponent} from '@shared/components/shared/chat-chart/chat-chart.component';
 
 
 @Component({
@@ -32,7 +33,8 @@ import {MessagePartType} from '@api/chat/models/message-part.type';
     NgIf,
     ChatTableComponent,
     JsonPipe,
-    NgForOf
+    NgForOf,
+    ChatChartComponent
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',

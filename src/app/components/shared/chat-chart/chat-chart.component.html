@@ -1,0 +1,10 @@
+<div class="chart-part" *ngIf="option as opt; else empty">
+  <div class="chart-title">{{ data.title }}</div>
+
+  <!-- ngx-echarts -->
+  <div echarts [options]="opt" class="chart"></div>
+</div>
+
+<ng-template #empty>
+  <div class="chart-empty">Chart data is empty</div>
+</ng-template>

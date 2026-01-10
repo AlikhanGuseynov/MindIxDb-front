@@ -10,6 +10,7 @@ import { AuthInterceptor } from './shared/interceptors/auth.interceptor';
 import { MessageService } from 'primeng/api';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 import { GlobalErrorHandler } from './core/handlers/global-error.handler';
+import { provideEchartsCore } from 'ngx-echarts';
 
 
 const MyPreset = definePreset(Aura, {
@@ -43,6 +44,9 @@ export const appConfig: ApplicationConfig = {
       withFetch()
     ),
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
+    provideEchartsCore({
+      echarts: () => import('echarts')
+    }),
     providePrimeNG({
       theme: {
         preset: MyPreset

@@ -13,21 +13,38 @@ export type MessagePartRes =
   type: MessagePartType.Table;
   payloadJson: MessagePartResTablePayload;
 })
-| (MessagePartBase & {
+  | (MessagePartBase & {
   type: MessagePartType.Text;
-  payloadJson: TextPayload;
+  payloadJson: MessagePartResTextPayload;
 })
-| (MessagePartBase & {
+  | (MessagePartBase & {
   type: MessagePartType.Chart;
-  payloadJson: MessagePartResTablePayload;
+  payloadJson: MessagePartResChartPayload;
 })
-| (MessagePartBase & {
+  | (MessagePartBase & {
   type: MessagePartType.Error;
   payloadJson: MessagePartResTablePayload;
 });
 
+export interface MessagePartResChartPayload {
+  title: string;
+  spec: {
+    library: 'echarts';
+    chartType: 'line' | 'bar' | 'pie' | 'area';
+    dataset: {
+      columns: string[];
+      rows: (string | number | null)[][];
+    };
+    encoding: {
+      x: string;
+      y: string[];
+      series?: string;
+    };
+    options?: Record<string, unknown>;
+  };
+}
 
-interface TextPayload {
+interface MessagePartResTextPayload {
   text: string;
 }
 

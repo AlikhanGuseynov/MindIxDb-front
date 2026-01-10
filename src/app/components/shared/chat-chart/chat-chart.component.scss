@@ -1,0 +1,18 @@
+/* chat-chart-part.component.scss */
+.chart-part {
+  width: 1000px;
+}
+
+.chart-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.chart {
+  width: 100%;
+  height: 320px;
+}
+
+.chart-empty {
+  opacity: 0.7;
+}
