@@ -32,11 +32,11 @@
             </div>
           </div>
 
-          <!--          <div *ngIf="message.aiAnswer">-->
-          <!--            <pre>-->
-          <!--                {{getAiAnswer(message.aiAnswer) | json}}-->
-          <!--              </pre>-->
-          <!--          </div>-->
+<!--                    <div *ngIf="message.aiAnswer">-->
+<!--                      <pre>-->
+<!--                          {{getAiAnswer(message.aiAnswer) | json}}-->
+<!--                        </pre>-->
+<!--                    </div>-->
 
           <ng-container *ngFor="let item of message.parts; let idx = index">
             @switch (item.type) {
@@ -55,7 +55,7 @@
               @case (messagePartType.Table) {
                 <div class="mt-3 message-bubble message-bubble-table">
                   <app-chat-table
-                    [data]="item.payloadJson.tableRef.preview"
+                    [some]="item.payloadJson"
                   ></app-chat-table>
                   <div class="message-meta">
                     <span class="timestamp">

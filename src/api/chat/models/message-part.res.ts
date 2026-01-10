@@ -11,7 +11,7 @@ interface MessagePartBase {
 export type MessagePartRes =
   | (MessagePartBase & {
   type: MessagePartType.Table;
-  payloadJson: TablePayload;
+  payloadJson: MessagePartResTablePayload;
 })
 | (MessagePartBase & {
   type: MessagePartType.Text;
@@ -19,11 +19,11 @@ export type MessagePartRes =
 })
 | (MessagePartBase & {
   type: MessagePartType.Chart;
-  payloadJson: TablePayload;
+  payloadJson: MessagePartResTablePayload;
 })
 | (MessagePartBase & {
   type: MessagePartType.Error;
-  payloadJson: TablePayload;
+  payloadJson: MessagePartResTablePayload;
 });
 
 
@@ -31,7 +31,7 @@ interface TextPayload {
   text: string;
 }
 
-interface TablePayload {
+export interface MessagePartResTablePayload {
   stepId: string;
   title: string;
   columns: {

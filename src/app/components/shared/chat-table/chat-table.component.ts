@@ -3,11 +3,12 @@ import {
   ChangeDetectorRef,
   Component,
   ElementRef,
-  Input,
+  Input, OnInit,
   Renderer2, signal,
   ViewChild
 } from '@angular/core';
 import {NgClass, NgForOf, NgIf} from '@angular/common';
+import {MessagePartRes, MessagePartResTablePayload} from '@api/chat/models/message-part.res';
 
 export interface Column {
   key: string;
@@ -27,8 +28,9 @@ export interface Column {
   styleUrl: './chat-table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ChatTableComponent {
+export class ChatTableComponent implements OnInit {
   @Input() data: any[] = [];
+  @Input() some: MessagePartResTablePayload | undefined;
 
   @ViewChild('containerRef', {static: true}) containerRef!: ElementRef;
 
@@ -74,6 +76,8 @@ export class ChatTableComponent {
   }
 
   ngOnInit() {
+    this.data = this.some?.tableRef.preview as any[]
+
     this.originalData = [...this.data];
     this.dataRows = [...this.data];
     this.totalItems = 10;
