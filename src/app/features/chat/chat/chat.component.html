@@ -53,8 +53,9 @@
                 </div>
               }
               @case (messagePartType.Table) {
-                <div class="mt-3 message-bubble message-bubble-table">
+                <div class="mt-3 message-bubble message-bubble-table w-100">
                   <app-chat-table
+                    style="width: 100%;"
                     [some]="item.payloadJson"
                   ></app-chat-table>
                   <div class="message-meta">
