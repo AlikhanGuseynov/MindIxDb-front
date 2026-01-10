@@ -85,6 +85,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
       .pipe(
         tap((res: MessageRes) => {
           console.log('onNewMessage$ => ', res)
+          res.parts?.map(i => i.payloadJson = JSON.parse(i.payloadJson as unknown as string))
           this.messages.update((prev: PaginationRes<MessageRes>) => {
             let data = JSON.parse(JSON.stringify(prev));
             data.items.push(res);
@@ -107,11 +108,11 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
           if (res.errorMessage) {
             this.notificationService.showError(res.errorMessage)
           }
+          res.parts?.map(i => i.payloadJson = JSON.parse(i.payloadJson as unknown as string))
           this.messages.update(prev => ({
             ...prev,
             items: prev.items.map(ms => ms.id === res.id ? res : ms)
           }));
-
           setTimeout(() => {
             this.scrollToBottom();
           }, 10)
