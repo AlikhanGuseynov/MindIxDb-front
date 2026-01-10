@@ -1,15 +1,15 @@
 <table class="table">
   <thead>
   <tr>
-    @for (col of some?.columns; track col.name) {
+    @for (col of data?.columns; track col.name) {
       <th>{{ col.name }}</th>
     }
   </tr>
   </thead>
 
   <tbody>
-    @if (some?.tableRef?.preview?.length) {
-      @for (row of some!.tableRef.preview; track $index) {
+    @if (data?.tableRef?.preview?.length) {
+      @for (row of data!.tableRef.preview; track $index) {
         <tr>
           @for (cell of row; track $index) {
             <td>{{ cell }}</td>
@@ -18,7 +18,7 @@
       }
     } @else {
       <tr>
-        <td [attr.colspan]="some?.columns?.length ?? 1">
+        <td [attr.colspan]="data?.columns?.length ?? 1">
           Нет данных
         </td>
       </tr>

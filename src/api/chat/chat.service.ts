@@ -35,7 +35,6 @@ export class ChatService {
           console.log(res)
           res.items = res.items.map((message: MessageRes) => {
             message.parts = message.parts?.map(a => {
-              console.log(a.payloadJson)
               a.payloadJson = JSON.parse(a.payloadJson as unknown as string || '{}');
               return a;
             })
