@@ -45,8 +45,13 @@
   align-items: flex-start;
 }
 
+.message-bubble-table {
+  background: transparent;
+  box-shadow: none !important;
+  padding-left: 0;
+}
+
 .message-bubble:hover {
-  transform: translateY(-1px);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 }
 
@@ -85,6 +90,7 @@
 .timestamp {
   font-size: 11px;
   opacity: 0.6;
+  white-space: nowrap;
 }
 
 .message-status {

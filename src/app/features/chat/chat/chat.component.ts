@@ -21,6 +21,7 @@ import {MessageStatusEnum} from '@shared/enums/message-status.enum';
 import {NotificationService} from '@shared/service/notification.service';
 import {ChatTableComponent} from '@shared/components/shared/chat-table/chat-table.component';
 import {MessagePartRes} from '@api/chat/models/message-part.res';
+import {MessagePartType} from '@api/chat/models/message-part.type';
 
 
 @Component({
@@ -47,6 +48,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
   messageStatusEnum = MessageStatusEnum;
   private subscription = new Subscription();
   private shouldScrollToBottom = false;
+  messagePartType = MessagePartType;
 
   constructor(
     private chatService: ChatService,
@@ -62,6 +64,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
 
   ngOnInit(): void {
   }
+
 
   checkConnection() {
     this.signalrService.isConnected$()
@@ -122,14 +125,14 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
       .pipe(
         tap((res: MessagePartRes) => {
           console.log('onUpdateMessage$ => ', res)
-          if (res.type === 'Error') {
-            this.notificationService.showError(res.payloadJson)
+          if (res.type === MessagePartType.Error) {
+            this.notificationService.showError(res.payloadJson as unknown as string)
           }
           this.messages.update(prev => ({
             ...prev,
             items: prev.items.map(ms => {
               if (ms.id === res.id){
-                res.payloadJson = JSON.parse(res.payloadJson);
+                res.payloadJson = JSON.parse(res.payloadJson as unknown as string);
                 console.log('payloadJson => ', res.payloadJson)
                 ms.parts?.push(res)
               }
@@ -150,7 +153,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
       .pipe(
         take(1),
         tap((res: PaginationRes<MessageRes>) => {
-          // res.items = res.items.reverse();
+          res.items = res.items.reverse();
           // res.items.forEach((msg: MessageRes) => {
           // });
           if (this.pagination.page === 1) {

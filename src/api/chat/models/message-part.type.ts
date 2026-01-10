@@ -1,1 +1,6 @@
-export type MessagePartType = 'Text' | 'Table' | 'Chart' | 'Error';
+export enum MessagePartType {
+  Text = 'Text',
+  Table = 'Table',
+  Chart = 'Chart',
+  Error = 'Error',
+}

@@ -1,15 +1,48 @@
 import {MessagePartType} from '@api/chat/models/message-part.type';
 
-export interface MessagePartRes {
+interface MessagePartBase {
   id: string;
   messageId: string;
   order: number;
-  type: MessagePartType;
-  payloadJson: any;
   createdAt: string;
+  stepId: string;
 }
 
-interface ChartPayload {
+export type MessagePartRes =
+  | (MessagePartBase & {
+  type: MessagePartType.Table;
+  payloadJson: TablePayload;
+})
+| (MessagePartBase & {
+  type: MessagePartType.Text;
+  payloadJson: TextPayload;
+})
+| (MessagePartBase & {
+  type: MessagePartType.Chart;
+  payloadJson: TablePayload;
+})
+| (MessagePartBase & {
+  type: MessagePartType.Error;
+  payloadJson: TablePayload;
+});
+
+
+interface TextPayload {
+  text: string;
+}
+
+interface TablePayload {
   stepId: string;
-  chart: unknown;
+  title: string;
+  columns: {
+    name: string;
+    type: string;
+  }[];
+  tableRef: {
+    resultId: string;
+    preview: (string | number)[][];
+    previewLimit: number;
+    rowCount: number;
+    truncated: boolean;
+  };
 }
