@@ -72,13 +72,11 @@ export class OrganizationListComponent {
   constructor(
     private organizationService: OrganizationService,
     private router: Router,
-    private confirmationModalService: ConfirmationModalService,
   ) {
     this.orgList()
   }
 
   openModalForRemoveOrganization(org: OrganizationRes){
-    this.confirmationModalService.open()
   }
 
 
