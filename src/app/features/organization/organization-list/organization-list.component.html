@@ -20,9 +20,16 @@
             <ng-container pTemplate="subtitle">
               <p class="line-clamp-1 text-gray-500 mb-3">{{ org.description }}</p>
             </ng-container>
-            <div class="menu-wrapper flex justify-end">
-              <p-menu #menu [model]="items" [popup]="true"/>
-              <p-button (click)="menu.toggle($event)" [text]="true" icon="pi pi-ellipsis-v"/>
+            <div class="menu-wrapper flex justify-end" (click)="clickOnMenu($event)">
+              <p-menu #menu
+                      [model]="getOptions(org)"
+                      [popup]="true"
+              />
+              <p-button
+                (click)="menu.toggle($event)"
+                [text]="true"
+                icon="pi pi-ellipsis-v"
+              />
             </div>
             <div class="content">
               <p-avatar-group>

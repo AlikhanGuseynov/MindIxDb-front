@@ -5,7 +5,7 @@ import {Avatar} from 'primeng/avatar';
 import {AvatarGroup} from 'primeng/avatargroup';
 import {Menu} from 'primeng/menu';
 import {Button} from 'primeng/button';
-import {MenuItem} from 'primeng/api';
+import {MenuItem, MenuItemCommandEvent} from 'primeng/api';
 import {IconField} from 'primeng/iconfield';
 import {InputIcon} from 'primeng/inputicon';
 import {InputText} from 'primeng/inputtext';
@@ -18,6 +18,7 @@ import {Dialog} from 'primeng/dialog';
 import {FormsModule, NgForm} from '@angular/forms';
 import {Textarea} from 'primeng/textarea';
 import {Tooltip} from 'primeng/tooltip';
+import {ConfirmationModalService} from '@shared/service/confirmation-modal.service';
 
 @Component({
   selector: 'app-organization-list',
@@ -46,21 +47,24 @@ import {Tooltip} from 'primeng/tooltip';
 })
 export class OrganizationListComponent {
 
-  items: MenuItem[] = [
-    {
-      label: 'Options',
-      items: [
-        {
-          label: 'Refresh',
-          icon: 'pi pi-refresh'
-        },
-        {
-          label: 'Export',
-          icon: 'pi pi-upload'
-        }
-      ]
-    }
-  ];
+  getOptions(org: OrganizationRes): MenuItem[]{
+    return [
+      {
+        label: 'Options',
+        items: [
+          {
+            label: 'Delete',
+            icon: 'pi pi-trash',
+            command: () => {
+              this.openModalForRemoveOrganization(org);
+            }
+          },
+        ]
+      }
+    ]
+
+  }
+
   createOrgParams = new OrganizationReq();
   orgList$!: Observable<OrganizationRes[]>;
   visible: boolean = false;
@@ -68,9 +72,16 @@ export class OrganizationListComponent {
   constructor(
     private organizationService: OrganizationService,
     private router: Router,
+    private confirmationModalService: ConfirmationModalService,
   ) {
     this.orgList()
   }
+
+  openModalForRemoveOrganization(org: OrganizationRes){
+    this.confirmationModalService.open()
+  }
+
+
 
   orgList() {
     this.orgList$ = this.organizationService.getAll();
@@ -90,6 +101,11 @@ export class OrganizationListComponent {
 
   shopCreateModal() {
     this.visible = true;
+  }
+
+  clickOnMenu($event: Event) {
+    $event.stopPropagation();
+    $event.preventDefault();
   }
 
 
