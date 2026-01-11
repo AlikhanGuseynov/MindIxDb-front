@@ -3,13 +3,14 @@ import {AuthService} from '@api/auth/auth.service';
 import {LoginReq} from '@api/auth/models/login.req';
 import {take, tap} from 'rxjs';
 import {LoginRes} from '@api/auth/models/login.res';
-import {Router} from '@angular/router';
+import {Router, RouterLink} from '@angular/router';
 import {FormsModule} from '@angular/forms';
 
 @Component({
   selector: 'app-login',
   imports: [
-    FormsModule
+    FormsModule,
+    RouterLink
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
