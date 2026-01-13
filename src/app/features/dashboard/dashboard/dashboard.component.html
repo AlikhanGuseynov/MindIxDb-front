@@ -1,65 +1,60 @@
-<div class="min-h-screen bg-white-500 to-white">
-  <!-- Header -->
-  <div class="mx-auto px-8 space-y-12 mt-5">
-    <!-- AI Assistant Block -->
-    <section class="glass-card rounded-3xl p-10 animate-fade-in border-1 border-blue-300">
-      <div class="flex items-center space-x-6 mb-8">
-        <div class="w-16 h-16 bg-gradient-to-br from-blue-100 to-blue-200 rounded-2xl flex items-center justify-center animate-float ">
-          <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
-          </svg>
+<div class="min-h-screen bg-gray-50">
+  <div class="mx-auto px-8 py-6 space-y-8">
+    <section class="rounded-2xl border border-gray-200 bg-white p-6">
+      <div class="flex items-start gap-4">
+        <div class="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700">
+          <i class="pi pi-bolt text-sm"></i>
         </div>
         <div>
-          <h2 class="text-2xl font-light text-gray-900 mb-2">Hi Alixan, what would you like to analyze today?</h2>
-          <p class="text-gray-500">Ask me anything about your data in natural language</p>
+          <h2 class="text-lg font-semibold text-gray-900">Ask the workspace</h2>
+          <p class="text-sm text-gray-500">Use natural language to explore your data.</p>
         </div>
       </div>
 
-      <div class="space-y-6">
-        <div class="relative">
+      <div class="mt-5 space-y-4">
+        <div class="flex items-center gap-3">
           <input
+            pInputText
             type="text"
             [(ngModel)]="aiQuery"
-            placeholder="Ask me anything about your data..."
-            class="w-full input-glass text-lg bg-white rounded-2xl py-5 px-5 outline-1 outline-blue-300 focus:outline-1 focus:outline-blue-500"
+            placeholder="Ask a question..."
+            class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-400"
           />
-          <button class="absolute right-4 top-1/2 transform -translate-y-1/2 p-3 bg-blue-100 hover:bg-blue-100 rounded-xl transition-colors">
-            <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
-            </svg>
-          </button>
+          <p-button
+            icon="pi pi-arrow-up-right"
+            styleClass="p-button-outlined p-button-secondary"
+          ></p-button>
         </div>
 
-        <div class="flex flex-wrap gap-3">
-          <button
+        <div class="flex flex-wrap gap-2">
+          <p-button
             *ngFor="let suggestion of suggestions"
-            class="px-6 py-3 bg-gray-300 cursor-pointer hover:bg-gray-200 text-gray-700 rounded-full text-sm transition-all duration-200 hover:shadow-md"
-            (click)="aiQuery = suggestion"
-          >
-            {{ suggestion }}
-          </button>
+            size="small"
+            styleClass="p-button-outlined p-button-secondary"
+            (onClick)="aiQuery = suggestion"
+          >{{ suggestion }}</p-button>
         </div>
       </div>
     </section>
 
-    <!-- Quick Analytics Overview -->
-    <section class="space-y-6">
-      <h2 class="text-xl font-light text-gray-900 mb-6">Quick Overview</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+    <section>
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold uppercase tracking-[0.2em] text-gray-400">Quick overview</h2>
+      </div>
+      <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <div
-          *ngFor="let stat of quickStats; let i = index"
-          class="glass-card glass-card-hover rounded-2xl p-8 animate-slide-up border-1 border-blue-300"
-          [class]="'stagger-' + (i + 1)"
+          *ngFor="let stat of quickStats"
+          class="rounded-xl border border-gray-200 bg-white p-5"
         >
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-sm text-gray-500 mb-2">{{ stat.label }}</p>
-              <p class="text-3xl font-light text-gray-900 animate-counter mb-1">{{ stat.value }}</p>
-              <p *ngIf="stat.trend" class="text-xs" [class]="stat.trendUp ? 'text-green-600' : 'text-red-600'">
+              <p class="text-xs text-gray-400">{{ stat.label }}</p>
+              <p class="mt-2 text-2xl font-semibold text-gray-900">{{ stat.value }}</p>
+              <p *ngIf="stat.trend" class="mt-1 text-xs" [class]="stat.trendUp ? 'text-emerald-600' : 'text-rose-600'">
                 {{ stat.trend }}
               </p>
             </div>
-            <div class="w-14 h-14  bg-gradient-to-br from-blue-100 to-blue-200  rounded-xl flex items-center justify-center">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-gray-500">
               <span [innerHTML]="stat.icon | safeHtml"></span>
             </div>
           </div>
@@ -67,77 +62,78 @@
       </div>
     </section>
 
-    <!-- Saved Scripts and Database Connection -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
-      <!-- Saved Scripts -->
-      <div class="lg:col-span-2 glass-card rounded-3xl p-5 border-1 border-gray-300">
-        <h3 class="text-xl font-light text-gray-900 mb-3">Saved Scripts</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div class="lg:col-span-2 rounded-2xl border border-gray-200 bg-white p-6">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-semibold text-gray-900">Saved Scripts</h3>
+          <p-button
+            size="small"
+            label="View all"
+            styleClass="p-button-text p-button-secondary"
+          ></p-button>
+        </div>
+        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           <div
             *ngFor="let script of savedScripts"
-            class="p-6 border-1 border-blue-300 rounded-xl hover:border-blue-200 hover: transition-all duration-200 cursor-pointer bg-white"
+            class="rounded-xl border border-gray-200 bg-white p-4 transition-colors hover:border-gray-300"
           >
-            <div class="flex items-start justify-between mb-4">
-              <h4 class="font-medium text-gray-900">{{ script.title }}</h4>
-              <button class="text-gray-400 hover:text-yellow-500 transition-colors">
-                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
-                </svg>
+            <div class="flex items-start justify-between">
+              <h4 class="text-sm font-semibold text-gray-900">{{ script.title }}</h4>
+              <button class="text-gray-400 hover:text-gray-700">
+                <i class="pi pi-star text-xs"></i>
               </button>
             </div>
-            <p class="text-sm text-gray-600 mb-4">{{ script.description }}</p>
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-gray-500">{{ formatTime(script.lastRun) }}</span>
-              <button class="btn-primary text-sm py-2 px-4">Run</button>
+            <p class="mt-2 text-sm text-gray-500">{{ script.description }}</p>
+            <div class="mt-4 flex items-center justify-between text-xs text-gray-400">
+              <span>{{ formatTime(script.lastRun) }}</span>
+              <p-button
+                size="small"
+                label="Run"
+                styleClass="p-button-outlined p-button-secondary"
+              ></p-button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Database Connection Status -->
-      <div class="space-y-8">
-        <div class="glass-card rounded-2xl p-5  border-1 border-gray-300">
-          <h3 class="text-xl font-light text-gray-900 mb-3">Database Connection</h3>
-          <div class="space-y-6">
-            <div class="flex items-center space-x-4">
-              <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                <svg class="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
-                </svg>
-              </div>
-              <div>
-                <p class="font-medium text-gray-900">PostgreSQL</p>
-                <p class="text-sm text-gray-500">production-db-001</p>
-              </div>
+      <div class="space-y-6">
+        <div class="rounded-2xl border border-gray-200 bg-white p-6">
+          <h3 class="text-base font-semibold text-gray-900">Database</h3>
+          <div class="mt-4 flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-gray-500">
+              <i class="pi pi-database text-sm"></i>
             </div>
-            <div class="flex items-center space-x-3">
-              <div class="w-3 h-3 bg-green-500 rounded-full"></div>
-              <span class="text-sm text-gray-600">Connected</span>
+            <div>
+              <p class="text-sm font-semibold text-gray-900">PostgreSQL</p>
+              <p class="text-xs text-gray-400">production-db-001</p>
             </div>
-            <button class="btn-secondary w-full py-3">Test Connection</button>
           </div>
+          <div class="mt-4 flex items-center gap-2 text-xs text-gray-500">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            Connected
+          </div>
+          <p-button
+            size="small"
+            label="Test Connection"
+            styleClass="p-button-outlined p-button-secondary w-full mt-4"
+          ></p-button>
         </div>
 
-        <!-- System Alerts -->
-        <div class="glass-card rounded-2xl p-8  border-1 border-gray-300">
-          <h3 class="text-xl font-light text-gray-900 mb-6">System Alerts</h3>
-          <div class="space-y-4">
-            <div class="flex items-start space-x-4 p-4 bg-yellow-50 rounded-xl border border-yellow-200">
-              <div class="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                <span class="text-xs text-white font-bold">!</span>
-              </div>
+        <div class="rounded-2xl border border-gray-200 bg-white p-6">
+          <h3 class="text-base font-semibold text-gray-900">System Alerts</h3>
+          <div class="mt-4 space-y-3">
+            <div class="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50/50 p-3">
+              <div class="flex h-6 w-6 items-center justify-center rounded-full bg-amber-400 text-[10px] font-semibold text-white">!</div>
               <div>
-                <p class="text-sm text-yellow-800 font-medium">Query timeout warning</p>
-                <p class="text-xs text-yellow-600 mt-1">2 queries exceeded 30s limit</p>
+                <p class="text-sm font-semibold text-amber-900">Query timeout warning</p>
+                <p class="text-xs text-amber-700">2 queries exceeded 30s limit</p>
               </div>
             </div>
-            <div class="flex items-start space-x-4 p-4 bg-green-50 rounded-xl border border-green-200">
-              <div class="w-6 h-6 bg-green-400 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                <span class="text-xs text-white font-bold">✓</span>
-              </div>
+            <div class="flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3">
+              <div class="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-400 text-[10px] font-semibold text-white">!</div>
               <div>
-                <p class="text-sm text-green-800 font-medium">Backup completed</p>
-                <p class="text-xs text-green-600 mt-1">Daily backup successful</p>
+                <p class="text-sm font-semibold text-emerald-900">Backup completed</p>
+                <p class="text-xs text-emerald-700">Daily backup successful</p>
               </div>
             </div>
           </div>
@@ -145,39 +141,44 @@
       </div>
     </div>
 
-    <!-- Scheduled Reports -->
-    <section class="glass-card rounded-3xl p-5 mb-5 border-1 border-gray-300">
-      <h3 class="text-xl font-light text-gray-900 mb-3">Scheduled Reports</h3>
-      <div class="overflow-x-auto">
+    <section class="rounded-2xl border border-gray-200 bg-white p-6">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-gray-900">Scheduled Reports</h3>
+        <p-button
+          size="small"
+          label="Manage"
+          styleClass="p-button-text p-button-secondary"
+        ></p-button>
+      </div>
+      <div class="mt-4 overflow-x-auto">
         <table class="w-full">
           <thead>
-          <tr class="text-left text-sm text-gray-500 border-b border-gray-200">
-            <th class="pb-4 font-medium">Report</th>
-            <th class="pb-4 font-medium">Frequency</th>
-            <th class="pb-4 font-medium">Recipients</th>
-            <th class="pb-4 font-medium">Next Run</th>
-            <th class="pb-4 font-medium">Status</th>
+          <tr class="text-left text-xs text-gray-400">
+            <th class="pb-3 font-semibold">Report</th>
+            <th class="pb-3 font-semibold">Frequency</th>
+            <th class="pb-3 font-semibold">Recipients</th>
+            <th class="pb-3 font-semibold">Next Run</th>
+            <th class="pb-3 font-semibold">Status</th>
           </tr>
           </thead>
-          <tbody class="space-y-2">
-          <tr *ngFor="let report of scheduledReports" class="border-t border-gray-300">
-            <td class="py-4 font-medium text-gray-900">{{ report.title }}</td>
-            <td class="py-4 text-gray-600">{{ report.frequency }}</td>
-            <td class="py-4 text-gray-600">{{ report.recipients.join(', ') }}</td>
-            <td class="py-4 text-gray-600">{{ formatTime(report.nextRun) }}</td>
-            <td class="py-4">
-                    <span
-                      class="px-3 py-1 text-xs rounded-full font-medium"
-                      [class]="report.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'"
-                    >
-                      {{ report.status }}
-                    </span>
+          <tbody>
+          <tr *ngFor="let report of scheduledReports" class="border-t border-gray-100 text-sm">
+            <td class="py-3 font-medium text-gray-900">{{ report.title }}</td>
+            <td class="py-3 text-gray-500">{{ report.frequency }}</td>
+            <td class="py-3 text-gray-500">{{ report.recipients.join(', ') }}</td>
+            <td class="py-3 text-gray-500">{{ formatTime(report.nextRun) }}</td>
+            <td class="py-3">
+              <span
+                class="rounded-full px-3 py-1 text-xs font-semibold"
+                [class]="report.status === 'active' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'"
+              >
+                {{ report.status }}
+              </span>
             </td>
           </tr>
           </tbody>
         </table>
       </div>
     </section>
-
   </div>
 </div>

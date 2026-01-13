@@ -2,6 +2,9 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {RouterLink, RouterLinkActive} from '@angular/router';
 import {NgForOf} from '@angular/common';
 import {SafeHtmlPipe} from 'primeng/menu';
+import {AvatarModule} from 'primeng/avatar';
+import {ButtonModule} from 'primeng/button';
+import {DividerModule} from 'primeng/divider';
 
 interface NavigationItem {
   label: string;
@@ -16,7 +19,10 @@ interface NavigationItem {
     RouterLink,
     RouterLinkActive,
     NgForOf,
-    SafeHtmlPipe
+    SafeHtmlPipe,
+    AvatarModule,
+    ButtonModule,
+    DividerModule
   ],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',

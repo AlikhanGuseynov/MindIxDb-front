@@ -1,51 +1,43 @@
-<aside class="h-full w-64 glass-card rounded-none border-0 border-r border-gray-200/50 z-50">
-  <div class="flex flex-col h-full">
-    <!-- Logo Section -->
-    <div class="p-4">
-      <div class="flex items-center space-x-4">
-        <div class="w-12 h-12 bg-gray-900 rounded-xl flex items-center justify-center shadow-lg">
-          <span class="text-white font-bold text-xl">M</span>
-        </div>
-        <div>
-          <h1 class="text-xl font-light text-gray-900">MindixDB</h1>
-          <p class="text-xs text-gray-500 mt-1">Analytics Platform</p>
-        </div>
+<aside class="h-full w-64 border-r border-gray-200 bg-white">
+  <div class="flex h-full flex-col px-4 pb-4 pt-5">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-900">
+        <span class="text-base font-semibold">M</span>
+      </div>
+      <div>
+        <h1 class="text-base font-semibold text-gray-900">MindixDB</h1>
+        <p class="text-xs text-gray-400">Analytics</p>
       </div>
     </div>
 
-    <!-- Navigation -->
-    <nav class="flex-1 p-4 pt-0">
-      <div class="space-y-2">
+    <p-divider class="my-5"></p-divider>
+
+    <div class="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-400">Menu</div>
+    <nav class="mt-3 flex-1">
+      <div class="space-y-1">
         <a
           *ngFor="let item of navigationItems"
           [routerLink]="item.route"
-          routerLinkActive="bg-gray-900! text-white! shadow-lg!"
+          routerLinkActive="bg-gray-100! text-gray-900!"
           [routerLinkActiveOptions]="{exact: true}"
-          class="flex items-center space-x-4 px-4 py-3 rounded-xl text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-all duration-200 group"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 text-gray-600 transition-colors duration-150 hover:bg-gray-50 hover:text-gray-900"
         >
-          <div class="w-6 h-6 flex items-center justify-center">
+          <div class="flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-gray-500 group-hover:text-gray-800">
             <span [innerHTML]="item.icon | safeHtml"></span>
           </div>
-          <span class="font-medium">{{ item.label }}</span>
+          <span class="text-sm font-medium">{{ item.label }}</span>
         </a>
       </div>
     </nav>
 
-    <!-- User Profile Section -->
-    <div class="p-6 border-t border-gray-200/50">
-      <div class="flex items-center space-x-4 p-4 rounded-xl hover:bg-gray-50 transition-colors cursor-pointer">
-        <div class="w-10 h-10 bg-gray-300 rounded-full flex items-center justify-center shadow-sm">
-          <span class="text-sm font-medium text-gray-700">A</span>
+    <div class="border-t border-gray-100 pt-4">
+      <div class="flex items-center gap-3">
+        <p-avatar label="A" size="large" shape="circle" styleClass="bg-gray-900 text-white"></p-avatar>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-semibold text-gray-900 truncate">Alixan</p>
+          <p class="text-xs text-gray-400 truncate">alixan&#64;company.com</p>
         </div>
-        <div class="flex-1 min-w-0">
-          <p class="text-sm font-medium text-gray-900 truncate">Alixan</p>
-          <p class="text-xs text-gray-500 truncate">alixan&#64;company.com</p>
-        </div>
-        <div class="w-5 h-5 text-gray-400">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-          </svg>
-        </div>
+        <i class="pi pi-ellipsis-v text-xs text-gray-400"></i>
       </div>
     </div>
   </div>

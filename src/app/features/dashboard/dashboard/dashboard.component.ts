@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {SafeHtmlPipe} from 'primeng/menu';
+import {ButtonModule} from 'primeng/button';
+import {InputTextModule} from 'primeng/inputtext';
 
 interface QuickStat {
   label: string;
@@ -42,7 +44,7 @@ interface ScheduledReport {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, SafeHtmlPipe],
+  imports: [CommonModule, FormsModule, SafeHtmlPipe, ButtonModule, InputTextModule],
   templateUrl: './dashboard.component.html',
   styles: []
 })

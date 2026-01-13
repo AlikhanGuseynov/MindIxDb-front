@@ -1,11 +1,12 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
-import {Button} from 'primeng/button';
-import {Ripple} from 'primeng/ripple';
+import {ButtonModule} from 'primeng/button';
+import {AvatarModule} from 'primeng/avatar';
 
 @Component({
   selector: 'app-header',
   imports: [
-    Button,
+    ButtonModule,
+    AvatarModule
   ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
