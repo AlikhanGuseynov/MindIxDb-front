@@ -1,0 +1,3 @@
+# Codex agent configuration
+instructions:
+  - When creating pages or UI blocks, always follow the styles defined in docs/ui-style.md.
