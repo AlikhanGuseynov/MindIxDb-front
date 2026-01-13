@@ -1,7 +1,7 @@
 <aside class="h-full w-64 border-r border-gray-200 bg-white">
   <div class="flex h-full flex-col px-4 pb-4 pt-5">
     <div class="flex items-center gap-3">
-      <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-900">
+      <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-white text-blue-700">
         <span class="text-base font-semibold">M</span>
       </div>
       <div>
@@ -18,11 +18,11 @@
         <a
           *ngFor="let item of navigationItems"
           [routerLink]="item.route"
-          routerLinkActive="bg-gray-100! text-gray-900!"
+          routerLinkActive="bg-blue-50! text-blue-900!"
           [routerLinkActiveOptions]="{exact: true}"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2 text-gray-600 transition-colors duration-150 hover:bg-gray-50 hover:text-gray-900"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 text-gray-600 transition-colors duration-150 hover:bg-blue-50 hover:text-blue-900"
         >
-          <div class="flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-gray-500 group-hover:text-gray-800">
+          <div class="flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-blue-500 group-hover:text-blue-700">
             <span [innerHTML]="item.icon | safeHtml"></span>
           </div>
           <span class="text-sm font-medium">{{ item.label }}</span>
@@ -32,12 +32,12 @@
 
     <div class="border-t border-gray-100 pt-4">
       <div class="flex items-center gap-3">
-        <p-avatar label="A" size="large" shape="circle" styleClass="bg-gray-900 text-white"></p-avatar>
+        <p-avatar label="A" size="large" shape="circle" styleClass="bg-blue-600 text-white"></p-avatar>
         <div class="min-w-0 flex-1">
           <p class="text-sm font-semibold text-gray-900 truncate">Alixan</p>
           <p class="text-xs text-gray-400 truncate">alixan&#64;company.com</p>
         </div>
-        <i class="pi pi-ellipsis-v text-xs text-gray-400"></i>
+        <i class="pi pi-ellipsis-v text-xs text-blue-500"></i>
       </div>
     </div>
   </div>

@@ -1,14 +1,15 @@
-# UI Style Guide (Minimal PrimeNG)
+﻿# UI Style Guide (Minimal PrimeNG)
 
 ## Goal
-Minimalist, neutral interface aligned with current `app-sidebar` and `app-header` styles.
-Clean whites, soft grays, thin borders, restrained accents, PrimeNG controls.
+Minimalist interface with white surfaces and blue accents, aligned with current `app-sidebar` and `app-header` styles.
+Clean whites, soft grays, restrained blue highlights, PrimeNG controls.
 
 ## Color & surfaces
-- Base background: `bg-white` or `bg-gray-50` for page canvas.
+- Base background: `bg-white` for page canvas.
 - Card surface: `bg-white` with `border border-gray-200`.
 - Muted text: `text-gray-500` / `text-gray-400`.
 - Primary text: `text-gray-900`.
+- Accent color: blue (`text-blue-500` / `text-blue-600`), used for icons, active states, and key actions.
 - Status accents: emerald/rose only for semantic status.
 
 ## Typography
@@ -31,10 +32,11 @@ Clean whites, soft grays, thin borders, restrained accents, PrimeNG controls.
 ## Inputs (PrimeNG)
 - Use `pInputText`.
 - Class: `rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm`.
+- Focus: `focus:border-blue-300`.
 
 ## Navigation
-- Active state: `bg-gray-100` with `text-gray-900`.
-- Hover state: `hover:bg-gray-50`.
+- Active state: `bg-blue-50` with `text-blue-900`.
+- Hover state: `hover:bg-blue-50`.
 
 ## Cards
 Pattern:
@@ -48,8 +50,8 @@ Pattern:
 - Cell: `text-sm text-gray-500`, key cells `text-gray-900`.
 
 ## Iconography
-- Use PrimeIcons (pi). Keep icon size `text-xs`�`text-sm`.
-- Icon containers: `h-10 w-10 rounded-lg border border-gray-200 text-gray-500`.
+- Use PrimeIcons (pi). Keep icon size `text-xs`–`text-sm`.
+- Icon containers: `h-10 w-10 rounded-lg border border-gray-200 text-blue-500`.
 
 ## Example header
 `border-b border-gray-200 bg-white px-6 py-4`
