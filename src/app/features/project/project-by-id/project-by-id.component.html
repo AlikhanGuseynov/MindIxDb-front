@@ -19,7 +19,7 @@
       </p-avatar-group>
       <p-button
         icon="pi pi-pencil"
-        label="Редактировать"
+        label="Edit"
         severity="primary"
         size="small">
       </p-button>
@@ -40,7 +40,7 @@
       (onClick)="showAddScriptDialog()"
       *ngIf="value === 'scripts'"
       icon="pi pi-code"
-      label="Добавить скрипт"
+      label="Add script"
       severity="primary"
       size="small">
     </p-button>
@@ -48,7 +48,7 @@
       (onClick)="toggleAddDatabaseDialog()"
       *ngIf="value === 'data-base'"
       icon="pi pi-table"
-      label="Добавить базу данных"
+      label="Add database"
       severity="primary"
       size="small">
     </p-button>
@@ -60,11 +60,11 @@
         @if (dataBaseList().length === 0) {
           <div class="text-center py-16">
             <i class="pi pi-table text-6xl text-[color:var(--p-primary-300)] mb-4"></i>
-            <h3 class="text-xl font-semibold text-[color:var(--p-text-color)] mb-2">Нету базы данных в проекте</h3>
-            <p class="text-[color:var(--p-text-muted-color)] mb-6">Создайте первую базу данных для начала работы</p>
+            <h3 class="text-xl font-semibold text-[color:var(--p-text-color)] mb-2">No databases in the project</h3>
+            <p class="text-[color:var(--p-text-muted-color)] mb-6">Create the first database to get started</p>
             <p-button
               (onClick)="toggleAddDatabaseDialog()"
-              label="Добавить базу данных"
+              label="Add database"
               severity="primary"
               size="small"
               icon="pi pi-table">
@@ -77,9 +77,9 @@
                 <tr class="text-xs uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]">
                   <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Database name</th>
                   <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Table count</th>
-                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Последнее обновление</th>
-                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Привязанные скрипты</th>
-                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Действия</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Last updated</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Linked scripts</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Actions</th>
                 </tr>
               </ng-template>
               <ng-template pTemplate="body" let-database>
@@ -103,7 +103,7 @@
                         [text]="true"
                         tooltipPosition="top"
                         [routerLink]="'data-base/' + database.id"
-                        pTooltip="Посмотреть схему">
+                        pTooltip="View schema">
                       </p-button>
                       <p-button
                         icon="pi pi-pencil"
@@ -111,7 +111,7 @@
                         size="small"
                         [text]="true"
                         tooltipPosition="top"
-                        pTooltip="Изменить">
+                        pTooltip="Edit">
                       </p-button>
                       <p-button
                         icon="pi pi-comments"
@@ -120,7 +120,7 @@
                         [text]="true"
                         (click)="initChat(database.id)"
                         tooltipPosition="top"
-                        pTooltip="Открыть чат и анализ">
+                        pTooltip="Open chat and analysis">
                       </p-button>
                       <p-button
                         icon="pi pi-trash"
@@ -128,7 +128,7 @@
                         size="small"
                         [text]="true"
                         tooltipPosition="top"
-                        pTooltip="Удалить"
+                        pTooltip="Delete"
                         (onClick)="confirmDeleteTable(database.id)">
                       </p-button>
                     </div>
@@ -146,19 +146,19 @@
         @if (scripts().length === 0) {
           <div class="text-center py-16">
             <i class="pi pi-code text-6xl text-[color:var(--p-primary-300)] mb-4"></i>
-            <h3 class="text-xl font-semibold text-[color:var(--p-text-color)] mb-2">Нет скриптов в проекте</h3>
-            <p class="text-[color:var(--p-text-muted-color)] mb-6">Создайте первый скрипт для автоматизации работы</p>
+            <h3 class="text-xl font-semibold text-[color:var(--p-text-color)] mb-2">No scripts in the project</h3>
+            <p class="text-[color:var(--p-text-muted-color)] mb-6">Create the first script to automate your work</p>
           </div>
         } @else {
           <div class="overflow-x-auto">
             <p-table [value]="scripts()" [tableStyle]="{'min-width': '50rem'}" styleClass="p-datatable-sm">
               <ng-template pTemplate="header">
                 <tr class="text-xs uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]">
-                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Название скрипта</th>
-                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Описание</th>
-                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Привязанная таблица</th>
-                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Последнее обновление</th>
-                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Действия</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Script name</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Description</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Linked table</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Last updated</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Actions</th>
                 </tr>
               </ng-template>
               <ng-template pTemplate="body" let-script>
@@ -173,7 +173,7 @@
                         {{ script.linkedTableName }}
                       </span>
                     } @else {
-                      <span class="text-[color:var(--p-text-muted-color)] text-xs">Нет</span>
+                      <span class="text-[color:var(--p-text-muted-color)] text-xs">None</span>
                     }
                   </td>
                   <td class="text-center text-sm text-[color:var(--p-text-muted-color)]">{{ script.lastUpdate | date:'dd.MM.yyyy HH:mm' }}</td>
@@ -184,21 +184,21 @@
                         severity="secondary"
                         size="small"
                         [text]="true"
-                        pTooltip="Редактировать">
+                        pTooltip="Edit">
                       </p-button>
                       <p-button
                         icon="pi pi-play"
                         severity="success"
                         size="small"
                         [text]="true"
-                        pTooltip="Выполнить">
+                        pTooltip="Run">
                       </p-button>
                       <p-button
                         icon="pi pi-trash"
                         severity="danger"
                         size="small"
                         [text]="true"
-                        pTooltip="Удалить"
+                        pTooltip="Delete"
                         (onClick)="confirmDeleteScript(script.id)">
                       </p-button>
                     </div>
@@ -216,10 +216,10 @@
         @if (chats().length === 0) {
           <div class="text-center py-16">
             <i class="pi pi-comments text-6xl text-[color:var(--p-primary-300)] mb-4"></i>
-            <h3 class="text-xl font-semibold text-[color:var(--p-text-color)] mb-2">Нет AI-чатов</h3>
-            <p class="text-[color:var(--p-text-muted-color)] mb-6">Создайте чат для анализа данных и обсуждений</p>
+            <h3 class="text-xl font-semibold text-[color:var(--p-text-color)] mb-2">No AI chats</h3>
+            <p class="text-[color:var(--p-text-muted-color)] mb-6">Create a chat for data analysis and discussions</p>
             <p-button
-              label="Создать чат"
+              label="Create chat"
               severity="primary"
               icon="pi pi-plus">
             </p-button>
@@ -235,11 +235,11 @@
                   </span>
                 </div>
                 <div class="flex justify-between items-center text-sm text-[color:var(--p-text-muted-color)] mb-3">
-                  <span>{{ chat.messageCount }} сообщений</span>
+                  <span>{{ chat.messageCount }} messages</span>
                   <span>{{ chat.createdAt | date:'dd.MM.yyyy' }}</span>
                 </div>
                 <p-button
-                  label="Открыть чат"
+                  label="Open chat"
                   severity="primary"
                   size="small"
                   [outlined]="true"
@@ -262,30 +262,30 @@
     [closable]="true"
     [modal]="true"
     [style]="{width: '50vw', maxWidth: '800px'}"
-    header="Создание скрипта">
+    header="Create script">
     <div class="flex flex-col gap-4">
       <div>
         <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="scriptName">
-          Название скрипта
+          Script name
         </label>
-        <input class="w-full" id="scriptName" pInputText placeholder="Введите название скрипта" />
+        <input class="w-full" id="scriptName" pInputText placeholder="Enter script name" />
       </div>
 
       <div>
         <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="scriptDescription">
-          Описание
+          Description
         </label>
         <textarea
           [rows]="3"
           class="w-full block text-sm font-medium text-[color:var(--p-text-color)] mb-1"
           id="scriptDescription"
           pInputTextarea
-          placeholder="Опишите, что делает этот скрипт"></textarea>
+          placeholder="Describe what this script does"></textarea>
       </div>
 
       <div>
         <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="linkedTable">
-          Привязанная таблица
+          Linked table
         </label>
         <p-dropdown
           [options]="tableOptions()"
@@ -293,13 +293,13 @@
           id="linkedTable"
           optionLabel="label"
           optionValue="value"
-          placeholder="Выберите таблицу">
+          placeholder="Select a table">
         </p-dropdown>
       </div>
 
       <div>
         <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="sqlCode">
-          SQL-код
+          SQL code
         </label>
         <textarea
           class="w-full bg-[color:var(--p-surface-50)] border p-3 rounded-md resize-y min-h-[200px] font-mono text-sm"
@@ -311,11 +311,11 @@
 
     <ng-template pTemplate="footer">
       <div class="flex gap-2 justify-end">
-        <p-button (onClick)="hideScriptDialog()" label="Отмена" severity="secondary"></p-button>
+        <p-button (onClick)="hideScriptDialog()" label="Cancel" severity="secondary"></p-button>
         <p-button
           (onClick)="createScript()"
           [disabled]="!newScript().name || !newScript().sqlCode"
-          label="Создать"
+          label="Create"
           severity="primary">
         </p-button>
       </div>
@@ -327,13 +327,13 @@
     [closable]="true"
     [modal]="true"
     [style]="{width: '50vw', maxWidth: '800px'}"
-    header="Подключение к базе данных">
+    header="Database connection">
 
     <form #createDatabaseForm='ngForm'>
       <div class="grid gap-4 md:grid-cols-2 p-4">
         <div>
           <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="dbType">
-            Тип базы данных
+            Database type
           </label>
           <p-select
             #dbTypesTemplate='ngModel'
@@ -345,7 +345,7 @@
             name="type"
             optionLabel="label"
             optionValue="value"
-            placeholder="Выберите тип базы"
+            placeholder="Select database type"
             required
             size="small" />
         </div>
@@ -368,7 +368,7 @@
 
         <div>
           <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="dbHost">
-            Хост
+            Host
           </label>
           <input
             [(ngModel)]="createDatabaseParams.host"
@@ -382,7 +382,7 @@
 
         <div>
           <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="dbPort">
-            Порт
+            Port
           </label>
           <input
             [(ngModel)]="createDatabaseParams.port"
@@ -398,7 +398,7 @@
 
         <div>
           <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="dbUsername">
-            Имя пользователя
+            Username
           </label>
           <input
             [(ngModel)]="createDatabaseParams.username"
@@ -413,7 +413,7 @@
 
         <div>
           <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="dbPassword">
-            Пароль
+            Password
           </label>
           <p-password
             [(ngModel)]="createDatabaseParams.password"
@@ -423,14 +423,14 @@
             class="w-full"
             id="dbPassword"
             name="dbPassword"
-            placeholder="Введите пароль"
+            placeholder="Enter password"
             size="small">
           </p-password>
         </div>
 
         <div class="md:col-span-2">
           <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="dbName">
-            Название базы данных
+            Database name
           </label>
           <input
             [(ngModel)]="createDatabaseParams.databaseName"
@@ -468,7 +468,7 @@
           <p-button
             (onClick)="hideDbDialog()"
             [loading]="connectionLoading()"
-            label="Отмена"
+            label="Cancel"
             severity="secondary"
             size="small">
           </p-button>
@@ -476,7 +476,7 @@
             (onClick)="connectDatabase()"
             [disabled]="createDatabaseForm.invalid"
             [loading]="connectionLoading()"
-            label="Подключить"
+            label="Connect"
             severity="primary"
             size="small">
           </p-button>

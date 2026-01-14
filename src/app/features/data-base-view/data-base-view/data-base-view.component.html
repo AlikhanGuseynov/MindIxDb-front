@@ -7,21 +7,21 @@
       <p-button
         (onClick)="saveWorkflow()"
         icon="pi pi-save"
-        label="Скрыть"
+        label="Hide"
         severity="danger"
         size="small">
       </p-button>
       <p-button
         (onClick)="saveWorkflow()"
         icon="pi pi-save"
-        label="Сохранить"
+        label="Save"
         severity="primary"
         size="small">
       </p-button>
       <p-button
         (onClick)="saveWorkflow()"
         icon="pi pi-save"
-        label="Опубликовать"
+        label="Publish"
         severity="success"
         size="small">
       </p-button>
@@ -41,14 +41,14 @@
     <!-- Right Panel -->
     <div [class.hidden]="!selectedNode()" class="w-full md:w-1/4 p-4 bg-blue-50 rounded-xl shadow-sm">
       <div class="space-y-4">
-        <h3 class="text-lg font-semibold text-blue-900">Свойства узла</h3>
+        <h3 class="text-lg font-semibold text-blue-900">Node properties</h3>
 
         @if (selectedNode()) {
           <div class="space-y-3">
             <!-- Node Name -->
             <div>
               <label class="block text-sm font-medium text-blue-700 mb-1">
-                Название узла
+                Node name
               </label>
               <input
                 pInputText
@@ -59,7 +59,7 @@
             <!-- Parameters -->
             <div>
               <label class="block text-sm font-medium text-blue-700 mb-1">
-                Параметры (JSON)
+                Parameters (JSON)
               </label>
               <textarea
                 pInputTextarea
@@ -72,7 +72,7 @@
 
             <!-- Save Button -->
             <p-button
-              label="Сохранить изменения"
+              label="Save changes"
               severity="primary"
               size="small"
               class="w-full"
@@ -82,7 +82,7 @@
         } @else {
           <div class="text-center py-8">
             <i class="pi pi-info-circle text-4xl text-blue-300 mb-3"></i>
-            <p class="text-blue-600 text-sm">Выберите узел для редактирования</p>
+            <p class="text-blue-600 text-sm">Select a node to edit</p>
           </div>
         }
       </div>
