@@ -32,6 +32,7 @@ import {DataBaseService} from '@api/data-base/data-base.service';
 import {DatabaseTypeEnum} from '@shared/enums/database-type.enum';
 import {DatabaseRes} from '@api/data-base/models/database.res';
 import {ChatService} from '@api/chat/chat.service';
+import {ProjectScriptsPageComponent} from '../../scripts/pages/project-scripts-page/project-scripts-page.component';
 
 @Component({
   selector: 'app-project-by-id',
@@ -55,7 +56,8 @@ import {ChatService} from '@api/chat/chat.service';
     Avatar,
     Tooltip,
     Select,
-    RouterLink
+    RouterLink,
+    ProjectScriptsPageComponent
   ],
   templateUrl: './project-by-id.component.html',
   styleUrl: './project-by-id.component.scss',
