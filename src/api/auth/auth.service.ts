@@ -8,6 +8,7 @@ import {LoginRes} from '@api/auth/models/login.res';
 import {RegisterReq} from '@api/auth/models/register.req';
 import {ForgotPasswordReq} from '@api/auth/models/forgot-password.req';
 import {RefreshTokenReq} from '@api/auth/models/refresh-token.req';
+import {Router} from '@angular/router';
 
 
 @Injectable({
@@ -18,7 +19,8 @@ export class AuthService {
   constructor(
     private _http: HttpClient,
     private appConfig: AppConfigService,
-    private tokenService: TokenService
+    private tokenService: TokenService,
+    private router: Router
   ) {}
 
   private get baseUrl(): string {
@@ -73,6 +75,7 @@ export class AuthService {
 
   logout(): void {
     this.tokenService.clearTokens();
+    this.router.navigate(['/auth/login']);
   }
 
   isAuthenticated(): boolean {

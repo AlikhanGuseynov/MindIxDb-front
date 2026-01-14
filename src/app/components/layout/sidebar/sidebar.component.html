@@ -96,7 +96,16 @@
           <p class="text-sm font-semibold text-gray-900 truncate">Alixan</p>
           <p class="text-xs text-gray-400 truncate">alixan&#64;company.com</p>
         </div>
-        <i *ngIf="isMobile || !isCollapsed" class="pi pi-ellipsis-v text-xs text-blue-500"></i>
+        <p-menu #userMenu [popup]="true" [model]="userMenuItems"></p-menu>
+        <button
+          *ngIf="isMobile || !isCollapsed"
+          type="button"
+          class="flex h-8 w-8 items-center justify-center rounded-lg text-blue-600 transition-colors duration-150 hover:bg-blue-50"
+          (click)="userMenu.toggle($event)"
+          aria-label="Open user menu"
+        >
+          <i class="pi pi-ellipsis-v text-xs"></i>
+        </button>
       </div>
     </div>
   </div>

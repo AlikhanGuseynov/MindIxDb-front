@@ -5,6 +5,9 @@ import {SafeHtmlPipe} from 'primeng/menu';
 import {AvatarModule} from 'primeng/avatar';
 import {ButtonModule} from 'primeng/button';
 import {DividerModule} from 'primeng/divider';
+import {MenuModule} from 'primeng/menu';
+import {MenuItem} from 'primeng/api';
+import {AuthService} from '@api/auth/auth.service';
 
 interface NavigationItem {
   label: string;
@@ -24,7 +27,8 @@ interface NavigationItem {
     SafeHtmlPipe,
     AvatarModule,
     ButtonModule,
-    DividerModule
+    DividerModule,
+    MenuModule
   ],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
@@ -35,6 +39,13 @@ export class SidebarComponent implements OnInit {
   isCollapsed = false;
   isMobile = false;
   isMobileOpen = false;
+  userMenuItems: MenuItem[] = [
+    {
+      label: 'Logout',
+      icon: 'pi pi-sign-out',
+      command: () => this.logout()
+    }
+  ];
 
   navigationItems: NavigationItem[] = [
     {
@@ -71,6 +82,8 @@ export class SidebarComponent implements OnInit {
 
   private readonly mobileBreakpoint = 1024;
 
+  constructor(private authService: AuthService) {}
+
   ngOnInit(): void {
     this.syncViewportState();
   }
@@ -96,6 +109,10 @@ export class SidebarComponent implements OnInit {
     if (this.isMobile) {
       this.closeMobile();
     }
+  }
+
+  logout(): void {
+    this.authService.logout();
   }
 
   private syncViewportState(): void {
