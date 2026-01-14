@@ -1,0 +1,52 @@
+﻿<div class="space-y-6" *ngIf="projectGroup">
+  <div *ngIf="showHeader" class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h3 class="text-base font-semibold text-[color:var(--p-text-color)]">{{ projectGroup.project?.name || 'Project' }}</h3>
+      <p class="text-xs text-[color:var(--p-text-muted-color)]">
+        {{ projectGroup.counts?.createdByMe || 0 }} created ·
+        {{ projectGroup.counts?.sharedWithMe || 0 }} shared ·
+        {{ projectGroup.counts?.projectWide || 0 }} project-wide
+      </p>
+    </div>
+  </div>
+
+  <app-script-table
+    title="Created by me"
+    [scripts]="projectGroup.personal?.createdByMe || []"
+    [actionsDisabled]="actionsDisabled"
+    emptyMessage="No personal scripts yet."
+    (view)="emitAction($event, view)"
+    (run)="emitAction($event, run)"
+    (edit)="emitAction($event, edit)"
+    (share)="emitAction($event, share)"
+    (copy)="emitAction($event, copy)">
+  </app-script-table>
+
+  <p-divider></p-divider>
+
+  <app-script-table
+    title="Shared with me"
+    [scripts]="projectGroup.personal?.sharedWithMe || []"
+    [actionsDisabled]="actionsDisabled"
+    emptyMessage="No shared scripts yet."
+    (view)="emitAction($event, view)"
+    (run)="emitAction($event, run)"
+    (edit)="emitAction($event, edit)"
+    (share)="emitAction($event, share)"
+    (copy)="emitAction($event, copy)">
+  </app-script-table>
+
+  <p-divider></p-divider>
+
+  <app-script-table
+    title="Project-wide"
+    [scripts]="projectGroup.projectWide || []"
+    [actionsDisabled]="actionsDisabled"
+    emptyMessage="No project-wide scripts yet."
+    (view)="emitAction($event, view)"
+    (run)="emitAction($event, run)"
+    (edit)="emitAction($event, edit)"
+    (share)="emitAction($event, share)"
+    (copy)="emitAction($event, copy)">
+  </app-script-table>
+</div>

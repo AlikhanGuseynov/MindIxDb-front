@@ -18,6 +18,14 @@
         <p-avatar *ngIf="project().members.length > 5" [label]="'+' + ((project().members.length || 0) - 5)" shape="circle" />
       </p-avatar-group>
       <p-button
+        icon="pi pi-code"
+        label="Scripts"
+        severity="secondary"
+        size="small"
+        [outlined]="true"
+        [routerLink]="['/projects', project().id, 'scripts']">
+      </p-button>
+      <p-button
         icon="pi pi-pencil"
         label="Edit"
         severity="primary"

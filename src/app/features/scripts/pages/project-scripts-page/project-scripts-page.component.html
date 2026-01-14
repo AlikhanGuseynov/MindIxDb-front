@@ -1,0 +1,123 @@
+﻿<div class="min-h-screen bg-[color:var(--p-surface-0)]">
+  <div class="mx-auto px-8 py-6 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-semibold text-[color:var(--p-text-color)]">Project Scripts</h1>
+        <p class="text-sm text-[color:var(--p-text-muted-color)]">Manage scripts for this project.</p>
+      </div>
+      <p-button label="New Script" icon="pi pi-plus" (onClick)="openCreate()"></p-button>
+    </div>
+
+    <div class="grid gap-4 lg:grid-cols-3">
+      <div class="lg:col-span-2 rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-4">
+        <label class="block text-xs uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)] mb-2">Search in this project</label>
+        <p-autoComplete
+          [formControl]="quickSearchControl"
+          [suggestions]="quickSearchResults()"
+          (completeMethod)="searchScripts($event)"
+          (onSelect)="selectQuickResult($event)"
+          field="name"
+          placeholder="Search scripts in this project"
+          styleClass="w-full">
+          <ng-template pTemplate="item" let-item>
+            <div class="space-y-1">
+              <div class="text-sm font-semibold text-[color:var(--p-text-color)]">{{ item.name }}</div>
+              <div class="text-xs text-[color:var(--p-text-muted-color)]">{{ item.description || 'No description' }}</div>
+            </div>
+          </ng-template>
+        </p-autoComplete>
+      </div>
+      <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-4 space-y-3">
+        <label class="block text-xs uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]">Filters</label>
+        <span class="p-input-icon-left w-full">
+          <i class="pi pi-search"></i>
+          <input
+            pInputText
+            class="w-full"
+            [formControl]="searchControl"
+            placeholder="Filter overview" />
+        </span>
+        <p-dropdown
+          class="w-full"
+          [options]="limitOptions"
+          [formControl]="limitControl"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Limit per project">
+        </p-dropdown>
+      </div>
+    </div>
+
+    <ng-container *ngIf="(loading$ | async); else overviewContent">
+      <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-5">
+        <p-skeleton width="14rem" height="1.5rem"></p-skeleton>
+        <p-skeleton width="100%" height="6rem" class="mt-3"></p-skeleton>
+      </div>
+    </ng-container>
+
+    <ng-template #overviewContent>
+      <ng-container *ngIf="(overview$ | async) as overview">
+        <div *ngIf="(overview.projects?.length || 0) === 0" class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-8 text-center">
+          <h3 class="text-lg font-semibold text-[color:var(--p-text-color)]">No scripts yet</h3>
+          <p class="text-sm text-[color:var(--p-text-muted-color)]">Create a script to get started.</p>
+        </div>
+
+        <app-scripts-project-group
+          *ngIf="(overview.projects?.length || 0) > 0"
+          [projectGroup]="overview.projects?.[0] || null"
+          [showHeader]="true"
+          [actionsDisabled]="((runLoading$ | async) || false) || actionLoading()"
+          (view)="handleView($event)"
+          (run)="handleRun($event)"
+          (edit)="handleEdit($event)"
+          (share)="handleShare($event)"
+          (copy)="handleCopy($event)">
+        </app-scripts-project-group>
+      </ng-container>
+    </ng-template>
+  </div>
+</div>
+
+<app-script-details-drawer
+  [visible]="detailsVisible()"
+  [loading]="(detailsLoading$ | async) || false"
+  [script]="details$ | async"
+  [runLoading]="(runLoading$ | async) || false"
+  (close)="closeDetails()"
+  (run)="runFromDetails()"
+  (edit)="editVisible.set(true)"
+  (share)="openShareFromDetails()"
+  (copy)="copyFromDetails()">
+</app-script-details-drawer>
+
+<app-script-create-modal
+  [visible]="createVisible()"
+  [loading]="createLoading()"
+  [projectId]="projectId()"
+  [allowProjectSelect]="false"
+  (close)="createVisible.set(false)"
+  (submitForm)="createScript($event)">
+</app-script-create-modal>
+
+<app-script-edit-modal
+  [visible]="editVisible()"
+  [loading]="editLoading()"
+  [script]="details$ | async"
+  (close)="editVisible.set(false)"
+  (submitForm)="updateScript($event)">
+</app-script-edit-modal>
+
+<app-script-share-modal
+  [visible]="shareVisible()"
+  [loading]="shareLoading()"
+  [sharedUsers]="(shareResult$ | async)?.sharedUsers || []"
+  [visibility]="activeVisibility()"
+  (close)="shareVisible.set(false)"
+  (submitForm)="submitShare($event)">
+</app-script-share-modal>
+
+<app-script-run-result
+  [visible]="runResultVisible()"
+  [result]="runResult$ | async"
+  (close)="closeRunResult()">
+</app-script-run-result>

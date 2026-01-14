@@ -1,0 +1,63 @@
+﻿<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{width: '34rem', maxWidth: '92vw'}"
+  header="Share script"
+  (onHide)="close.emit()">
+  <div class="space-y-4">
+    <div [formGroup]="visibilityForm">
+      <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1">Visibility</label>
+      <p-dropdown
+        [options]="visibilityOptions"
+        formControlName="visibility"
+        optionLabel="label"
+        optionValue="value"
+        class="w-full">
+      </p-dropdown>
+    </div>
+
+    <div *ngIf="visibilityForm.value.visibility === SavedScriptVisibilityEnum.SharedUsers" class="space-y-3">
+      <div class="rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-3">
+        <h4 class="text-sm font-semibold text-[color:var(--p-text-color)]">Invite people</h4>
+        <p class="text-xs text-[color:var(--p-text-muted-color)]">Paste a user id or email. You can replace this with a real user lookup later.</p>
+        <div class="mt-3 grid gap-2 md:grid-cols-3">
+          <input pInputText placeholder="User id or email" class="md:col-span-2" />
+          <p-dropdown
+            [options]="accessOptions"
+            optionLabel="label"
+            optionValue="value"
+            class="w-full">
+          </p-dropdown>
+        </div>
+        <div class="mt-3 flex justify-end">
+          <p-button label="Add" size="small" (onClick)="addUser()"></p-button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="text-sm font-semibold text-[color:var(--p-text-color)]">Shared users</h4>
+        <div *ngIf="localSharedUsers.length === 0" class="text-sm text-[color:var(--p-text-muted-color)]">No shared users yet.</div>
+        <div *ngFor="let user of localSharedUsers" class="flex items-center justify-between rounded-md border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-3 py-2 text-sm">
+          <div>
+            <div class="font-medium text-[color:var(--p-text-color)]">{{ user.userId }}</div>
+            <div class="text-xs text-[color:var(--p-text-muted-color)]">{{ user.accessLevel === 0 ? 'Read' : 'Write' }}</div>
+          </div>
+          <p-button
+            icon="pi pi-times"
+            severity="secondary"
+            [text]="true"
+            size="small"
+            (onClick)="removeSharedUser(user.userId)">
+          </p-button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button label="Cancel" severity="secondary" (onClick)="close.emit()"></p-button>
+      <p-button label="Share" [loading]="loading" (onClick)="submit()"></p-button>
+    </div>
+  </ng-template>
+</p-dialog>

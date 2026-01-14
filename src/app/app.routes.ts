@@ -4,6 +4,7 @@ import {RegisterComponent} from './features/auth/register/register.component';
 import {WrapperComponent} from './features/auth/wrapper/wrapper.component';
 import {MainWrapperComponent} from './components/layout/main-wrapper/main-wrapper.component';
 import {ForgotPasswordComponent} from './features/auth/forgot-password/forgot-password.component';
+import {scriptsRoutes} from './features/scripts/scripts.routes';
 
 export const routes: Routes = [
   {
@@ -48,6 +49,7 @@ export const routes: Routes = [
         path: 'chat/:chatId',
         loadComponent: () => import('./features/chat/chat/chat.component').then(com => com.ChatComponent)
       },
+      ...scriptsRoutes
     ]
   }
 ];

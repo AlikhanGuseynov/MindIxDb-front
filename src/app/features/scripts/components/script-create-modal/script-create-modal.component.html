@@ -1,0 +1,58 @@
+﻿<p-dialog
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{width: '36rem', maxWidth: '92vw'}"
+  header="New script"
+  (onHide)="close.emit()">
+  <form class="space-y-4" [formGroup]="form">
+    <div *ngIf="allowProjectSelect">
+      <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1">Project</label>
+      <p-dropdown
+        [options]="projectOptions"
+        formControlName="projectId"
+        optionLabel="label"
+        optionValue="value"
+        class="w-full"
+        placeholder="Select a project">
+      </p-dropdown>
+    </div>
+
+    <div>
+      <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1">Name</label>
+      <input pInputText class="w-full" formControlName="name" placeholder="Script name" />
+    </div>
+
+    <div>
+      <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1">Description</label>
+      <textarea pInputTextarea class="w-full" [rows]="3" formControlName="description" placeholder="Short description"></textarea>
+    </div>
+
+    <div>
+      <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1">Visibility</label>
+      <p-dropdown
+        [options]="visibilityOptions"
+        formControlName="visibility"
+        optionLabel="label"
+        optionValue="value"
+        class="w-full">
+      </p-dropdown>
+    </div>
+
+    <div *ngIf="showSqlText">
+      <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1">SQL</label>
+      <textarea pInputTextarea class="w-full font-mono text-sm" [rows]="6" formControlName="sqlText" placeholder="SELECT * FROM ..."></textarea>
+    </div>
+
+    <div>
+      <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1">Tags</label>
+      <p-chips formControlName="tags" class="w-full" placeholder="Add tags"></p-chips>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button label="Cancel" severity="secondary" (onClick)="close.emit()"></p-button>
+      <p-button label="Create" [loading]="loading" (onClick)="submit()"></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
