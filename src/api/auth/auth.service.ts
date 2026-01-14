@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
-import { LoginRes } from '@api/auth/models/login.res';
-import { Observable, tap } from 'rxjs';
-import { LoginReq } from '@api/auth/models/login.req';
-import { HttpClient } from '@angular/common/http';
-import { AppConfigService } from '@shared/service/app-config.service';
-import { TokenService } from '@shared/service/token.service';
-import { API_ENDPOINTS } from '../../app/core/constants/api.constants';
+import {HttpClient} from '@angular/common/http';
+import {AppConfigService} from '@shared/service/app-config.service';
+import {TokenService} from '@shared/service/token.service';
+import {Observable, tap} from 'rxjs';
+import {LoginReq} from '@api/auth/models/login.req';
+import {LoginRes} from '@api/auth/models/login.res';
 
 @Injectable({
   providedIn: 'root'
@@ -14,17 +13,16 @@ export class AuthService {
 
   constructor(
     private _http: HttpClient,
-    private appConfigService: AppConfigService,
+    private appConfig: AppConfigService,
     private tokenService: TokenService
-  ) {
-  }
+  ) {}
 
   private get baseUrl(): string {
-    return this.appConfigService.baseUrl;
+    return `${this.appConfig.baseUrl}/api/auth`;
   }
 
   login(body: LoginReq): Observable<LoginRes> {
-    return this._http.post<LoginRes>(this.baseUrl + API_ENDPOINTS.AUTH.LOGIN, body).pipe(
+    return this._http.post<LoginRes>(`${this.baseUrl}/login`, body).pipe(
       tap(response => {
         if (response.token) {
           this.setToken(response.token);

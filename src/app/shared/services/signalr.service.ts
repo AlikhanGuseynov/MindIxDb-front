@@ -4,8 +4,26 @@ import { AppConfigService } from '@shared/service/app-config.service';
 import { AuthService } from '@api/auth/auth.service';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { MessageRes } from '@api/chat/models/message.res';
-import { SIGNALR_EVENTS, SIGNALR_HUBS } from '../../core/constants/api.constants';
 import {MessagePartRes} from '@api/chat/models/message-part.res';
+
+const SIGNALR_HUBS = {
+  CHAT: '/hubs/chat'
+} as const;
+
+const SIGNALR_EVENTS = {
+  // Server -> Client events
+  NEW_MESSAGE: 'newMessage',
+  UPDATE_MESSAGE: 'updateMessage',
+  STEP_COMPLETED: 'stepCompleted',
+  TABLE_PREVIEW: 'tablePreview',
+  PART_ADDED: 'messagePartAdded',
+
+  // Client -> Server methods
+  JOIN_CHAT_GROUP: 'JoinChatGroup',
+  SEND_MESSAGE: 'SendMessage',
+  LEAVE_CHAT_GROUP: 'LeaveChatGroup'
+} as const;
+
 
 @Injectable({
   providedIn: 'root'
