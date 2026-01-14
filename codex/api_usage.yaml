@@ -1,0 +1,89 @@
+# API usage standards for Angular project
+api_usage:
+  scope:
+    stack:
+      framework: "Angular"
+      http_client: "HttpClient"
+      reactive: "RxJS Observable"
+      backend_style: "REST"
+      components: "standalone components + signals allowed"
+      api_services_path: "src/api"
+  general_principles:
+    - "Single Responsibility: components render and orchestrate UI; services perform HTTP and data access."
+    - "Separation of concerns: UI logic, API logic, and state management are isolated."
+    - "Components must not know transport details (HTTP methods, headers, URLs)."
+    - "Calling HttpClient in a component couples UI to transport, makes testing harder, and breaks reuse."
+  api_service_structure:
+    location: "src/api"
+    responsibilities:
+      must:
+        - "Encapsulate all HttpClient usage."
+        - "Expose methods that map to backend resources and actions."
+        - "Return Observable<ResDto>."
+        - "Accept ReqDto and primitive params only."
+      must_not:
+        - "Contain UI logic, stateful UI decisions, or presentation formatting."
+        - "Reference components, templates, or view models."
+        - "Perform side effects unrelated to API calls."
+    method_naming:
+      list: "list"
+      get_by_id: "getById"
+      create: "create"
+      update: "update"
+      delete: "delete"
+      run: "run"
+      search: "search"
+      upload: "upload"
+      download: "download"
+    dto_usage:
+      rule: "All inputs are ReqDto; all outputs are ResDto."
+      separation: "Do not mix ReqDto and ResDto; do not reuse the same type for both."
+  component_usage_pattern:
+    init:
+      rule: "Initialize data requests in ngOnInit or in a signal/effect."
+      note: "No HTTP call in constructor or template."
+    loading_state:
+      rule: "Expose loading state as observable/signal derived from request stream."
+    error_handling:
+      rule: "Expose error state for UI; do not swallow errors silently."
+    subscription:
+      async_pipe: "Use async pipe for component templates by default."
+      manual_subscribe:
+        allowed:
+          - "One-off imperative side effects (e.g., navigation, toast)."
+          - "Bridging to non-Observable APIs when necessary."
+        forbidden:
+          - "Data binding to template."
+          - "Long-lived subscriptions without teardown."
+          - "Nested subscribe."
+  state_management:
+    component_local_state:
+      when: "Local, view-specific state with no cross-component reuse."
+      examples: "Local filters, form state, UI toggles."
+    facade_or_store:
+      when: "Shared state, caching, cross-route flows, or complex orchestration."
+      rule: "Move API orchestration to facade/store when multiple components depend on it."
+    parameters:
+      rule: "Pass projectId/filters/pagination into services via method params or ReqDto."
+      source_of_truth: "Route params and UI controls are the only sources; avoid globals."
+  error_handling:
+    interceptor:
+      responsibilities:
+        - "Global concerns: auth, retry policy, logging, generic error shaping."
+        - "Map transport errors to domain errors where applicable."
+    component:
+      allowed:
+        - "Display user-facing error states."
+        - "Trigger UI recovery actions (retry, fallback view)."
+      forbidden:
+        - "Inspect raw HttpErrorResponse details beyond what service exposes."
+        - "Implement global policies (auth refresh, logging, retries)."
+  anti_patterns:
+    - "Direct HttpClient usage in components."
+    - "Data transformation or DTO mapping in components."
+    - "subscribe inside subscribe (use switchMap/mergeMap/concatMap instead)."
+    - "Mixing UI logic with API orchestration in the same class."
+    - "Template calling service methods that perform HTTP."
+  examples:
+    correct_flow: "Component -> ApiService -> Backend"
+    incorrect_flow: "Component -> HttpClient"
