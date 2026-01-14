@@ -1,13 +1,12 @@
-<div class="w-full min-h-screen bg-blue-50 p-4 md:p-6">
-  <!-- Organization Info Card -->
+<div class="w-full min-h-screen bg-[color:var(--p-surface-0)] p-4 md:p-6 space-y-6">
   <app-organization-by-id-header [organization]="organization()"></app-organization-by-id-header>
-  <!-- Projects Section -->
-  <div class="w-full bg-white rounded-lg">
-    <!-- Header with Add Project Button (if projects exist) -->
-    <div *ngIf="projects().length > 0" class="p-4 md:p-4 border-b border-gray-200">
+
+  <div class="w-full rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)]">
+    <div *ngIf="projects().length > 0" class="p-4 md:p-5 border-b border-[color:var(--p-content-border-color)]">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 class="text-base md:text-base font-bold text-gray-900 mb-1">Проекты организации</h2>
+          <h2 class="text-base font-semibold text-[color:var(--p-text-color)]">Проекты организации</h2>
+          <p class="text-sm text-[color:var(--p-text-muted-color)]">Manage active projects in this organization.</p>
         </div>
         <p-button
           (click)="showCreateProjectDialog()"
@@ -19,14 +18,13 @@
       </div>
     </div>
 
-    <!-- Empty State (no projects) -->
     <div *ngIf="projects().length === 0" class="p-8 md:p-12 text-center">
       <div class="w-full">
-        <div class="w-20 h-20 md:w-24 md:h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-          <i class="pi pi-folder-open text-blue-600 text-2xl md:text-3xl" style="font-size: 2.5rem"></i>
+        <div class="w-16 h-16 md:w-20 md:h-20 bg-[color:var(--p-primary-50)] rounded-full flex items-center justify-center mx-auto mb-6">
+          <i class="pi pi-folder-open text-[color:var(--p-primary-600)] text-2xl md:text-3xl"></i>
         </div>
-        <h3 class="text-lg md:text-xl font-semibold text-gray-900 mb-3">Пока нет проектов</h3>
-        <p class="text-gray-600 mb-6 md:mb-8 leading-relaxed text-sm md:text-base mx-auto w-96">
+        <h3 class="text-lg md:text-xl font-semibold text-[color:var(--p-text-color)] mb-3">Пока нет проектов</h3>
+        <p class="text-[color:var(--p-text-muted-color)] mb-6 md:mb-8 leading-relaxed text-sm md:text-base mx-auto w-96">
           Создайте первый проект для начала работы с базами данных, чатами и скриптами
         </p>
         <p-button
@@ -39,7 +37,6 @@
       </div>
     </div>
 
-    <!-- Projects Table -->
     <div *ngIf="projects().length > 0" class="p-4 md:p-6 overflow-x-auto">
       <p-table
         [paginator]="false"
@@ -48,21 +45,19 @@
         styleClass="p-datatable-sm">
 
         <ng-template pTemplate="header">
-          <tr>
-            <th class="text-left py-3 px-3 font-semibold text-gray-700 bg-gray-50">Название</th>
-            <th class="text-left py-3 px-3 font-semibold text-gray-700 bg-gray-50">Статус</th>
-            <th class="text-left py-3 px-3 font-semibold text-gray-700 bg-gray-50">Участники</th>
-            <th class="text-left py-3 px-3 font-semibold text-gray-700 bg-gray-50">Статистика</th>
-            <th class="text-center py-3 px-3 font-semibold text-gray-700 bg-gray-50">Действия</th>
+          <tr class="text-xs uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)] bg-[color:var(--p-surface-50)]">
+            <th class="text-left py-3 px-3 font-semibold">Название</th>
+            <th class="text-left py-3 px-3 font-semibold">Статус</th>
+            <th class="text-left py-3 px-3 font-semibold">Участники</th>
+            <th class="text-left py-3 px-3 font-semibold">Статистика</th>
+            <th class="text-center py-3 px-3 font-semibold">Действия</th>
           </tr>
         </ng-template>
 
         <ng-template let-project pTemplate="body">
-          <tr class="hover:bg-blue-50">
+          <tr class="border-b border-[color:var(--p-content-border-color)] hover:bg-[color:var(--p-highlight-background)]">
             <td class="py-3 px-3">
-              <div>
-                <div class="font-semibold text-gray-900 mb-1 text-sm md:text-base">{{ project.name }}</div>
-              </div>
+              <div class="font-semibold text-[color:var(--p-text-color)] text-sm md:text-base">{{ project.name }}</div>
             </td>
             <td class="py-3 px-3">
               <p-tag
@@ -91,25 +86,25 @@
               </p-avatarGroup>
             </td>
             <td class="py-3 px-3">
-              <div class="flex flex-col lg:flex-row lg:gap-4 gap-2 text-xs text-gray-600">
+              <div class="flex flex-col lg:flex-row lg:gap-4 gap-2 text-xs text-[color:var(--p-text-muted-color)]">
                 <div class="flex items-center gap-1">
-                  <i class="pi pi-database text-blue-600"></i>
+                  <i class="pi pi-database text-[color:var(--p-primary-600)]"></i>
                   <span>{{ project.dbType }}</span>
                 </div>
                 <div class="flex items-center gap-1">
-                  <i class="pi pi-comments text-green-600"></i>
+                  <i class="pi pi-comments text-[color:var(--p-primary-600)]"></i>
                   <span>{{ project.chatCount }}</span>
                 </div>
                 <div class="flex items-center gap-1">
-                  <i class="pi pi-file-code text-purple-600"></i>
+                  <i class="pi pi-file-code text-[color:var(--p-primary-600)]"></i>
                   <span>{{ project.scriptCount }}</span>
                 </div>
               </div>
             </td>
             <td class="py-3 px-3 text-center">
-              <div style="position: relative;">
+              <div class="flex items-center justify-center gap-2">
                 <p-button
-                  [routerLink]="'/organization/' + organization().id + '/project/' + project.id "
+                  [routerLink]="'/organization/' + organization().id + '/project/' + project.id"
                   icon="pi pi-eye"
                   size="small"
                   styleClass="p-button-text p-button-rounded">
@@ -132,78 +127,65 @@
       </p-table>
     </div>
 
-    <!-- Project Settings Accordion -->
-    <div *ngIf="projects().length > 0" class="p-4 md:p-6 border-t border-gray-200">
-      <h3 class="text-lg font-semibold text-gray-900 mb-4">Настройки проектов</h3>
+    <div *ngIf="projects().length > 0" class="p-4 md:p-6 border-t border-[color:var(--p-content-border-color)]">
+      <h3 class="text-base font-semibold text-[color:var(--p-text-color)] mb-4">Настройки проектов</h3>
 
       <p-accordion styleClass="w-full">
         <p-accordionTab
           *ngFor="let project of projects()"
           [header]="project.name || ''">
 
-          <div class="bg-blue-50 p-4 md:p-6 rounded-lg">
+          <div class="bg-[color:var(--p-surface-0)] p-4 md:p-6 rounded-xl border border-[color:var(--p-content-border-color)]">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-
-              <!-- Database Settings -->
-              <div class="bg-white p-4 rounded-lg">
-                <h4 class="font-semibold text-blue-800 mb-3 flex items-center gap-2 text-sm md:text-base">
-                  <i class="pi pi-database text-blue-600"></i>
+              <div class="bg-[color:var(--p-surface-0)] p-4 rounded-lg border border-[color:var(--p-content-border-color)]">
+                <h4 class="font-semibold text-[color:var(--p-text-color)] mb-3 flex items-center gap-2 text-sm md:text-base">
+                  <i class="pi pi-database text-[color:var(--p-primary-600)]"></i>
                   База данных
                 </h4>
                 <div class="space-y-2 text-xs md:text-sm">
                   <div class="flex justify-between">
-                    <span class="text-gray-600">Тип:</span>
-                    <!--                    <span class="font-medium text-blue-800">{{ project.dbType }}</span>-->
+                    <span class="text-[color:var(--p-text-muted-color)]">Тип:</span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-gray-600">Статус:</span>
-                    <p-tag
-                      severity="success"
-                      styleClass="text-xs"
-                      value="Подключена">
-                    </p-tag>
+                    <span class="text-[color:var(--p-text-muted-color)]">Статус:</span>
+                    <p-tag severity="success" styleClass="text-xs" value="Подключена"></p-tag>
                   </div>
                 </div>
               </div>
 
-              <!-- Chat Settings -->
-              <div class="bg-white p-4 rounded-lg">
-                <h4 class="font-semibold text-blue-800 mb-3 flex items-center gap-2 text-sm md:text-base">
-                  <i class="pi pi-comments text-green-600"></i>
+              <div class="bg-[color:var(--p-surface-0)] p-4 rounded-lg border border-[color:var(--p-content-border-color)]">
+                <h4 class="font-semibold text-[color:var(--p-text-color)] mb-3 flex items-center gap-2 text-sm md:text-base">
+                  <i class="pi pi-comments text-[color:var(--p-primary-600)]"></i>
                   Чаты
                 </h4>
                 <div class="space-y-2 text-xs md:text-sm">
                   <div class="flex justify-between">
-                    <span class="text-gray-600">Активных:</span>
-                    <!--                    <span class="font-medium text-blue-800">{{ project.chatCount }}</span>-->
+                    <span class="text-[color:var(--p-text-muted-color)]">Активных:</span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-gray-600">Лимит:</span>
-                    <span class="font-medium text-blue-800">Безлимитно</span>
+                    <span class="text-[color:var(--p-text-muted-color)]">Лимит:</span>
+                    <span class="font-medium text-[color:var(--p-primary-700)]">Безлимитно</span>
                   </div>
                 </div>
               </div>
 
-              <!-- Scripts Settings -->
-              <div class="bg-white p-4 rounded-lg">
-                <h4 class="font-semibold text-blue-800 mb-3 flex items-center gap-2 text-sm md:text-base">
-                  <i class="pi pi-file-code text-purple-600"></i>
+              <div class="bg-[color:var(--p-surface-0)] p-4 rounded-lg border border-[color:var(--p-content-border-color)]">
+                <h4 class="font-semibold text-[color:var(--p-text-color)] mb-3 flex items-center gap-2 text-sm md:text-base">
+                  <i class="pi pi-file-code text-[color:var(--p-primary-600)]"></i>
                   Скрипты
                 </h4>
                 <div class="space-y-2 text-xs md:text-sm">
                   <div class="flex justify-between">
-                    <span class="text-gray-600">Всего:</span>
-                    <!--                    <span class="font-medium text-blue-800">{{ project.scriptCount }}</span>-->
+                    <span class="text-[color:var(--p-text-muted-color)]">Всего:</span>
                   </div>
                   <div class="flex justify-between">
-                    <span class="text-gray-600">Выполняется:</span>
-                    <span class="font-medium text-green-600">2</span>
+                    <span class="text-[color:var(--p-text-muted-color)]">Выполняется:</span>
+                    <span class="font-medium text-emerald-600">2</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <!-- Project Actions -->
             <p-divider styleClass="my-4"></p-divider>
             <div class="flex flex-col sm:flex-row gap-3">
               <p-button
@@ -226,7 +208,6 @@
   </div>
 </div>
 
-<!-- Create Project Dialog -->
 <p-dialog
   [(visible)]="showCreateDialog"
   [closable]="true"
@@ -237,8 +218,8 @@
   styleClass="w-11/12 md:w-full md:max-w-lg">
 
   <form #form='ngForm' (submit)="createProject(form)">
-    <div class="flex flex-col gap-2 mb-2">
-      <label for="name">Project name</label>
+    <div class="flex flex-col gap-2 mb-3">
+      <label class="text-sm font-semibold text-[color:var(--p-text-color)]" for="name">Project name</label>
       <input
         #nameField="ngModel"
         [(ngModel)]="createProjectParams.name"
@@ -252,8 +233,8 @@
         required
       />
     </div>
-    <div class="flex flex-col gap-2 mb-5">
-      <label for="description">Project description</label>
+    <div class="flex flex-col gap-2 mb-6">
+      <label class="text-sm font-semibold text-[color:var(--p-text-color)]" for="description">Project description</label>
       <textarea
         #descriptionField="ngModel"
         [(ngModel)]="createProjectParams.description"
@@ -270,11 +251,11 @@
       ></textarea>
     </div>
     <div class="flex justify-end gap-2">
-      <p-button (click)="showCreateDialog.set(false)" label="Cancel" severity="secondary"/>
-      <p-button [loading]="isCreating()" label="Create" type="submit"/>
+      <p-button (click)="showCreateDialog.set(false)" label="Cancel" severity="secondary"></p-button>
+      <p-button [loading]="isCreating()" label="Create" type="submit"></p-button>
     </div>
   </form>
 </p-dialog>
 <div>
-  <p-confirmdialog/>
+  <p-confirmdialog />
 </div>

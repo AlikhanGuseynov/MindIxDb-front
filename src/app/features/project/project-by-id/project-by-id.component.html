@@ -1,11 +1,10 @@
-<div *ngIf="project().id" class="w-full bg-white">
-  <!-- Project Header -->
-  <div class="flex justify-between items-center p-4 bg-blue-50 rounded-xl m-3 mb-6">
+<div *ngIf="project().id" class="w-full bg-[color:var(--p-surface-0)] p-4 md:p-6 space-y-6">
+  <div class="flex flex-col gap-4 rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-5 md:flex-row md:items-center md:justify-between">
     <div>
-      <h1 class="text-2xl font-bold text-blue-900">{{ project().name }}</h1>
-      <p class="text-blue-700 text-sm mt-1">{{ project().description }}</p>
+      <h1 class="text-2xl font-semibold text-[color:var(--p-text-color)]">{{ project().name }}</h1>
+      <p class="text-sm text-[color:var(--p-text-muted-color)] mt-1">{{ project().description }}</p>
     </div>
-    <div class="flex align-center">
+    <div class="flex flex-wrap items-center gap-3">
       <p-avatar-group>
         <ng-container *ngFor="let member of project().members | slice : 0: 5">
           <p-avatar
@@ -16,11 +15,9 @@
             tooltipPosition="top"
           />
         </ng-container>
-        <p-avatar *ngIf="project().members.length > 5" [label]="'+' + ((project().members.length || 0) - 5)"
-                  shape="circle"/>
+        <p-avatar *ngIf="project().members.length > 5" [label]="'+' + ((project().members.length || 0) - 5)" shape="circle" />
       </p-avatar-group>
       <p-button
-        class="ml-5"
         icon="pi pi-pencil"
         label="Редактировать"
         severity="primary"
@@ -29,7 +26,7 @@
     </div>
   </div>
 
-  <div class="p-3 flex justify-between">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-4">
     <p-selectbutton
       [(ngModel)]="value"
       [ngModelOptions]="{standalone: true}"
@@ -57,16 +54,14 @@
     </p-button>
   </div>
 
-
-  <div [ngSwitch]="value" class="p-3">
+  <div [ngSwitch]="value" class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-4 md:p-5">
     <div *ngSwitchCase="'data-base'" class="animate__animated animate__fadeIn">
       <div class="w-full">
         @if (dataBaseList().length === 0) {
-          <!-- Empty State -->
           <div class="text-center py-16">
-            <i class="pi pi-table text-6xl text-blue-300 mb-4"></i>
-            <h3 class="text-xl font-semibold text-blue-900 mb-2">Нету базы данных в проекте</h3>
-            <p class="text-blue-600 mb-6">Создайте первую базу данных для начала работы</p>
+            <i class="pi pi-table text-6xl text-[color:var(--p-primary-300)] mb-4"></i>
+            <h3 class="text-xl font-semibold text-[color:var(--p-text-color)] mb-2">Нету базы данных в проекте</h3>
+            <p class="text-[color:var(--p-text-muted-color)] mb-6">Создайте первую базу данных для начала работы</p>
             <p-button
               (onClick)="toggleAddDatabaseDialog()"
               label="Добавить базу данных"
@@ -76,32 +71,28 @@
             </p-button>
           </div>
         } @else {
-          <!-- Tables Table -->
           <div class="overflow-x-auto">
             <p-table [value]="dataBaseList()" [tableStyle]="{'min-width': '50rem'}" styleClass="p-datatable-sm">
               <ng-template pTemplate="header">
-                <tr>
-                  <th class="text-sm font-semibold text-blue-900">Database name</th>
-                  <th class="text-sm font-semibold text-blue-900 text-center">Table count</th>
-                  <th class="text-sm font-semibold text-blue-900 text-center">Последнее обновление</th>
-                  <th class="text-sm font-semibold text-blue-900 text-center">Привязанные скрипты</th>
-                  <th class="text-sm font-semibold text-blue-900 text-center">Действия</th>
+                <tr class="text-xs uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]">
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Database name</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Table count</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Последнее обновление</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Привязанные скрипты</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Действия</th>
                 </tr>
               </ng-template>
               <ng-template pTemplate="body" let-database>
-                <tr>
+                <tr class="border-t border-[color:var(--p-content-border-color)] hover:bg-[color:var(--p-highlight-background)]">
                   <td class="font-mono text-sm">{{ database.databaseName }}</td>
                   <td class="text-center text-sm">
-                    <span
-                      [pTooltip]="getTableTooltip(database)"
-                      tooltipPosition="top"
-                    >{{ database.tables.length | number }}</span>
+                    <span [pTooltip]="getTableTooltip(database)" tooltipPosition="top">{{ database.tables.length | number }}</span>
                   </td>
                   <td class="text-center text-sm">{{ database.lastUpdate | date:'dd.MM.yyyy HH:mm' }}</td>
                   <td class="text-center text-sm">
-                        <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs">
-                          {{ database.linkedScriptsCount }}
-                        </span>
+                    <span class="bg-[color:var(--p-primary-50)] text-[color:var(--p-primary-700)] px-2 py-1 rounded-full text-xs">
+                      {{ database.linkedScriptsCount }}
+                    </span>
                   </td>
                   <td class="text-center">
                     <div class="flex gap-2 justify-center flex-wrap">
@@ -149,44 +140,43 @@
         }
       </div>
     </div>
+
     <div *ngSwitchCase="'scripts'" class="animate__animated animate__fadeIn">
       <div class="w-full">
         @if (scripts().length === 0) {
-          <!-- Empty State -->
           <div class="text-center py-16">
-            <i class="pi pi-code text-6xl text-blue-300 mb-4"></i>
-            <h3 class="text-xl font-semibold text-blue-900 mb-2">Нет скриптов в проекте</h3>
-            <p class="text-blue-600 mb-6">Создайте первый скрипт для автоматизации работы</p>
+            <i class="pi pi-code text-6xl text-[color:var(--p-primary-300)] mb-4"></i>
+            <h3 class="text-xl font-semibold text-[color:var(--p-text-color)] mb-2">Нет скриптов в проекте</h3>
+            <p class="text-[color:var(--p-text-muted-color)] mb-6">Создайте первый скрипт для автоматизации работы</p>
           </div>
         } @else {
-          <!-- Scripts Table -->
           <div class="overflow-x-auto">
             <p-table [value]="scripts()" [tableStyle]="{'min-width': '50rem'}" styleClass="p-datatable-sm">
               <ng-template pTemplate="header">
-                <tr>
-                  <th class="text-sm font-semibold text-blue-900">Название скрипта</th>
-                  <th class="text-sm font-semibold text-blue-900">Описание</th>
-                  <th class="text-sm font-semibold text-blue-900 text-center">Привязанная таблица</th>
-                  <th class="text-sm font-semibold text-blue-900 text-center">Последнее обновление</th>
-                  <th class="text-sm font-semibold text-blue-900 text-center">Действия</th>
+                <tr class="text-xs uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]">
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Название скрипта</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Описание</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Привязанная таблица</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Последнее обновление</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Действия</th>
                 </tr>
               </ng-template>
               <ng-template pTemplate="body" let-script>
-                <tr>
-                  <td class="text-sm font-semibold">{{ script.name }}</td>
+                <tr class="border-t border-[color:var(--p-content-border-color)] hover:bg-[color:var(--p-highlight-background)]">
+                  <td class="text-sm font-semibold text-[color:var(--p-text-color)]">{{ script.name }}</td>
                   <td class="text-sm max-w-xs">
-                    <span class="truncate block">{{ script.description }}</span>
+                    <span class="truncate block text-[color:var(--p-text-muted-color)]">{{ script.description }}</span>
                   </td>
                   <td class="text-center text-sm">
                     @if (script.linkedTableName) {
-                      <span class="font-mono bg-gray-100 px-2 py-1 rounded text-xs">
-                            {{ script.linkedTableName }}
-                          </span>
+                      <span class="font-mono bg-[color:var(--p-surface-50)] px-2 py-1 rounded text-xs">
+                        {{ script.linkedTableName }}
+                      </span>
                     } @else {
-                      <span class="text-gray-400 text-xs">Нет</span>
+                      <span class="text-[color:var(--p-text-muted-color)] text-xs">Нет</span>
                     }
                   </td>
-                  <td class="text-center text-sm">{{ script.lastUpdate | date:'dd.MM.yyyy HH:mm' }}</td>
+                  <td class="text-center text-sm text-[color:var(--p-text-muted-color)]">{{ script.lastUpdate | date:'dd.MM.yyyy HH:mm' }}</td>
                   <td class="text-center">
                     <div class="flex gap-2 justify-center flex-wrap">
                       <p-button
@@ -218,17 +208,16 @@
             </p-table>
           </div>
         }
-        <!-- Add Script Button -->
       </div>
     </div>
+
     <div *ngSwitchCase="'chats'" class="animate__animated animate__fadeIn">
       <div class="w-full">
         @if (chats().length === 0) {
-          <!-- Empty State -->
           <div class="text-center py-16">
-            <i class="pi pi-comments text-6xl text-blue-300 mb-4"></i>
-            <h3 class="text-xl font-semibold text-blue-900 mb-2">Нет AI-чатов</h3>
-            <p class="text-blue-600 mb-6">Создайте чат для анализа данных и обсуждений</p>
+            <i class="pi pi-comments text-6xl text-[color:var(--p-primary-300)] mb-4"></i>
+            <h3 class="text-xl font-semibold text-[color:var(--p-text-color)] mb-2">Нет AI-чатов</h3>
+            <p class="text-[color:var(--p-text-muted-color)] mb-6">Создайте чат для анализа данных и обсуждений</p>
             <p-button
               label="Создать чат"
               severity="primary"
@@ -236,18 +225,16 @@
             </p-button>
           </div>
         } @else {
-          <!-- Chats Grid -->
           <div class="grid md:grid-cols-2 gap-4">
             @for (chat of chats(); track chat.id) {
-              <div class="border border-gray-200 rounded-lg p-4">
+              <div class="border border-[color:var(--p-content-border-color)] rounded-lg p-4">
                 <div class="flex justify-between items-start mb-3">
-                  <h3 class="font-semibold text-blue-900 truncate mr-2">{{ chat.name }}</h3>
-                  <span class="text-xs px-2 py-1 rounded-full"
-                        [class]="getAccessTypeClass(chat.accessType)">
-                        {{ chat.accessType }}
-                      </span>
+                  <h3 class="font-semibold text-[color:var(--p-text-color)] truncate mr-2">{{ chat.name }}</h3>
+                  <span class="text-xs px-2 py-1 rounded-full" [class]="getAccessTypeClass(chat.accessType)">
+                    {{ chat.accessType }}
+                  </span>
                 </div>
-                <div class="flex justify-between items-center text-sm text-gray-600 mb-3">
+                <div class="flex justify-between items-center text-sm text-[color:var(--p-text-muted-color)] mb-3">
                   <span>{{ chat.messageCount }} сообщений</span>
                   <span>{{ chat.createdAt | date:'dd.MM.yyyy' }}</span>
                 </div>
@@ -264,15 +251,12 @@
         }
       </div>
     </div>
-    <div class="animate__animated animate__fadeIn">
-      <div class="w-full">
 
-      </div>
+    <div class="animate__animated animate__fadeIn">
+      <div class="w-full"></div>
     </div>
   </div>
 
-
-  <!-- Add Script Dialog -->
   <p-dialog
     [(visible)]="showScriptDialog"
     [closable]="true"
@@ -280,34 +264,27 @@
     [style]="{width: '50vw', maxWidth: '800px'}"
     header="Создание скрипта">
     <div class="flex flex-col gap-4">
-      <!-- Script Name -->
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1" for="scriptName">
+        <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="scriptName">
           Название скрипта
         </label>
-        <input
-          class="w-full"
-          id="scriptName"
-          pInputText
-          placeholder="Введите название скрипта">
+        <input class="w-full" id="scriptName" pInputText placeholder="Введите название скрипта" />
       </div>
 
-      <!-- Description -->
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1" for="scriptDescription">
+        <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="scriptDescription">
           Описание
         </label>
         <textarea
           [rows]="3"
-          class="w-full block text-sm font-medium text-gray-700 mb-1"
+          class="w-full block text-sm font-medium text-[color:var(--p-text-color)] mb-1"
           id="scriptDescription"
           pInputTextarea
           placeholder="Опишите, что делает этот скрипт"></textarea>
       </div>
 
-      <!-- Table Selection -->
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1" for="linkedTable">
+        <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="linkedTable">
           Привязанная таблица
         </label>
         <p-dropdown
@@ -320,13 +297,12 @@
         </p-dropdown>
       </div>
 
-      <!-- SQL Code -->
       <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1" for="sqlCode">
+        <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="sqlCode">
           SQL-код
         </label>
         <textarea
-          class="w-full bg-gray-100 border p-3 rounded-md resize-y min-h-[200px] font-mono text-sm"
+          class="w-full bg-[color:var(--p-surface-50)] border p-3 rounded-md resize-y min-h-[200px] font-mono text-sm"
           id="sqlCode"
           placeholder="SELECT * FROM users WHERE created_at > now() - interval '7 days';"
           rows="8"></textarea>
@@ -335,11 +311,7 @@
 
     <ng-template pTemplate="footer">
       <div class="flex gap-2 justify-end">
-        <p-button
-          (onClick)="hideScriptDialog()"
-          label="Отмена"
-          severity="secondary">
-        </p-button>
+        <p-button (onClick)="hideScriptDialog()" label="Отмена" severity="secondary"></p-button>
         <p-button
           (onClick)="createScript()"
           [disabled]="!newScript().name || !newScript().sqlCode"
@@ -350,7 +322,6 @@
     </ng-template>
   </p-dialog>
 
-  <!-- Database Connection Dialog -->
   <p-dialog
     [(visible)]="showDbDialog"
     [closable]="true"
@@ -360,9 +331,8 @@
 
     <form #createDatabaseForm='ngForm'>
       <div class="grid gap-4 md:grid-cols-2 p-4">
-        <!-- Database Type -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1" for="dbType">
+          <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="dbType">
             Тип базы данных
           </label>
           <p-select
@@ -377,12 +347,11 @@
             optionValue="value"
             placeholder="Выберите тип базы"
             required
-            size="small"/>
+            size="small" />
         </div>
 
-        <!-- Name -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1" for="name">
+          <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="name">
             Name
           </label>
           <input
@@ -397,9 +366,8 @@
             placeholder="Enter name for display">
         </div>
 
-        <!-- Host -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1" for="dbHost">
+          <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="dbHost">
             Хост
           </label>
           <input
@@ -412,9 +380,8 @@
             placeholder="localhost">
         </div>
 
-        <!-- Port -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1" for="dbPort">
+          <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="dbPort">
             Порт
           </label>
           <input
@@ -429,9 +396,8 @@
             type="number">
         </div>
 
-        <!-- Username -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1" for="dbUsername">
+          <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="dbUsername">
             Имя пользователя
           </label>
           <input
@@ -445,9 +411,8 @@
             placeholder="postgres">
         </div>
 
-        <!-- Password -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1" for="dbPassword">
+          <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="dbPassword">
             Пароль
           </label>
           <p-password
@@ -463,9 +428,8 @@
           </p-password>
         </div>
 
-        <!-- Database Name -->
         <div class="md:col-span-2">
-          <label class="block text-sm font-medium text-gray-700 mb-1" for="dbName">
+          <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="dbName">
             Название базы данных
           </label>
           <input
@@ -493,7 +457,7 @@
           </p-button>
           @if (this.testConnectionResult() !== null) {
             @if (this.testConnectionResult()) {
-              <p class="text-green-500 text-sm">Connected</p>
+              <p class="text-emerald-600 text-sm">Connected</p>
             } @else {
               <p class="text-red-600 text-sm">Unable to connect</p>
             }
@@ -521,10 +485,6 @@
     </form>
   </p-dialog>
 
-
-  <!-- Toast -->
   <p-toast></p-toast>
-
-  <!-- Confirm Dialog -->
   <p-confirmDialog></p-confirmDialog>
 </div>

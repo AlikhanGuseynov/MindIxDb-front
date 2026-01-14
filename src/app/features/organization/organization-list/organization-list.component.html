@@ -1,37 +1,44 @@
-<div class="page org-list-page">
-  <div class="flex justify-between">
-    <p-iconfield class="mb-2">
-      <p-inputicon styleClass="pi pi-search"/>
-      <input pInputText placeholder="Search" type="text"/>
-    </p-iconfield>
-    <p-button (click)="shopCreateModal()" icon="pi pi-plus" label="Add new organization" size="small"/>
+<div class="page org-list-page space-y-6">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-xl font-semibold text-[color:var(--p-text-color)]">Organizations</h1>
+      <p class="text-sm text-[color:var(--p-text-muted-color)]">Manage your teams and shared resources.</p>
+    </div>
+    <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+      <p-iconfield class="w-full sm:w-64">
+        <p-inputicon styleClass="pi pi-search" />
+        <input pInputText class="w-full" placeholder="Search organizations" type="text" />
+      </p-iconfield>
+      <p-button (click)="shopCreateModal()" icon="pi pi-plus" label="Add organization" size="small"></p-button>
+    </div>
   </div>
 
   @if (((orgList$ | async) || []).length > 0) {
-    <div class="grid grid-cols-4 gap-4" style="grid-template-columns: repeat(auto-fill, minmax(250px, 1fr))">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       <ng-container *ngFor="let org of orgList$ | async">
-        <a [routerLink]="'/organization/' + org.id">
-          <p-card class="flex flex-col flex-grow w-full h-full">
+        <a [routerLink]="'/organization/' + org.id" class="block">
+          <p-card class="h-full">
             <ng-container pTemplate="header">
-              <div class="text-xl font-semibold truncate mb-3" title="{{ org.name }}">
-                {{ org.name }}
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-lg font-semibold text-[color:var(--p-text-color)] truncate" title="{{ org.name }}">
+                    {{ org.name }}
+                  </div>
+                  <p class="mt-1 text-sm text-[color:var(--p-text-muted-color)] line-clamp-2">
+                    {{ org.description }}
+                  </p>
+                </div>
+                <div class="flex items-start" (click)="clickOnMenu($event)">
+                  <p-menu #menu [model]="getOptions(org)" [popup]="true" />
+                  <p-button
+                    (click)="menu.toggle($event)"
+                    [text]="true"
+                    icon="pi pi-ellipsis-v"
+                  />
+                </div>
               </div>
             </ng-container>
-            <ng-container pTemplate="subtitle">
-              <p class="line-clamp-1 text-gray-500 mb-3">{{ org.description }}</p>
-            </ng-container>
-            <div class="menu-wrapper flex justify-end" (click)="clickOnMenu($event)">
-              <p-menu #menu
-                      [model]="getOptions(org)"
-                      [popup]="true"
-              />
-              <p-button
-                (click)="menu.toggle($event)"
-                [text]="true"
-                icon="pi pi-ellipsis-v"
-              />
-            </div>
-            <div class="content">
+            <div class="mt-4 flex items-center justify-between">
               <p-avatar-group>
                 <ng-container *ngFor="let member of org.members | slice : 0: 5">
                   <p-avatar
@@ -42,21 +49,22 @@
                     shape="circle"
                   />
                 </ng-container>
-                <p-avatar *ngIf="org.members.length > 5" [label]="'+' + (org.members.length - 5)" shape="circle"/>
+                <p-avatar *ngIf="org.members.length > 5" [label]="'+' + (org.members.length - 5)" shape="circle" />
               </p-avatar-group>
+              <span class="text-xs text-[color:var(--p-text-muted-color)]">{{ org.members.length }} members</span>
             </div>
           </p-card>
         </a>
       </ng-container>
     </div>
   } @else {
-    <div class="p-8 md:p-12 text-center" *ngIf="(orgList$ | async) as orgList">
+    <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-8 md:p-12 text-center">
       <div class="w-full">
-        <div class="w-10 h-10 md:w-15 md:h-15 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-          <i class="pi pi-folder-open text-blue-600 text-2xl md:text-3xl"></i>
+        <div class="w-12 h-12 md:w-16 md:h-16 bg-[color:var(--p-primary-50)] rounded-full flex items-center justify-center mx-auto mb-6">
+          <i class="pi pi-folder-open text-[color:var(--p-primary-600)] text-2xl md:text-3xl"></i>
         </div>
-        <h3 class="text-lg md:text-xl font-semibold text-gray-900 mb-3">Пока нет организации</h3>
-        <p class="text-gray-600 mb-6 md:mb-8 leading-relaxed text-sm md:text-base">
+        <h3 class="text-lg md:text-xl font-semibold text-[color:var(--p-text-color)] mb-3">Пока нет организации</h3>
+        <p class="text-[color:var(--p-text-muted-color)] mb-6 md:mb-8 leading-relaxed text-sm md:text-base">
           Создайте первyю организацию для начала работы над проектами
         </p>
         <p-button
@@ -75,8 +83,8 @@
 
 <p-dialog [(visible)]="visible" [modal]="true" [style]="{ width: '25rem' }" header="Ad organizaition">
   <form #form='ngForm' (submit)="createOrganization(form)">
-    <div class="flex flex-col gap-2 mb-2">
-      <label for="name">Organization name</label>
+    <div class="flex flex-col gap-2 mb-3">
+      <label class="text-sm font-semibold text-[color:var(--p-text-color)]" for="name">Organization name</label>
       <input
         #nameField="ngModel"
         [(ngModel)]="createOrgParams.name"
@@ -90,8 +98,8 @@
         required
       />
     </div>
-    <div class="flex flex-col gap-2 mb-5">
-      <label for="description">Organization description</label>
+    <div class="flex flex-col gap-2 mb-6">
+      <label class="text-sm font-semibold text-[color:var(--p-text-color)]" for="description">Organization description</label>
       <textarea
         #descriptionField="ngModel"
         [(ngModel)]="createOrgParams.description"
@@ -108,8 +116,8 @@
       ></textarea>
     </div>
     <div class="flex justify-end gap-2">
-      <p-button (click)="visible = false" label="Cancel" severity="secondary"/>
-      <p-button label="Create" type="submit"/>
+      <p-button (click)="visible = false" label="Cancel" severity="secondary"></p-button>
+      <p-button label="Create" type="submit"></p-button>
     </div>
   </form>
 </p-dialog>
