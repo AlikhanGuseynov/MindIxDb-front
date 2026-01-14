@@ -1,12 +1,12 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {AuthService} from '@api/auth/auth.service';
 import {LoginReq} from '@api/auth/models/login.req';
-import {take, tap} from 'rxjs';
-import {LoginRes} from '@api/auth/models/login.res';
+import {finalize, take, tap} from 'rxjs';
 import {Router, RouterLink} from '@angular/router';
 import {FormsModule} from '@angular/forms';
 import {ButtonModule} from 'primeng/button';
 import {InputTextModule} from 'primeng/inputtext';
+import {NotificationService} from '@shared/service/notification.service';
 
 @Component({
   selector: 'app-login',
@@ -24,20 +24,30 @@ import {InputTextModule} from 'primeng/inputtext';
 export class LoginComponent {
 
   data = new LoginReq();
+  isSubmitting = false;
 
   constructor(
     private authService: AuthService,
     private router: Router,
+    private notificationService: NotificationService
   ) {
   }
 
   login() {
+    if (this.isSubmitting) {
+      return;
+    }
+
+    this.isSubmitting = true;
     this.authService.login(this.data)
       .pipe(
         take(1),
-        tap((res: LoginRes) => {
-          this.authService.setToken(res.token);
+        tap(() => {
+          this.notificationService.showSuccess('Welcome back!');
           this.router.navigate(['/']);
+        }),
+        finalize(() => {
+          this.isSubmitting = false;
         })
       )
       .subscribe()

@@ -8,9 +8,9 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { HTTP_INTERCEPTORS, provideHttpClient, withFetch, withInterceptors, withInterceptorsFromDi } from '@angular/common/http';
 import { AuthInterceptor } from './shared/interceptors/auth.interceptor';
 import { MessageService } from 'primeng/api';
-import { errorInterceptor } from './core/interceptors/error.interceptor';
 import { GlobalErrorHandler } from './core/handlers/global-error.handler';
 import { provideEchartsCore } from 'ngx-echarts';
+import {errorInterceptor} from './core/interceptors/error.interceptor';
 
 
 const MyPreset = definePreset(Aura, {

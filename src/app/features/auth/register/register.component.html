@@ -5,7 +5,7 @@
     <p class="text-sm text-[color:var(--p-text-muted-color)]">Set up your workspace in a minute.</p>
   </div>
 
-  <form class="space-y-5">
+  <form class="space-y-5" (ngSubmit)="register()">
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div class="space-y-2">
         <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="name">First name</label>
@@ -63,7 +63,13 @@
       />
     </div>
 
-    <p-button label="Create account" type="submit" styleClass="w-full"></p-button>
+    <p-button
+      label="Create account"
+      type="submit"
+      styleClass="w-full"
+      [loading]="isSubmitting"
+      [disabled]="isSubmitting"
+    ></p-button>
   </form>
 
   <div class="text-center text-sm text-[color:var(--p-text-muted-color)]">

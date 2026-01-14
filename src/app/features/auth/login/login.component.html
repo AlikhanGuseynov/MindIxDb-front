@@ -42,7 +42,7 @@
       <a class="text-[color:var(--p-primary-color)] hover:text-[color:var(--p-primary-600)]" [routerLink]="'/auth/forgot-password'">Forgot password?</a>
     </div>
 
-    <p-button label="Sign in" type="submit" styleClass="w-full"></p-button>
+    <p-button label="Sign in" type="submit" styleClass="w-full" [loading]="isSubmitting" [disabled]="isSubmitting"></p-button>
   </form>
 
   <div class="text-center text-sm text-[color:var(--p-text-muted-color)]">
