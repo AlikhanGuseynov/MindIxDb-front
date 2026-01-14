@@ -1,16 +1,29 @@
-<div class="min-h-screen flex">
-  <div class="hidden lg:flex lg:w-1/2 relative">
-    <div class="absolute inset-0 bg-cover bg-center bg-no-repeat">
-      <div class="absolute inset-0 bg-black bg-opacity-20"></div>
+<div class="min-h-screen grid grid-cols-1 lg:grid-cols-2">
+  <div class="hidden lg:flex flex-col justify-between bg-[color:var(--p-primary-50)] border-r border-[color:var(--p-content-border-color)] p-12">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-[color:var(--p-primary-200)] bg-[color:var(--p-primary-100)] text-[color:var(--p-primary-700)]">
+        <span class="text-base font-semibold">M</span>
+      </div>
+      <div>
+        <p class="text-sm font-semibold text-[color:var(--p-primary-800)]">MindixDB</p>
+        <p class="text-xs text-[color:var(--p-text-muted-color)]">Analytics Platform</p>
+      </div>
     </div>
-    <div class="relative z-10 flex flex-col justify-end p-12 text-white">
-      <div class="space-y-4"><h1 class="text-4xl font-light leading-tight">Welcome back to<br><span
-        class="font-semibold">Your Journey</span></h1>
-        <p class="text-lg opacity-90 font-light max-w-md">Continue exploring endless possibilities with our platform
-          designed for creators and innovators.</p></div>
+
+    <div class="space-y-4">
+      <p class="text-xs font-semibold uppercase tracking-[0.3em] text-[color:var(--p-primary-600)]">Secure Access</p>
+      <h1 class="text-3xl font-semibold text-[color:var(--p-primary-900)]">Welcome back.</h1>
+      <p class="text-sm text-[color:var(--p-primary-700)] max-w-sm">
+        Sign in to continue building with clear insights and calm focus.
+      </p>
+    </div>
+
+    <div class="text-xs text-[color:var(--p-text-muted-color)]">
+      Need help? Contact support.
     </div>
   </div>
-  <div class="w-full lg:w-1/2 flex items-center justify-center bg-white px-8 py-12">
+
+  <div class="flex items-center justify-center bg-[color:var(--p-surface-0)] px-6 py-12">
     <router-outlet></router-outlet>
   </div>
 </div>

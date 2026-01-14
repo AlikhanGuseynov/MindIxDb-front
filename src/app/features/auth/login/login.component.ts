@@ -5,12 +5,16 @@ import {take, tap} from 'rxjs';
 import {LoginRes} from '@api/auth/models/login.res';
 import {Router, RouterLink} from '@angular/router';
 import {FormsModule} from '@angular/forms';
+import {ButtonModule} from 'primeng/button';
+import {InputTextModule} from 'primeng/inputtext';
 
 @Component({
   selector: 'app-login',
   imports: [
     FormsModule,
-    RouterLink
+    RouterLink,
+    ButtonModule,
+    InputTextModule
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
