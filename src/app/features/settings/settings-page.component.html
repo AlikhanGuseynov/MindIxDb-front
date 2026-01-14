@@ -1,0 +1,96 @@
+<section class="px-6 py-6">
+  <div class="mx-auto w-full max-w-5xl rounded-2xl border border-gray-200 bg-white p-6">
+    <div class="space-y-1">
+      <h1 class="text-lg font-semibold text-gray-900">Settings</h1>
+      <p class="text-sm text-gray-500">Manage your settings</p>
+    </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-[220px,1fr]">
+      <nav class="space-y-1 border-r border-gray-200 pr-4">
+        <button
+          *ngFor="let tab of tabs"
+          type="button"
+          class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-500 hover:bg-blue-50 hover:text-[color:var(--p-primary-900)]"
+          [class.bg-blue-50]="tab.label === activeTab"
+          [class.text-[color:var(--p-primary-900)]]="tab.label === activeTab"
+        >
+          <i class="pi" [ngClass]="tab.icon"></i>
+          <span class="font-medium">{{ tab.label }}</span>
+        </button>
+      </nav>
+
+      <div class="space-y-6">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+          <div>
+            <h2 class="text-base font-semibold text-gray-900">Profile</h2>
+            <p class="text-sm text-gray-500">Update your personal details and public profile.</p>
+          </div>
+          <div class="w-full max-w-[200px] space-y-3 rounded-xl border border-gray-200 bg-white p-4 text-center">
+            <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-50 text-2xl text-[color:var(--p-primary-600)]">
+              <i class="pi pi-user"></i>
+            </div>
+            <p class="text-xs text-gray-500">Avatar</p>
+            <button
+              pButton
+              type="button"
+              label="Upload"
+              icon="pi pi-upload"
+              class="p-button-text p-button-secondary w-full"
+            ></button>
+          </div>
+        </div>
+
+        <form class="grid gap-4">
+          <label class="space-y-2 text-sm font-medium text-gray-700">
+            Name
+            <input
+              pInputText
+              type="text"
+              placeholder="Jane Cooper"
+              class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+            />
+          </label>
+
+          <label class="space-y-2 text-sm font-medium text-gray-700">
+            Bio
+            <textarea
+              pInputText
+              rows="4"
+              placeholder="Tell us about yourself"
+              class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+            ></textarea>
+          </label>
+
+          <label class="space-y-2 text-sm font-medium text-gray-700">
+            URL
+            <input
+              pInputText
+              type="url"
+              placeholder="https://"
+              class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+            />
+          </label>
+
+          <label class="space-y-2 text-sm font-medium text-gray-700">
+            Company
+            <input
+              pInputText
+              type="text"
+              placeholder="Mindix"
+              class="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+            />
+          </label>
+
+          <div class="pt-2">
+            <button
+              pButton
+              type="button"
+              label="Update Profile"
+              class="p-button-outlined p-button-secondary"
+            ></button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
