@@ -49,6 +49,10 @@ export const routes: Routes = [
         path: 'chat/:chatId',
         loadComponent: () => import('./features/chat/chat/chat.component').then(com => com.ChatComponent)
       },
+      {
+        path: 'profile',
+        loadComponent: () => import('./features/profile/profile-page/profile-page.component').then(com => com.ProfilePageComponent)
+      },
       ...scriptsRoutes
     ]
   }
