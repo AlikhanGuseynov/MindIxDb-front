@@ -15,7 +15,6 @@
           <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Description</th>
           <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Visibility</th>
           <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Updated</th>
-          <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Last run</th>
           <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Actions</th>
         </tr>
       </ng-template>
@@ -29,9 +28,8 @@
             <p-tag [severity]="getVisibilitySeverity(script.visibility)" [value]="getVisibilityLabel(script.visibility)"></p-tag>
           </td>
           <td class="text-sm text-[color:var(--p-text-muted-color)]">{{ script.updatedAt | date:'dd.MM.yyyy HH:mm' }}</td>
-          <td class="text-sm text-[color:var(--p-text-muted-color)]">{{ script.lastExecutedAt ? (script.lastExecutedAt | date:'dd.MM.yyyy HH:mm') : 'Never' }}</td>
           <td class="text-center">
-            <div class="flex flex-wrap items-center justify-center gap-2">
+            <div class="flex flex-wrap items-center justify-left gap-2">
               <p-button
                 icon="pi pi-play"
                 severity="success"

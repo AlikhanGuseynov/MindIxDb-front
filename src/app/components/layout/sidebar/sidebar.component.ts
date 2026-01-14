@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {ChangeDetectionStrategy, Component, HostListener, OnInit} from '@angular/core';
 import {RouterLink, RouterLinkActive} from '@angular/router';
-import {NgForOf} from '@angular/common';
+import {NgClass, NgForOf, NgIf} from '@angular/common';
 import {SafeHtmlPipe} from 'primeng/menu';
 import {AvatarModule} from 'primeng/avatar';
 import {ButtonModule} from 'primeng/button';
@@ -19,6 +19,8 @@ interface NavigationItem {
     RouterLink,
     RouterLinkActive,
     NgForOf,
+    NgIf,
+    NgClass,
     SafeHtmlPipe,
     AvatarModule,
     ButtonModule,
@@ -29,7 +31,10 @@ interface NavigationItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true
 })
-export class SidebarComponent {
+export class SidebarComponent implements OnInit {
+  isCollapsed = false;
+  isMobile = false;
+  isMobileOpen = false;
 
   navigationItems: NavigationItem[] = [
     {
@@ -64,5 +69,48 @@ export class SidebarComponent {
     }
   ];
 
+  private readonly mobileBreakpoint = 1024;
+
+  ngOnInit(): void {
+    this.syncViewportState();
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.syncViewportState();
+  }
+
+  toggleCollapsed(): void {
+    this.isCollapsed = !this.isCollapsed;
+  }
+
+  openMobile(): void {
+    this.isMobileOpen = true;
+  }
+
+  closeMobile(): void {
+    this.isMobileOpen = false;
+  }
+
+  handleNavClick(): void {
+    if (this.isMobile) {
+      this.closeMobile();
+    }
+  }
+
+  private syncViewportState(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    const wasMobile = this.isMobile;
+    this.isMobile = window.innerWidth < this.mobileBreakpoint;
+
+    if (this.isMobile) {
+      this.isMobileOpen = false;
+    } else if (wasMobile) {
+      this.isCollapsed = false;
+    }
+  }
 
 }

@@ -1,9 +1,10 @@
 .side-bar-wrapper {
-
+  flex: 0 0 auto;
 }
 
 .other-content {
-  width: calc(100% - 256px);
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .main-content-body {
