@@ -27,6 +27,59 @@ const MyPreset = definePreset(Aura, {
       800: '{blue.800}',
       900: '{blue.900}',
       950: '{blue.950}'
+    },
+    colorScheme: {
+      light: {
+        surface: {
+          0: '#ffffff',
+          50: '{gray.50}',
+          100: '{gray.100}',
+          200: '{gray.200}',
+          300: '{gray.300}',
+          400: '{gray.400}',
+          500: '{gray.500}',
+          600: '{gray.600}',
+          700: '{gray.700}',
+          800: '{gray.800}',
+          900: '{gray.900}',
+          950: '{gray.950}'
+        },
+        primary: {
+          color: '{primary.500}',
+          contrastColor: '#ffffff',
+          hoverColor: '{primary.600}',
+          activeColor: '{primary.700}'
+        },
+        highlight: {
+          background: '{primary.50}',
+          focusBackground: '{primary.100}',
+          color: '{primary.900}',
+          focusColor: '{primary.900}'
+        },
+        formField: {
+          background: '{surface.0}',
+          filledBackground: '{surface.0}',
+          borderColor: '{surface.200}',
+          hoverBorderColor: '{surface.300}',
+          focusBorderColor: '{primary.300}',
+          color: '{surface.900}',
+          placeholderColor: '{surface.400}',
+          shadow: 'none'
+        },
+        text: {
+          color: '{surface.900}',
+          hoverColor: '{surface.900}',
+          mutedColor: '{surface.500}',
+          hoverMutedColor: '{surface.600}'
+        },
+        content: {
+          background: '{surface.0}',
+          hoverBackground: '{surface.100}',
+          borderColor: '{surface.200}',
+          color: '{text.color}',
+          hoverColor: '{text.hover.color}'
+        }
+      }
     }
   }
 });
