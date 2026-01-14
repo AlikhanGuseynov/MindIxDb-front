@@ -1,5 +1,5 @@
-<div class="w-full px-6 py-6 profile-page">
-  <div class="mb-6">
+<div class="w-full profile-page" [ngClass]="embedded ? 'px-0 py-0' : 'px-6 py-6'">
+  <div class="mb-6" *ngIf="!embedded">
     <p class="text-xs font-semibold uppercase tracking-[0.3em] text-[color:var(--p-primary-600)]">Profile</p>
     <h1 class="text-2xl font-semibold text-[color:var(--p-text-color)]">Your account</h1>
     <p class="text-sm text-[color:var(--p-text-muted-color)]">Manage personal details and preferences.</p>
@@ -38,8 +38,8 @@
       <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-6">
         <div class="flex flex-col items-center gap-4">
           <p-avatar
-            [image]="profile.avatarUrl || 'undefined'"
-            [label]="profile.avatarUrl? '' : initials(profile)"
+            [image]="profile.avatarUrl || undefined"
+            [label]="profile.avatarUrl ? '' : initials(profile)"
             size="xlarge"
             shape="circle"
             styleClass="bg-[color:var(--p-primary-500)] text-[color:var(--p-primary-contrast-color)]"

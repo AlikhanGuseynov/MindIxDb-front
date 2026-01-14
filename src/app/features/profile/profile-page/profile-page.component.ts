@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit} from '@angular/core';
+import {ChangeDetectionStrategy, Component, DestroyRef, inject, Input, OnInit} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -40,6 +40,7 @@ interface SelectOption {
 export class ProfilePageComponent implements OnInit {
   private formBuilder = inject(FormBuilder);
   private profileFacade = inject(ProfileFacade);
+  @Input() embedded = false;
   profile$ = this.profileFacade.profile$;
   isLoading$ = this.profileFacade.isLoading$;
   isSaving$ = this.profileFacade.isSaving$;
