@@ -53,6 +53,10 @@ export const routes: Routes = [
         path: 'profile',
         loadComponent: () => import('./features/profile/profile-page/profile-page.component').then(com => com.ProfilePageComponent)
       },
+      {
+        path: 'settings',
+        loadComponent: () => import('./features/settings/settings-page.component').then(com => com.SettingsPageComponent)
+      },
       ...scriptsRoutes
     ]
   }
