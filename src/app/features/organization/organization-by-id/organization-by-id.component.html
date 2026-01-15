@@ -1,11 +1,16 @@
-<div class="w-full min-h-screen bg-[color:var(--p-surface-0)] p-4 md:p-6 space-y-6">
+<div class="w-full min-h-screen bg-[color:var(--p-surface-0)] px-6 py-4 md:px-8 md:py-6 space-y-6">
   <app-organization-by-id-header [organization]="organization()"></app-organization-by-id-header>
 
-  <div class="w-full rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)]">
-    <div *ngIf="projects().length > 0" class="p-4 md:p-5 border-b border-[color:var(--p-content-border-color)]">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 class="text-base font-semibold text-[color:var(--p-text-color)]">Organization projects</h2>
+  <div class="w-full mt-4 rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] overflow-hidden">
+    <div *ngIf="projects().length > 0" class="px-6 py-4 border-b border-[color:var(--p-content-border-color)]">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-semibold text-[color:var(--p-text-color)]">Organization projects</h2>
+            <span class="text-xs font-semibold rounded-full px-2 py-1 bg-[color:var(--p-primary-50)] text-[color:var(--p-primary-700)]">
+              {{ projects().length }}
+            </span>
+          </div>
           <p class="text-sm text-[color:var(--p-text-muted-color)]">Manage active projects in this organization.</p>
         </div>
         <p-button
@@ -13,31 +18,33 @@
           class="w-full sm:w-auto"
           icon="pi pi-plus"
           label="Add project"
-          size="small">
+          size="small"
+          styleClass="p-button-outlined p-button-secondary">
         </p-button>
       </div>
     </div>
 
-    <div *ngIf="projects().length === 0" class="p-8 md:p-12 text-center">
-      <div class="w-full">
-        <div class="w-16 h-16 md:w-20 md:h-20 bg-[color:var(--p-primary-50)] rounded-full flex items-center justify-center mx-auto mb-6">
-          <i class="pi pi-folder-open text-[color:var(--p-primary-600)] text-2xl md:text-3xl"></i>
+    <div *ngIf="projects().length === 0" class="px-6 py-10 md:py-12 text-center">
+      <div class="w-full max-w-md mx-auto">
+        <div class="w-14 h-14 md:w-16 md:h-16 bg-[color:var(--p-primary-50)] rounded-2xl flex items-center justify-center mx-auto mb-5">
+          <i class="pi pi-folder-open text-[color:var(--p-primary-600)] text-2xl"></i>
         </div>
-        <h3 class="text-lg md:text-xl font-semibold text-[color:var(--p-text-color)] mb-3">No projects yet</h3>
-        <p class="text-[color:var(--p-text-muted-color)] mb-6 md:mb-8 leading-relaxed text-sm md:text-base mx-auto w-96">
-          Create your first project to start working with databases, chats, and scripts
+        <h3 class="text-lg font-semibold text-[color:var(--p-text-color)] mb-2">No projects yet</h3>
+        <p class="text-[color:var(--p-text-muted-color)] mb-6 leading-relaxed text-sm">
+          Create your first project to start working with databases, chats, and scripts.
         </p>
         <p-button
           (click)="showCreateProjectDialog()"
           class="w-full sm:w-auto"
           icon="pi pi-plus"
           label="Create first project"
-          size="small">
+          size="small"
+          styleClass="p-button-outlined p-button-secondary">
         </p-button>
       </div>
     </div>
 
-    <div *ngIf="projects().length > 0" class="p-4 md:p-6 overflow-x-auto">
+    <div *ngIf="projects().length > 0" class="px-6 py-5 overflow-x-auto">
       <p-table
         [paginator]="false"
         [tableStyle]="{'min-width': '800px'}"
@@ -45,12 +52,12 @@
         styleClass="p-datatable-sm">
 
         <ng-template pTemplate="header">
-          <tr class="text-xs uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)] bg-[color:var(--p-surface-50)]">
+          <tr class="text-xs text-[color:var(--p-text-muted-color)] bg-[color:var(--p-surface-50)]">
             <th class="text-left py-3 px-3 font-semibold">Name</th>
             <th class="text-left py-3 px-3 font-semibold">Status</th>
             <th class="text-left py-3 px-3 font-semibold">Members</th>
             <th class="text-left py-3 px-3 font-semibold">Statistics</th>
-            <th class="text-center py-3 px-3 font-semibold">Actions</th>
+            <th class="text-right py-3 px-3 font-semibold">Actions</th>
           </tr>
         </ng-template>
 
@@ -101,18 +108,18 @@
                 </div>
               </div>
             </td>
-            <td class="py-3 px-3 text-center">
-              <div class="flex items-center justify-left gap-2">
+            <td class="py-3 px-3 text-right">
+              <div class="flex items-center justify-end gap-2">
                 <p-button
                   [routerLink]="'/organization/' + organization().id + '/project/' + project.id"
                   icon="pi pi-eye"
                   size="small"
-                  styleClass="p-button-text p-button-rounded">
+                  styleClass="p-button-text p-button-rounded p-button-secondary">
                 </p-button>
                 <p-button
                   icon="pi pi-pencil"
                   size="small"
-                  styleClass="p-button-text p-button-rounded">
+                  styleClass="p-button-text p-button-rounded p-button-secondary">
                 </p-button>
                 <p-button
                   (click)="confirmDelete($event, project.id)"
@@ -127,7 +134,7 @@
       </p-table>
     </div>
 
-    <div *ngIf="projects().length > 0" class="p-4 md:p-6 border-t border-[color:var(--p-content-border-color)]">
+    <div *ngIf="projects().length > 0" class="px-6 py-5 border-t border-[color:var(--p-content-border-color)]">
       <h3 class="text-base font-semibold text-[color:var(--p-text-color)] mb-4">Project settings</h3>
 
       <p-accordion styleClass="w-full">
@@ -136,7 +143,7 @@
           [header]="project.name || ''">
 
           <div class="bg-[color:var(--p-surface-0)] p-4 md:p-6 rounded-xl border border-[color:var(--p-content-border-color)]">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
               <div class="bg-[color:var(--p-surface-0)] p-4 rounded-lg border border-[color:var(--p-content-border-color)]">
                 <h4 class="font-semibold text-[color:var(--p-text-color)] mb-3 flex items-center gap-2 text-sm md:text-base">
                   <i class="pi pi-database text-[color:var(--p-primary-600)]"></i>
@@ -180,7 +187,7 @@
                   </div>
                   <div class="flex justify-between">
                     <span class="text-[color:var(--p-text-muted-color)]">Running:</span>
-                    <span class="font-medium text-emerald-600">2</span>
+                    <span class="font-medium text-[color:var(--p-primary-700)]">2</span>
                   </div>
                 </div>
               </div>
@@ -192,13 +199,13 @@
                 icon="pi pi-cog"
                 label="Configure"
                 size="small"
-                styleClass="p-button-outlined w-full sm:w-auto">
+                styleClass="p-button-outlined p-button-secondary w-full sm:w-auto">
               </p-button>
               <p-button
                 icon="pi pi-chart-line"
                 label="Statistics"
                 size="small"
-                styleClass="p-button-outlined w-full sm:w-auto">
+                styleClass="p-button-outlined p-button-secondary w-full sm:w-auto">
               </p-button>
             </div>
           </div>
@@ -225,6 +232,7 @@
         [(ngModel)]="createProjectParams.name"
         [class.border-red-500!]="form.submitted && nameField.invalid"
         [class.border]="true"
+        class="rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] focus:border-[color:var(--p-primary-300)]"
         id="name"
         maxlength="50"
         minlength="3"
@@ -240,6 +248,7 @@
         [(ngModel)]="createProjectParams.description"
         [class.border-red-500!]="form.submitted && descriptionField.invalid"
         [class.border]="true"
+        class="rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] focus:border-[color:var(--p-primary-300)]"
         id="description"
         maxlength="200"
         minlength="3"
@@ -251,8 +260,17 @@
       ></textarea>
     </div>
     <div class="flex justify-end gap-2">
-      <p-button (click)="showCreateDialog.set(false)" label="Cancel" severity="secondary"></p-button>
-      <p-button [loading]="isCreating()" label="Create" type="submit"></p-button>
+      <p-button
+        (click)="showCreateDialog.set(false)"
+        label="Cancel"
+        styleClass="p-button-text p-button-secondary">
+      </p-button>
+      <p-button
+        [loading]="isCreating()"
+        label="Create"
+        type="submit"
+        styleClass="p-button-outlined p-button-secondary">
+      </p-button>
     </div>
   </form>
 </p-dialog>
