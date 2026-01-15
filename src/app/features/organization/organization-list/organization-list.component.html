@@ -121,3 +121,66 @@
     </div>
   </form>
 </p-dialog>
+
+<p-dialog
+  [(visible)]="deleteVisible"
+  [modal]="true"
+  [style]="{ width: '28rem' }"
+  header="Подтвердите удаление организации"
+>
+  <div class="flex flex-col gap-4">
+    <p class="text-sm text-[color:var(--p-text-muted-color)]">
+      Организация: <span class="font-semibold text-[color:var(--p-text-color)]">{{ selectedOrg?.name }}</span>
+    </p>
+    <p class="text-sm text-[color:var(--p-text-muted-color)]">
+      Чтобы удалить организацию, введите ее название точно как в списке.
+    </p>
+    <div class="flex flex-col gap-2">
+      <label class="text-sm font-semibold text-[color:var(--p-text-color)]" for="deleteConfirmName">Название организации</label>
+      <input
+        [(ngModel)]="deleteConfirmName"
+        id="deleteConfirmName"
+        name="deleteConfirmName"
+        pInputText
+        type="text"
+        autocomplete="off"
+      />
+    </div>
+    <div class="flex justify-end gap-2">
+      <p-button (click)="closeDeleteModal()" label="Отмена" severity="secondary"></p-button>
+      <p-button
+        (click)="confirmDelete()"
+        [disabled]="deleteConfirmDisabled"
+        [loading]="deleteLoading"
+        label="Подтвердить удаление"
+      ></p-button>
+    </div>
+  </div>
+</p-dialog>
+
+<p-dialog [(visible)]="renameVisible" [modal]="true" [style]="{ width: '28rem' }" header="Сменить название организации">
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-2">
+      <label class="text-sm font-semibold text-[color:var(--p-text-color)]" for="renameName">Название организации</label>
+      <input
+        [(ngModel)]="renameName"
+        id="renameName"
+        name="renameName"
+        pInputText
+        type="text"
+        autocomplete="off"
+      />
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button (click)="closeRenameModal()" label="Отмена" severity="secondary"></p-button>
+      <p-button
+        (click)="saveRename()"
+        [disabled]="renameSaveDisabled"
+        [loading]="renameLoading"
+        label="Сохранить"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
