@@ -11,9 +11,10 @@
   display: flex;
   flex-wrap: nowrap;
   justify-content: space-between;
+  height: 100vh;
 }
 
 .router-outlet-wrapper {
-  height: calc(100vh - 69px);
+  height: calc(100vh - 53px);
   overflow-y: auto;
 }

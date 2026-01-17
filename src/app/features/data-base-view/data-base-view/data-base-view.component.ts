@@ -77,6 +77,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
       .pipe(
         take(1),
         tap((res: TableSchema[]) => {
+          res = res.slice(0, 4)
           this.editor = this.drawFlowService.initDrawFlow(this.drawflowContainer.nativeElement)
           this.drawFlowService.import(res)
         })

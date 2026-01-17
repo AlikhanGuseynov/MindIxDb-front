@@ -1,13 +1,19 @@
 .drawflow {
   position: relative;
   overflow: hidden;
-  background-color: #f0f0f0;
+  background-color: #ffffff;
+  background-image: radial-gradient(circle, #dfe5ed 1px, transparent 1px);
+  background-size: 25px 25px;
 }
 
 .drawflow .drawflow-node {
   position: absolute; // ❗ обязательно
   cursor: move;
   user-select: none;
+}
+
+.drawflow-main-content {
+  height: calc(100vh - 53px);
 }
 
 ::ng-deep {
@@ -20,25 +26,38 @@
     .table-node {
       border: 1px solid transparent;
       padding: 0;
+      border-radius: 20px;
       background: transparent;
       width: auto;
 
+      .node-custom-inner {
+        transition: all 200ms linear;
+
+      }
+
       &.selected {
         background-color: transparent;
+        .node-custom-inner {
+          border-color: var(--p-primary-400) !important;
+
+          -webkit-box-shadow: 0 0 30px -5px var(--color-blue-100);
+          -moz-box-shadow: 0 0 30px -5px var(--color-blue-100);
+          box-shadow: 0 0 30px -5px var(--color-blue-100);
+        }
       }
 
       .input, .output {
         border-radius: 0 !important;
         width: 2px;
-        border: 2px solid transparent;
+        border: 1px solid transparent;
         background: var(--color-blue-500);
         box-sizing: border-box;
       }
       .input {
-        left: -1px;
+        left: -2px;
       }
       .output {
-        right: 1px;
+        right: 0px;
       }
     }
   }

@@ -1,6 +1,6 @@
-<div class="w-full bg-gray-50 p-4 data-base-view">
+<div class="w-full bg-gray-50 data-base-view">
   <!-- Header -->
-  <div class="flex justify-end items-center rounded-xl mb-3">
+  <div *ngIf="false" class="flex justify-end items-center rounded-xl mb-3">
     <div class="flex gap-2 flex-wrap">
       <p-button
         (onClick)="saveWorkflow()"
@@ -27,11 +27,11 @@
   </div>
 
   <!-- Main Content -->
-  <div class="flex gap-4 h-[82vh]">
+  <div class="flex gap-4 drawflow-main-content">
     <!-- Workflow Canvas -->
     <div class="flex-1">
       <div
-        class="w-full h-full bg-white border border-blue-100 rounded-xl overflow-hidden relative">
+        class="w-full h-full bg-white border border-none overflow-hidden relative">
         <div #drawflowContainer id="drawflow" class="drawflow"  style="height: 100vh; width: 100%;"></div>
       </div>
     </div>

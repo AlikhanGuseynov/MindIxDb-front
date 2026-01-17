@@ -169,15 +169,15 @@ export class DrawFlowService {
 
   generateNodeUi(table: TableSchema) {
     const rows = table.columns.map(col => `
-    <div class="flex items-center justify-between px-3 py-1 border-b border-gray-200">
+    <div class="flex items-center justify-between px-3 py-1 border-none">
       <div class="truncate text-gray-800">${col.name}</div>
       <div class="text-gray-500 text-xs">${col.type}</div>
     </div>
   `).join('');
 
     return `
-    <div class="w-[250px] rounded-lg border border-primary-300 bg-white shadow-sm text-sm text-gray-800 font-medium overflow-hidden">
-      <div class="flex items-center justify-between px-3 py-2 border-b border-gray-200">
+    <div class="w-[250px] node-custom-inner rounded-lg border border-gray-300 bg-white shadow-sm text-sm text-gray-800 font-medium overflow-hidden">
+      <div class="flex items-center justify-between px-3 py-2 border-none">
         <span class="truncate font-semibold text-sm"><b>${table.name}</b></span>
         <span class="text-xs text-gray-500">${table.columns.length} полей</span>
       </div>
