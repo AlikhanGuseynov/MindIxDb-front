@@ -33,6 +33,7 @@ import {DatabaseTypeEnum} from '@shared/enums/database-type.enum';
 import {DatabaseRes} from '@api/data-base/models/database.res';
 import {ChatService} from '@api/chat/chat.service';
 import {ProjectScriptsPageComponent} from '../../scripts/pages/project-scripts-page/project-scripts-page.component';
+import {CreateProjectReq} from '@api/project/models/create-project.req';
 
 @Component({
   selector: 'app-project-by-id',
@@ -81,6 +82,7 @@ export class ProjectByIdComponent implements OnInit {
   tableOptions = computed(() => {
     return this.tables().map(table => ({
       label: table.name,
+      value: table.id
     }));
   });
   stateOptions: any[] = [
@@ -92,7 +94,10 @@ export class ProjectByIdComponent implements OnInit {
   value: string = 'data-base';
 
   showDbDialog = signal(false);
+  showEditProjectDialog = signal(false);
+  updateProjectLoading = signal(false);
   createDatabaseParams = new CreateDatabaseReq();
+  editProjectParams = new CreateProjectReq();
 
   dbTypes = [
     {label: 'PostgreSQL', value: DatabaseTypeEnum.PostgreSql},
@@ -146,6 +151,20 @@ export class ProjectByIdComponent implements OnInit {
 
   toggleAddDatabaseDialog() {
     this.showDbDialog.update(v => !v);
+  }
+
+  openEditProjectDialog() {
+    const currentProject = this.project();
+    this.editProjectParams = {
+      name: currentProject.name,
+      description: currentProject.description,
+      organizationHash: currentProject.organizationId
+    };
+    this.showEditProjectDialog.set(true);
+  }
+
+  hideEditProjectDialog() {
+    this.showEditProjectDialog.set(false);
   }
 
   hideScriptDialog() {
@@ -233,6 +252,39 @@ export class ProjectByIdComponent implements OnInit {
         finalize(() => this.connectionLoading.set(false))
       )
       .subscribe()
+  }
+
+  updateProjectInfo() {
+    const projectId = this.project().id;
+    if (!projectId) return;
+    this.updateProjectLoading.set(true);
+    this.projectService.update(projectId, this.editProjectParams)
+      .pipe(
+        take(1),
+        tap((res: ProjectRes) => {
+          this.project.update(prev => ({
+            ...prev,
+            name: this.editProjectParams.name,
+            description: this.editProjectParams.description,
+          }));
+          this.hideEditProjectDialog();
+          this.messageService().add({
+            severity: 'success',
+            summary: 'Saved',
+            detail: 'Project details updated.'
+          });
+        }),
+        finalize(() => this.updateProjectLoading.set(false))
+      )
+      .subscribe({
+        error: () => {
+          this.messageService().add({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Unable to update project details.'
+          });
+        }
+      });
   }
 
   loadProjectData(projectId: string) {

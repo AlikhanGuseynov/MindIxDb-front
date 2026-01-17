@@ -21,7 +21,8 @@
         icon="pi pi-pencil"
         label="Edit"
         severity="primary"
-        size="small">
+        size="small"
+        (onClick)="openEditProjectDialog()">
       </p-button>
     </div>
   </div>
@@ -417,6 +418,62 @@
         </div>
       </div>
     </form>
+  </p-dialog>
+
+  <p-dialog
+    [(visible)]="showEditProjectDialog"
+    [closable]="true"
+    [modal]="true"
+    [style]="{width: '36vw', maxWidth: '560px'}"
+    header="Edit project">
+    <div class="flex flex-col gap-4 p-1">
+      <div>
+        <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="projectName">
+          Project name
+        </label>
+        <input
+          [(ngModel)]="editProjectParams.name"
+          [ngModelOptions]="{standalone: true}"
+          class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] focus:border-[color:var(--p-primary-300)]"
+          id="projectName"
+          maxlength="80"
+          pInputText
+          placeholder="Enter project name">
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-1" for="projectDescription">
+          Description
+        </label>
+        <textarea
+          [(ngModel)]="editProjectParams.description"
+          [ngModelOptions]="{standalone: true}"
+          [rows]="4"
+          class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] focus:border-[color:var(--p-primary-300)]"
+          id="projectDescription"
+          pInputTextarea
+          placeholder="Describe the project"></textarea>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="flex gap-2 justify-end">
+        <p-button
+          (onClick)="hideEditProjectDialog()"
+          label="Cancel"
+          severity="secondary"
+          size="small">
+        </p-button>
+        <p-button
+          (onClick)="updateProjectInfo()"
+          [loading]="updateProjectLoading()"
+          [disabled]="!editProjectParams.name"
+          label="Save"
+          severity="primary"
+          size="small">
+        </p-button>
+      </div>
+    </ng-template>
   </p-dialog>
 
   <p-toast></p-toast>
