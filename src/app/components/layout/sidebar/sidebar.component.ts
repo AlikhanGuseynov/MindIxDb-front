@@ -16,6 +16,8 @@ interface NavigationItem {
   active?: boolean;
 }
 
+const SIDEBAR_COLLAPSED_KEY = 'sidebarCollapsed';
+
 @Component({
   selector: 'app-sidebar',
   imports: [
@@ -85,6 +87,7 @@ export class SidebarComponent implements OnInit {
   constructor(private authService: AuthService) {}
 
   ngOnInit(): void {
+    this.syncSidebarState();
     this.syncViewportState();
   }
 
@@ -95,6 +98,7 @@ export class SidebarComponent implements OnInit {
 
   toggleCollapsed(): void {
     this.isCollapsed = !this.isCollapsed;
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(this.isCollapsed));
   }
 
   openMobile(): void {
@@ -115,6 +119,11 @@ export class SidebarComponent implements OnInit {
     this.authService.logout();
   }
 
+  private syncSidebarState(): void {
+    const storedState = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
+    this.isCollapsed = storedState ? storedState === 'true' : false;
+  }
+
   private syncViewportState(): void {
     if (typeof window === 'undefined') {
       return;
@@ -126,7 +135,7 @@ export class SidebarComponent implements OnInit {
     if (this.isMobile) {
       this.isMobileOpen = false;
     } else if (wasMobile) {
-      this.isCollapsed = false;
+      this.syncSidebarState();
     }
   }
 
