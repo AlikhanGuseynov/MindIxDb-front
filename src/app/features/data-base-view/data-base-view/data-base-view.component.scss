@@ -25,12 +25,16 @@
       .input, .output {
         background-color: oklch(96.8% .007 247.896);
         border-color: oklch(86.9% .022 252.894);
+        border-radius: 0 !important;
+        width: 2px;
+        border: 1px solid var(--color-blue-600);
+        background: var(--color-blue-600);
       }
       .input {
-        left: -10px;
+        left: -1px;
       }
       .output {
-        right: 10px;
+        right: 1px;
       }
     }
   }

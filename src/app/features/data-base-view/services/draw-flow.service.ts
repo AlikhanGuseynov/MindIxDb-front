@@ -13,7 +13,6 @@ export class DrawFlowService {
   }
 
   initDrawFlow(nativeElement: HTMLDivElement): Drawflow {
-    console.log(nativeElement)
     this.editor = new Drawflow(nativeElement);
     this.editor.start();
     return this.editor;
@@ -21,7 +20,6 @@ export class DrawFlowService {
 
   import(tables: TableSchema[]) {
     const a = this.convertTablesToDrawflow(tables);
-    console.log(a)
     this.editor.import(a);
   }
 
