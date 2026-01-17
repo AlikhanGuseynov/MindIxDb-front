@@ -14,6 +14,9 @@ export class DrawFlowService {
 
   initDrawFlow(nativeElement: HTMLDivElement): Drawflow {
     this.editor = new Drawflow(nativeElement);
+    this.editor.reroute = true;
+    this.editor.reroute_fix_curvature = true;
+    this.editor.force_first_input = false;
     this.editor.start();
     return this.editor;
   }
@@ -38,20 +41,54 @@ export class DrawFlowService {
     const tableIdMap = new Map<number, number>();
     tables.forEach((tbl, i) => tableIdMap.set(tbl.id, i + 1));
 
-    // 2) первый проход — создаём ноды с пустыми inputs/outputs
+    // 2) Создаём маппинги для input/output портов (колонка → номер порта)
+    const nodeInputMaps = new Map<number, Map<string, number>>();  // nodeId → (colName → inputNumber)
+    const nodeOutputMaps = new Map<number, Map<string, number>>(); // nodeId → (colName → outputNumber)
+
+    // 3) первый проход — создаём ноды с inputs/outputs в формате input_1, output_1
     tables.forEach((table, i) => {
       const nodeId = i + 1;
       const inputs: Record<string, { connections: any[] }> = {};
       const outputs: Record<string, { connections: any[] }> = {};
 
+      const inputMap = new Map<string, number>();
+      const outputMap = new Map<string, number>();
+
+      let inputCounter = 1;
+      let outputCounter = 1;
+
+      // Добавляем input для каждой FK-колонки
       for (const col of table.columns) {
         if (col.isForeignKey && col.referenceTableId != null) {
-          inputs[col.name] = {connections: []};
-        }
-        if (col.isPrimaryKey) {
-          outputs[col.name] = {connections: []};
+          const inputKey = `input_${inputCounter}`;
+          inputs[inputKey] = {connections: []};
+          inputMap.set(col.name, inputCounter);
+          inputCounter++;
         }
       }
+
+      // Добавляем output для каждой PK-колонки
+      for (const col of table.columns) {
+        if (col.isPrimaryKey) {
+          const outputKey = `output_${outputCounter}`;
+          outputs[outputKey] = {connections: []};
+          outputMap.set(col.name, outputCounter);
+          outputCounter++;
+        }
+      }
+
+      // Если нет inputs, добавляем один по умолчанию для возможности соединения
+      if (Object.keys(inputs).length === 0) {
+        inputs['input_1'] = {connections: []};
+      }
+
+      // Если нет outputs, добавляем один по умолчанию для возможности соединения
+      if (Object.keys(outputs).length === 0) {
+        outputs['output_1'] = {connections: []};
+      }
+
+      nodeInputMaps.set(nodeId, inputMap);
+      nodeOutputMaps.set(nodeId, outputMap);
 
       drawflow.drawflow.Home.data[nodeId] = {
         id: nodeId,
@@ -71,10 +108,11 @@ export class DrawFlowService {
       };
     });
 
-    // 3) второй проход — заполняем connections
+    // 4) второй проход — заполняем connections
     tables.forEach((table, i) => {
       const srcNodeId = i + 1;
       const srcNode = drawflow.drawflow.Home.data[srcNodeId];
+      const srcInputMap = nodeInputMaps.get(srcNodeId)!;
 
       for (const col of table.columns) {
         if (!(col.isForeignKey && col.referenceTableId != null && col.referenceColumnId != null)) {
@@ -87,6 +125,7 @@ export class DrawFlowService {
         }
         const tgtNode = drawflow.drawflow.Home.data[tgtNodeId];
         const tgtTable = tables.find(t => t.id === col.referenceTableId)!;
+        const tgtOutputMap = nodeOutputMaps.get(tgtNodeId)!;
 
         // 1-based → 0-based fallback
         let refIdx = col.referenceColumnId as number;
@@ -99,27 +138,30 @@ export class DrawFlowService {
           continue;
         }
 
-        const outputKey = refCol.name;
-        const inputKey = col.name;
+        const outputNum = tgtOutputMap.get(refCol.name);
+        const inputNum = srcInputMap.get(col.name);
 
-        // проверяем, что в узле есть нужные поля
-        if (!tgtNode.outputs?.[outputKey]) {
-          console.warn(`outputs['${outputKey}'] отсутствует в ноде ${tgtNodeId}`);
-        } else {
-          tgtNode.outputs[outputKey].connections.push({
-            node: srcNodeId,
-            input: inputKey
-          });
+        if (outputNum == null) {
+          console.warn(`output для '${refCol.name}' отсутствует в ноде ${tgtNodeId}`);
+          continue;
+        }
+        if (inputNum == null) {
+          console.warn(`input для '${col.name}' отсутствует в ноде ${srcNodeId}`);
+          continue;
         }
 
-        if (!srcNode.inputs?.[inputKey]) {
-          console.warn(`inputs['${inputKey}'] отсутствует в ноде ${srcNodeId}`);
-        } else {
-          srcNode.inputs[inputKey].connections.push({
-            node: tgtNodeId,
-            output: outputKey
-          });
-        }
+        const outputKey = `output_${outputNum}`;
+        const inputKey = `input_${inputNum}`;
+
+        tgtNode.outputs[outputKey].connections.push({
+          node: String(srcNodeId),
+          input: inputKey
+        });
+
+        srcNode.inputs[inputKey].connections.push({
+          node: String(tgtNodeId),
+          output: outputKey
+        });
       }
     });
     return drawflow;
@@ -133,26 +175,15 @@ export class DrawFlowService {
     </div>
   `).join('');
 
-    const inputsHtml = table.columns
-      .filter(c => c.isForeignKey)
-      .map(c => `<div class="drawflow-input port" data-input="${c.name}" style="left:-6px;"></div>`)
-      .join('');
-    const outputsHtml = table.columns
-      .filter(c => c.isPrimaryKey)
-      .map(c => `<div class="drawflow-output port" data-output="${c.name}" style="right:-6px;"></div>`)
-      .join('');
-
     return `
-    <div class="w-[250px] rounded-lg border border-gray-300 bg-white shadow-sm text-sm text-gray-800 font-medium overflow-hidden relative">
-      <div class="flex items-center justify-between bg-gray-50 px-3 py-2 border-b border-gray-200">
-        <span class="truncate font-semibold text-sm">${table.name}</span>
+    <div class="w-[250px] rounded-lg border border-primary-300 bg-white shadow-sm text-sm text-gray-800 font-medium overflow-hidden">
+      <div class="flex items-center justify-between px-3 py-2 border-b border-gray-200">
+        <span class="truncate font-semibold text-sm"><b>${table.name}</b></span>
         <span class="text-xs text-gray-500">${table.columns.length} полей</span>
       </div>
       <div class="divide-y divide-gray-200 text-xs">
         ${rows}
       </div>
-      ${inputsHtml}
-      ${outputsHtml}
     </div>
   `;
   }
