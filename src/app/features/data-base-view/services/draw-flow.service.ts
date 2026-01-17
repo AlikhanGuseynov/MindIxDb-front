@@ -179,7 +179,10 @@ export class DrawFlowService {
     <div class="w-[250px] node-custom-inner rounded-lg border border-gray-300 bg-white shadow-sm text-sm text-gray-800 font-medium overflow-hidden">
       <div class="flex items-center justify-between px-3 py-2 border-none">
         <span class="truncate font-semibold text-sm"><b>${table.name}</b></span>
-        <span class="text-xs text-gray-500">${table.columns.length} полей</span>
+        <span class="text-xs text-gray-500">
+        <b>${table.columns.length}</b>
+        <i class="pi pi-database" style="font-size: 10px"></i>
+        </span>
       </div>
       <div class="divide-y divide-gray-200 text-xs">
         ${rows}

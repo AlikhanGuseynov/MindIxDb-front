@@ -38,7 +38,7 @@
       &.selected {
         background-color: transparent;
         .node-custom-inner {
-          border-color: var(--p-primary-400) !important;
+          //border-color: var(--p-primary-400) !important;
 
           -webkit-box-shadow: 0 0 30px -5px var(--color-blue-100);
           -moz-box-shadow: 0 0 30px -5px var(--color-blue-100);
@@ -57,7 +57,7 @@
         left: -2px;
       }
       .output {
-        right: 0px;
+        right: 0;
       }
     }
   }
