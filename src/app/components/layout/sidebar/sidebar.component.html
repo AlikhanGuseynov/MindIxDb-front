@@ -14,7 +14,7 @@
 ></div>
 
 <aside
-  class="sidebar fixed inset-y-0 left-0 z-30 h-full border-r border-gray-300 bg-white transition-all duration-200 ease-out lg:static lg:translate-x-0"
+  class="fixed inset-y-0 left-0 z-30 h-full border-r border-gray-300 bg-white transition-all duration-200 ease-out lg:static lg:translate-x-0"
   [ngClass]="{
     'w-64': isMobile || !isCollapsed,
     'w-20': !isMobile && isCollapsed,
@@ -84,7 +84,7 @@
       </div>
     </nav>
 
-    <div class="border-t border-gray-100 pt-4">
+    <div class="border-t border-gray-300 pt-4">
       <div
         class="flex items-center gap-3"
         [ngClass]="{'justify-center': !isMobile && isCollapsed}"
