@@ -12,6 +12,7 @@ import {ShareSavedScriptReq} from '@api/saved-scripts/models/share-saved-script.
 import {ShareSavedScriptRes} from '@api/saved-scripts/models/share-saved-script.res';
 import {SearchSavedScriptsRes} from '@api/saved-scripts/models/search-saved-scripts.res';
 import {GetScriptsOverviewRes} from '@api/saved-scripts/models/get-scripts-overview.res';
+import {ScriptSummaryRes} from '@api/saved-scripts/models/script-summary.res';
 
 @Injectable({
   providedIn: 'root'
@@ -55,7 +56,7 @@ export class SavedScriptsService {
     return this._http.get<SearchSavedScriptsRes>(`${this.getBaseUrl(projectId)}/search`, {params});
   }
 
-  getOverview(query?: string, projectId?: string, limitPerProject?: number): Observable<GetScriptsOverviewRes> {
+  getOverview(query?: string, projectId?: string, limitPerProject?: number): Observable<ScriptSummaryRes[]> {
     let params = new HttpParams();
     if (query !== undefined) {
       params = params.set('query', query);
@@ -66,7 +67,7 @@ export class SavedScriptsService {
     if (limitPerProject !== undefined) {
       params = params.set('limitPerProject', limitPerProject);
     }
-    return this._http.get<GetScriptsOverviewRes>(`${this.appConfig.baseUrl}/api/scripts/overview`, {params});
+    return this._http.get<ScriptSummaryRes[]>(`${this.appConfig.baseUrl}/api/scripts/overview`, {params});
   }
 
   private getBaseUrl(projectId: string): string {

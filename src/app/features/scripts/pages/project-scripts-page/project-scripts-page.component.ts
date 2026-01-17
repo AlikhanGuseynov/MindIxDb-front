@@ -27,6 +27,7 @@ import {GetScriptsOverviewRes} from '@api/saved-scripts/models/get-scripts-overv
 import {CreateSavedScriptRes} from '@api/saved-scripts/models/create-saved-script.res';
 import {RunSavedScriptRes} from '@api/saved-scripts/models/run-saved-script.res';
 import {ShareSavedScriptRes} from '@api/saved-scripts/models/share-saved-script.res';
+import {ScriptTableComponent} from '../../components/script-table/script-table.component';
 
 @Component({
   selector: 'app-project-scripts-page',
@@ -39,12 +40,12 @@ import {ShareSavedScriptRes} from '@api/saved-scripts/models/share-saved-script.
     ButtonModule,
     AutoCompleteModule,
     SkeletonModule,
-    ScriptsProjectGroupComponent,
     ScriptDetailsDrawerComponent,
     ScriptCreateModalComponent,
     ScriptEditModalComponent,
     ScriptShareModalComponent,
-    ScriptRunResultComponent
+    ScriptRunResultComponent,
+    ScriptTableComponent
   ],
   templateUrl: './project-scripts-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -61,7 +62,7 @@ export class ProjectScriptsPageComponent implements OnInit, OnDestroy {
   quickSearchResults = signal<SavedScriptSearchItemRes[]>([]);
   quickSearchLoading = signal(false);
 
-  overview$!: Observable<GetScriptsOverviewRes>;
+  overview$!: Observable<ScriptSummaryRes[]>;
   loading$!: Observable<boolean>;
   details$!: Observable<CreateSavedScriptRes | null>;
   detailsLoading$!: Observable<boolean>;
@@ -129,25 +130,27 @@ export class ProjectScriptsPageComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  handleView(event: ScriptActionEvent): void {
-    if (!event.script.id) {
+  handleView(script: ScriptSummaryRes): void {
+    if (!script.id) {
       return;
     }
-    this.activeScriptId.set(event.script.id);
+    this.activeProjectId.set(script.projectId);
+    this.activeScriptId.set(script.id);
     this.detailsVisible.set(true);
-    this.facade.loadScriptDetails(event.projectId, event.script.id)
+    this.facade.loadScriptDetails(script.projectId, script.id)
       .pipe(take(1))
       .subscribe({
         error: (error) => this.showError(error, 'Unable to load script details.')
       });
   }
 
-  handleEdit(event: ScriptActionEvent): void {
-    if (!event.script.id) {
+  handleEdit(script: ScriptSummaryRes): void {
+    if (!script.id) {
       return;
     }
-    this.activeScriptId.set(event.script.id);
-    this.facade.loadScriptDetails(event.projectId, event.script.id)
+    this.activeProjectId.set(script.projectId);
+    this.activeScriptId.set(script.id);
+    this.facade.loadScriptDetails(script.projectId, script.id)
       .pipe(take(1))
       .subscribe({
         next: (res) => {
@@ -158,12 +161,13 @@ export class ProjectScriptsPageComponent implements OnInit, OnDestroy {
       });
   }
 
-  handleShare(event: ScriptActionEvent): void {
-    if (!event.script.id) {
+  handleShare(script: ScriptSummaryRes): void {
+    if (!script.id) {
       return;
     }
-    this.activeScriptId.set(event.script.id);
-    this.facade.loadScriptDetails(event.projectId, event.script.id)
+    this.activeProjectId.set(script.projectId);
+    this.activeScriptId.set(script.id);
+    this.facade.loadScriptDetails(script.projectId, script.id)
       .pipe(take(1))
       .subscribe({
         next: (res) => {
@@ -174,12 +178,12 @@ export class ProjectScriptsPageComponent implements OnInit, OnDestroy {
       });
   }
 
-  handleRun(event: ScriptActionEvent): void {
-    if (!event.script.id) {
+  handleRun(script: ScriptSummaryRes): void {
+    if (!script.id) {
       return;
     }
     this.actionLoading.set(true);
-    this.facade.runScript(event.projectId, event.script.id)
+    this.facade.runScript(script.projectId, script.id)
       .pipe(take(1))
       .subscribe({
         next: () => {
@@ -193,16 +197,16 @@ export class ProjectScriptsPageComponent implements OnInit, OnDestroy {
       });
   }
 
-  handleCopy(event: ScriptActionEvent): void {
-    if (!event.script.id) {
+  handleCopy(script: ScriptSummaryRes): void {
+    if (!script.id) {
       return;
     }
     const current = this.facade.selectedScript$.value;
-    if (current && current.id === event.script.id && current.sqlText) {
+    if (current && current.id === script.id && current.sqlText) {
       this.copyToClipboard(current.sqlText);
       return;
     }
-    this.facade.loadScriptDetails(event.projectId, event.script.id)
+    this.facade.loadScriptDetails(script.projectId, script.id)
       .pipe(take(1))
       .subscribe({
         next: (res) => {
@@ -373,13 +377,6 @@ export class ProjectScriptsPageComponent implements OnInit, OnDestroy {
       });
   }
 
-  selectQuickResult(event: {value: SavedScriptSearchItemRes}): void {
-    const projectId = this.projectId();
-    if (!projectId || !event?.value?.id) {
-      return;
-    }
-    this.handleView({projectId, script: event.value as ScriptSummaryRes});
-  }
 
   private copyToClipboard(text: string): void {
     if (navigator?.clipboard?.writeText) {

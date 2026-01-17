@@ -41,7 +41,7 @@
         <ng-container *ngIf="(overview$ | async) as overview; else overviewMeta">
           <div class="mt-3 flex flex-wrap gap-2 text-xs text-[color:var(--p-text-muted-color)]">
             <span class="rounded-lg border border-[color:var(--p-content-border-color)] px-3 py-1">
-              Projects: {{ overview.projects?.length || 0 }}
+              Projects: {{ overview?.length || 0 }}
             </span>
             <span class="rounded-lg border border-[color:var(--p-content-border-color)] px-3 py-1">Shared scripts visible</span>
           </div>
@@ -67,7 +67,7 @@
 
     <ng-template #overviewContent>
       <ng-container *ngIf="(overview$ | async) as overview">
-        <div *ngIf="(overview.projects?.length || 0) === 0"
+        <div *ngIf="(overview?.length || 0) === 0"
              class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-8 text-center">
           <div
             class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-[color:var(--p-content-border-color)] text-[color:var(--p-primary-color)]">
@@ -77,32 +77,21 @@
           <p class="text-sm text-[color:var(--p-text-muted-color)]">Create a script to get started.</p>
         </div>
 
-        <p-accordion *ngIf="(overview.projects?.length || 0) > 0" [multiple]="true" class="space-y-4">
-          <p-accordionTab *ngFor="let group of overview.projects">
-            <ng-template pTemplate="header">
-              <div class="flex flex-wrap items-center gap-3">
-                <span
-                  class="text-base font-semibold text-[color:var(--p-text-color)]">{{ group.project?.name || 'Project' }}</span>
-                <span class="text-xs text-[color:var(--p-text-muted-color)]">
-                  {{ group.counts?.createdByMe || 0 }} created | {{ group.counts?.sharedWithMe || 0 }}
-                  shared | {{ group.counts?.projectWide || 0 }} project-wide
-                </span>
-              </div>
-            </ng-template>
-            <div class="pt-4">
-              <app-scripts-project-group
-                (copy)="handleCopy($event)"
-                (edit)="handleEdit($event)"
-                (run)="handleRun($event)"
-                (share)="handleShare($event)"
-                (view)="handleView($event)"
-                [actionsDisabled]="((runLoading$ | async) || false) || actionLoading()"
-                [projectGroup]="group"
-                [showHeader]="false">
-              </app-scripts-project-group>
-            </div>
-          </p-accordionTab>
-        </p-accordion>
+        <ng-container *ngIf="(overview?.length || 0) > 0">
+          <app-script-table
+            [scripts]="overview || []"
+            emptyMessage="No personal scripts yet."
+            (copy)="handleCopy($event)"
+            (edit)="handleEdit($event)"
+            (run)="handleRun($event)"
+            (share)="handleShare($event)"
+            (view)="handleView($event)"
+          >
+          </app-script-table>
+        </ng-container>
+
+
+
       </ng-container>
     </ng-template>
   </div>
@@ -120,14 +109,14 @@
   [visible]="detailsVisible()">
 </app-script-details-drawer>
 
-<app-script-create-modal
-  (close)="createVisible.set(false)"
-  (submitForm)="createScript($event)"
-  [allowProjectSelect]="true"
-  [loading]="createLoading()"
-  [projectOptions]="projectOptions((overview$ | async)?.projects || [])"
-  [visible]="createVisible()">
-</app-script-create-modal>
+<!--<app-script-create-modal-->
+<!--  (close)="createVisible.set(false)"-->
+<!--  (submitForm)="createScript($event)"-->
+<!--  [allowProjectSelect]="true"-->
+<!--  [loading]="createLoading()"-->
+<!--  [projectOptions]="projectOptions((overview$ | async)?.projects || [])"-->
+<!--  [visible]="createVisible()">-->
+<!--</app-script-create-modal>-->
 
 <app-script-edit-modal
   (close)="editVisible.set(false)"

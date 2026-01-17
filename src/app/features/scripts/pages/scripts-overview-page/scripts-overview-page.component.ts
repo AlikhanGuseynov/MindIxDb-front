@@ -10,7 +10,6 @@ import {SkeletonModule} from 'primeng/skeleton';
 import {MessageService} from 'primeng/api';
 
 import {ScriptsFacade} from '../../store/scripts.facade';
-import {ScriptsProjectGroupComponent, ScriptActionEvent} from '../../components/scripts-project-group/scripts-project-group.component';
 import {ScriptDetailsDrawerComponent} from '../../components/script-details-drawer/script-details-drawer.component';
 import {ScriptCreateModalComponent} from '../../components/script-create-modal/script-create-modal.component';
 import {ScriptEditModalComponent} from '../../components/script-edit-modal/script-edit-modal.component';
@@ -21,10 +20,11 @@ import {CreateSavedScriptReq} from '@api/saved-scripts/models/create-saved-scrip
 import {UpdateSavedScriptReq} from '@api/saved-scripts/models/update-saved-script.req';
 import {SavedScriptVisibilityEnum} from '@shared/enums/saved-script-visibility.enum';
 import {ShareSavedScriptReq} from '@api/saved-scripts/models/share-saved-script.req';
-import {GetScriptsOverviewRes} from '@api/saved-scripts/models/get-scripts-overview.res';
 import {CreateSavedScriptRes} from '@api/saved-scripts/models/create-saved-script.res';
 import {RunSavedScriptRes} from '@api/saved-scripts/models/run-saved-script.res';
 import {ShareSavedScriptRes} from '@api/saved-scripts/models/share-saved-script.res';
+import {ScriptSummaryRes} from '@api/saved-scripts/models/script-summary.res';
+import {ScriptTableComponent} from '../../components/script-table/script-table.component';
 
 @Component({
   selector: 'app-scripts-overview-page',
@@ -37,12 +37,11 @@ import {ShareSavedScriptRes} from '@api/saved-scripts/models/share-saved-script.
     ButtonModule,
     AccordionModule,
     SkeletonModule,
-    ScriptsProjectGroupComponent,
     ScriptDetailsDrawerComponent,
-    ScriptCreateModalComponent,
     ScriptEditModalComponent,
     ScriptShareModalComponent,
-    ScriptRunResultComponent
+    ScriptRunResultComponent,
+    ScriptTableComponent
   ],
   templateUrl: './scripts-overview-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -53,7 +52,7 @@ export class ScriptsOverviewPageComponent implements OnInit, OnDestroy {
   searchControl = new FormControl('', {nonNullable: true});
   limitControl = new FormControl(25, {nonNullable: true});
 
-  overview$!: Observable<GetScriptsOverviewRes>;
+  overview$!: Observable<ScriptSummaryRes[]>;
   loading$!: Observable<boolean>;
   details$!: Observable<CreateSavedScriptRes | null>;
   detailsLoading$!: Observable<boolean>;
@@ -121,27 +120,27 @@ export class ScriptsOverviewPageComponent implements OnInit, OnDestroy {
       .filter((option) => option.value);
   }
 
-  handleView(event: ScriptActionEvent): void {
-    if (!event.script.id) {
+  handleView(script: ScriptSummaryRes): void {
+    if (!script.id) {
       return;
     }
-    this.activeProjectId.set(event.projectId);
-    this.activeScriptId.set(event.script.id);
+    this.activeProjectId.set(script.projectId);
+    this.activeScriptId.set(script.id);
     this.detailsVisible.set(true);
-    this.facade.loadScriptDetails(event.projectId, event.script.id)
+    this.facade.loadScriptDetails(script.projectId, script.id)
       .pipe(take(1))
       .subscribe({
         error: (error) => this.showError(error, 'Unable to load script details.')
       });
   }
 
-  handleEdit(event: ScriptActionEvent): void {
-    if (!event.script.id) {
+  handleEdit(script: ScriptSummaryRes): void {
+    if (!script.id) {
       return;
     }
-    this.activeProjectId.set(event.projectId);
-    this.activeScriptId.set(event.script.id);
-    this.facade.loadScriptDetails(event.projectId, event.script.id)
+    this.activeProjectId.set(script.projectId);
+    this.activeScriptId.set(script.id);
+    this.facade.loadScriptDetails(script.projectId, script.id)
       .pipe(take(1))
       .subscribe({
         next: (res) => {
@@ -152,13 +151,13 @@ export class ScriptsOverviewPageComponent implements OnInit, OnDestroy {
       });
   }
 
-  handleShare(event: ScriptActionEvent): void {
-    if (!event.script.id) {
+  handleShare(script: ScriptSummaryRes): void {
+    if (!script.id) {
       return;
     }
-    this.activeProjectId.set(event.projectId);
-    this.activeScriptId.set(event.script.id);
-    this.facade.loadScriptDetails(event.projectId, event.script.id)
+    this.activeProjectId.set(script.projectId);
+    this.activeScriptId.set(script.id);
+    this.facade.loadScriptDetails(script.projectId, script.id)
       .pipe(take(1))
       .subscribe({
         next: (res) => {
@@ -169,12 +168,12 @@ export class ScriptsOverviewPageComponent implements OnInit, OnDestroy {
       });
   }
 
-  handleRun(event: ScriptActionEvent): void {
-    if (!event.script.id) {
+  handleRun(script: ScriptSummaryRes): void {
+    if (!script.id) {
       return;
     }
     this.actionLoading.set(true);
-    this.facade.runScript(event.projectId, event.script.id)
+    this.facade.runScript(script.projectId, script.id)
       .pipe(take(1))
       .subscribe({
         next: () => {
@@ -188,16 +187,16 @@ export class ScriptsOverviewPageComponent implements OnInit, OnDestroy {
       });
   }
 
-  handleCopy(event: ScriptActionEvent): void {
-    if (!event.script.id) {
+  handleCopy(script: ScriptSummaryRes): void {
+    if (!script.id) {
       return;
     }
     const current = this.facade.selectedScript$.value;
-    if (current && current.id === event.script.id && current.sqlText) {
+    if (current && current.id === script.id && current.sqlText) {
       this.copyToClipboard(current.sqlText);
       return;
     }
-    this.facade.loadScriptDetails(event.projectId, event.script.id)
+    this.facade.loadScriptDetails(script.projectId, script.id)
       .pipe(take(1))
       .subscribe({
         next: (res) => {
@@ -370,4 +369,5 @@ export class ScriptsOverviewPageComponent implements OnInit, OnDestroy {
     }
     this.showError(error, message);
   }
+
 }

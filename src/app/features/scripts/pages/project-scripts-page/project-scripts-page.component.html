@@ -33,25 +33,31 @@
 
     <ng-template #overviewContent>
       <ng-container *ngIf="(overview$ | async) as overview">
-        <div *ngIf="(overview.projects?.length || 0) === 0" class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-8 text-center">
-          <div class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-[color:var(--p-content-border-color)] text-[color:var(--p-primary-color)]">
-            <i class="pi pi-folder-open"></i>
+        <div *ngIf="(overview?.length || 0) === 0"
+             class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-8 text-center">
+          <div
+            class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg border border-[color:var(--p-content-border-color)] text-[color:var(--p-primary-color)]">
+            <i class="pi pi-file"></i>
           </div>
           <h3 class="text-base font-semibold text-[color:var(--p-text-color)]">No scripts yet</h3>
           <p class="text-sm text-[color:var(--p-text-muted-color)]">Create a script to get started.</p>
         </div>
 
-        <app-scripts-project-group
-          *ngIf="(overview.projects?.length || 0) > 0"
-          [projectGroup]="overview.projects?.[0] || null"
-          [showHeader]="true"
-          [actionsDisabled]="((runLoading$ | async) || false) || actionLoading()"
-          (view)="handleView($event)"
-          (run)="handleRun($event)"
-          (edit)="handleEdit($event)"
-          (share)="handleShare($event)"
-          (copy)="handleCopy($event)">
-        </app-scripts-project-group>
+        <ng-container *ngIf="(overview?.length || 0) > 0">
+          <app-script-table
+            [scripts]="overview || []"
+            emptyMessage="No personal scripts yet."
+            (copy)="handleCopy($event)"
+            (edit)="handleEdit($event)"
+            (run)="handleRun($event)"
+            (share)="handleShare($event)"
+            (view)="handleView($event)"
+          >
+          </app-script-table>
+        </ng-container>
+
+
+
       </ng-container>
     </ng-template>
   </div>

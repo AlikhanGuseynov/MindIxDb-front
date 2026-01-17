@@ -12,6 +12,7 @@ import {ShareSavedScriptReq} from '@api/saved-scripts/models/share-saved-script.
 import {ShareSavedScriptRes} from '@api/saved-scripts/models/share-saved-script.res';
 import {SearchSavedScriptsRes} from '@api/saved-scripts/models/search-saved-scripts.res';
 import {MessageService} from 'primeng/api';
+import {ScriptSummaryRes} from '@api/saved-scripts/models/script-summary.res';
 
 @Injectable({
   providedIn: 'root'
@@ -33,7 +34,7 @@ export class ScriptsFacade {
 
   readonly shareResult$ = new BehaviorSubject<ShareSavedScriptRes | null>(null);
 
-  readonly overview$: Observable<GetScriptsOverviewRes>;
+  readonly overview$: Observable<ScriptSummaryRes[]>;
 
   constructor(
     private api: SavedScriptsService,
@@ -55,10 +56,7 @@ export class ScriptsFacade {
             const message = this.getErrorMessage(error, 'Unable to load scripts overview.');
             this.overviewError$.next(message);
             this.messageService.add({severity: 'error', summary: 'Error', detail: message});
-            return of({
-              projects: [],
-              totalCounts: {projects: 0, scripts: 0}
-            } as GetScriptsOverviewRes);
+            return of([] as ScriptSummaryRes[]);
           }),
           finalize(() => this.overviewLoading$.next(false))
         )
