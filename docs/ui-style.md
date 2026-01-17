@@ -6,8 +6,8 @@ Clean whites, soft grays, restrained blue highlights, PrimeNG controls.
 
 ## Color & surfaces
 - Base background: `bg-white` for page canvas.
-- Card surface: `bg-white` with `border border-gray-200`.
-- Muted text: `text-gray-500` / `text-gray-400`.
+- Card surface: `bg-white` with `border border-gray-300`.
+- Muted text: `text-gray-700` / `text-gray-700`.
 - Primary text: `text-gray-900`.
 - Accent color: blue (`text-blue-500` / `text-blue-600`), used for icons, active states, and key actions.
 - Status accents: emerald/rose only for semantic status.
@@ -15,7 +15,7 @@ Clean whites, soft grays, restrained blue highlights, PrimeNG controls.
 ## Typography
 - Titles: `text-base font-semibold` or `text-lg font-semibold`.
 - Section labels: `text-xs` or `text-sm font-semibold`.
-- Meta text: `text-xs text-gray-400`.
+- Meta text: `text-xs text-gray-700`.
 - Avoid decorative fonts; stick to existing app defaults.
 
 ## Spacing & radius
@@ -31,7 +31,7 @@ Clean whites, soft grays, restrained blue highlights, PrimeNG controls.
 
 ## Inputs (PrimeNG)
 - Use `pInputText`.
-- Class: `rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm`.
+- Class: `rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm`.
 - Focus: `focus:border-blue-300`.
 
 ## Navigation
@@ -40,24 +40,24 @@ Clean whites, soft grays, restrained blue highlights, PrimeNG controls.
 
 ## Cards
 Pattern:
-- `rounded-2xl border border-gray-200 bg-white p-6`
+- `rounded-2xl border border-gray-300 bg-white p-6`
 - Title: `text-base font-semibold text-gray-900`
-- Subtitle: `text-sm text-gray-500`
+- Subtitle: `text-sm text-gray-700`
 
 ## Tables
-- Header: `text-xs text-gray-400`.
+- Header: `text-xs text-gray-700`.
 - Row divider: `border-t border-gray-100`.
-- Cell: `text-sm text-gray-500`, key cells `text-gray-900`.
+- Cell: `text-sm text-gray-700`, key cells `text-gray-900`.
 
 ## Iconography
 - Use PrimeIcons (pi). Keep icon size `text-xs`–`text-sm`.
-- Icon containers: `h-10 w-10 rounded-lg border border-gray-200 text-blue-500`.
+- Icon containers: `h-10 w-10 rounded-lg border border-gray-300 text-blue-500`.
 
 ## Example header
-`border-b border-gray-200 bg-white px-6 py-4`
+`border-b border-gray-300 bg-white px-6 py-4`
 
 ## Example sidebar
-`border-r border-gray-200 bg-white w-64`
+`border-r border-gray-300 bg-white w-64`
 
 ## Avoid
 - Glassmorphism, gradients, heavy shadows.

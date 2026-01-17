@@ -30,7 +30,7 @@
   }
 
   .input-glass {
-    @apply bg-white/70 backdrop-blur-sm border-2 border-gray-200 rounded-xl px-6 py-4 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent transition-all duration-200;
+    @apply bg-white/70 backdrop-blur-sm border-2 border-gray-300 rounded-xl px-6 py-4 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:border-transparent transition-all duration-200;
   }
 }
 

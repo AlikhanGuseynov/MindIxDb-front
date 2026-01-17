@@ -59,7 +59,7 @@ const MyPreset = definePreset(Aura, {
         formField: {
           background: '{surface.0}',
           filledBackground: '{surface.0}',
-          borderColor: '{surface.200}',
+          borderColor: '{surface.300}',
           hoverBorderColor: '{surface.300}',
           focusBorderColor: '{primary.300}',
           color: '{surface.900}',
@@ -75,7 +75,7 @@ const MyPreset = definePreset(Aura, {
         content: {
           background: '{surface.0}',
           hoverBackground: '{surface.100}',
-          borderColor: '{surface.200}',
+          borderColor: '{surface.300}',
           color: '{text.color}',
           hoverColor: '{text.hover.color}'
         }

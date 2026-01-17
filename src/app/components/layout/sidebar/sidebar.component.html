@@ -1,6 +1,6 @@
 <button
   type="button"
-  class="fixed left-4 top-4 z-40 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-blue-600 shadow-sm transition-colors duration-150 hover:bg-blue-50 lg:hidden"
+  class="fixed left-4 top-4 z-40 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-blue-600 shadow-sm transition-colors duration-150 hover:bg-blue-50 lg:hidden"
   (click)="openMobile()"
   aria-label="Open menu"
 >
@@ -14,7 +14,7 @@
 ></div>
 
 <aside
-  class="sidebar fixed inset-y-0 left-0 z-30 h-full border-r border-gray-200 bg-white transition-all duration-200 ease-out lg:static lg:translate-x-0"
+  class="sidebar fixed inset-y-0 left-0 z-30 h-full border-r border-gray-300 bg-white transition-all duration-200 ease-out lg:static lg:translate-x-0"
   [ngClass]="{
     'w-64': isMobile || !isCollapsed,
     'w-20': !isMobile && isCollapsed,
@@ -30,12 +30,12 @@
       class="flex items-center gap-1"
       [ngClass]="{'justify-center': !isMobile && isCollapsed}"
     >
-      <div class="flex h-10 w-10 min-w-10 items-center justify-center rounded-lg border border-gray-200 bg-white text-blue-700">
+      <div class="flex h-10 w-10 min-w-10 items-center justify-center rounded-lg border border-gray-300 bg-white text-blue-700">
         <span class="text-base font-semibold">M</span>
       </div>
       <div *ngIf="isMobile || !isCollapsed" class="min-w-0">
         <h1 class="text-base font-semibold text-gray-900">MindixDB</h1>
-        <p class="text-xs text-gray-400">Analytics</p>
+        <p class="text-xs text-gray-700">Analytics</p>
       </div>
       <button
         *ngIf="!isMobile"
@@ -62,7 +62,7 @@
 
     <div
       *ngIf="isMobile || !isCollapsed"
-      class="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-400"
+      class="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-700"
     >
       Menu
     </div>
@@ -94,7 +94,7 @@
         <p-avatar label="A" size="large" shape="circle" styleClass="bg-blue-600 text-white"></p-avatar>
         <div *ngIf="isMobile || !isCollapsed" class="min-w-0 flex-1">
           <p class="text-sm font-semibold text-gray-900 truncate">Alixan</p>
-          <p class="text-xs text-gray-400 truncate">alixan&#64;company.com</p>
+          <p class="text-xs text-gray-700 truncate">alixan&#64;company.com</p>
         </div>
         <p-menu #userMenu [popup]="true" [model]="userMenuItems"></p-menu>
         <button

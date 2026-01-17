@@ -131,7 +131,7 @@ export class DrawFlowService {
     const rows = table.columns.map(col => `
     <div class="flex items-center justify-between px-3 py-2">
       <div class="text-blue-800 truncate">${col.name}</div>
-      <div class="text-gray-500">${col.type}</div>
+      <div class="text-gray-700">${col.type}</div>
     </div>
   `).join('');
 
