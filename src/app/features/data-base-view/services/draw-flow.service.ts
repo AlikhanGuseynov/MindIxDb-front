@@ -129,28 +129,28 @@ export class DrawFlowService {
 
   generateNodeUi(table: TableSchema) {
     const rows = table.columns.map(col => `
-    <div class="flex items-center justify-between px-3 py-2">
-      <div class="text-blue-800 truncate">${col.name}</div>
-      <div class="text-gray-700">${col.type}</div>
+    <div class="flex items-center justify-between px-3 py-1 border-b border-gray-200">
+      <div class="truncate text-gray-800">${col.name}</div>
+      <div class="text-gray-500 text-xs">${col.type}</div>
     </div>
   `).join('');
 
     const inputsHtml = table.columns
       .filter(c => c.isForeignKey)
-      .map(c => `<div class="drawflow-input port" data-input="${c.name}"></div>`)
+      .map(c => `<div class="drawflow-input port" data-input="${c.name}" style="left:-6px;"></div>`)
       .join('');
     const outputsHtml = table.columns
       .filter(c => c.isPrimaryKey)
-      .map(c => `<div class="drawflow-output port" data-output="${c.name}"></div>`)
+      .map(c => `<div class="drawflow-output port" data-output="${c.name}" style="right:-6px;"></div>`)
       .join('');
 
     return `
-    <div class="w-[220px] rounded-xl border border-blue-200 bg-blue-50 shadow-sm text-sm text-blue-900 font-medium overflow-hidden relative">
-      <div class="flex items-center justify-between bg-blue-100 px-3 py-2 border-b border-blue-200">
+    <div class="w-[250px] rounded-lg border border-gray-300 bg-white shadow-sm text-sm text-gray-800 font-medium overflow-hidden relative">
+      <div class="flex items-center justify-between bg-gray-50 px-3 py-2 border-b border-gray-200">
         <span class="truncate font-semibold text-sm">${table.name}</span>
-        <span class="text-xs text-blue-600">${table.columns.length} полей</span>
+        <span class="text-xs text-gray-500">${table.columns.length} полей</span>
       </div>
-      <div class="divide-y divide-blue-100 text-xs">
+      <div class="divide-y divide-gray-200 text-xs">
         ${rows}
       </div>
       ${inputsHtml}

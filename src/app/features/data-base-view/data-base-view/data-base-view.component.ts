@@ -24,6 +24,7 @@ import {DataBaseService} from '@api/data-base/data-base.service';
 import {ActivatedRoute} from '@angular/router';
 import {take, tap} from 'rxjs';
 import {TableSchema} from '@api/data-base/models/table-schema';
+import {Textarea} from 'primeng/textarea';
 
 interface WorkflowNode {
   id: string;
@@ -33,7 +34,7 @@ interface WorkflowNode {
 }
 
 @Component({
-  selector: 'app-workflow-builder',
+  selector: 'app-data-base-view',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
@@ -44,7 +45,8 @@ interface WorkflowNode {
     InputTextModule,
     DropdownModule,
     ToastModule,
-    CardModule
+    CardModule,
+    Textarea
   ],
   providers: [MessageService],
   templateUrl: './data-base-view.component.html',
