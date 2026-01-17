@@ -8,13 +8,13 @@
           [class.own-message]="!!message.question"
           class="message-wrapper"
         >
-          <div *ngIf="message.question || message.answer" class="message-bubble">
+          <div *ngIf="message.question " class="message-bubble">
             <div *ngIf="message.question" class="message-content">
               {{ message.question }}
             </div>
-            <div *ngIf="message.answer" class="message-content">
-              {{ message.answer }}
-            </div>
+<!--            <div *ngIf="message.answer" class="message-content">-->
+<!--              {{ message.answer }}-->
+<!--            </div>-->
             <div class="message-meta">
                 <span class="timestamp">
                   {{ message.createdAt | date : 'hh:mm' }}
@@ -32,11 +32,11 @@
             </div>
           </div>
 
-          <div *ngIf="message.aiAnswer">
-            <pre>
-              {{ getAiAnswer(message.aiAnswer) | json }}
-            </pre>
-          </div>
+<!--          <div *ngIf="message.aiAnswer">-->
+<!--            <pre>-->
+<!--              {{ getAiAnswer(message.aiAnswer) | json }}-->
+<!--            </pre>-->
+<!--          </div>-->
 
           <ng-container *ngFor="let item of message.parts; let idx = index">
             @switch (item.type) {
