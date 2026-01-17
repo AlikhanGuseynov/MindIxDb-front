@@ -27,7 +27,7 @@
     [ngClass]="{'px-3': !isMobile && isCollapsed}"
   >
     <div
-      class="flex items-center gap-1"
+      class="flex items-center gap-1 mb-10"
       [ngClass]="{'justify-center': !isMobile && isCollapsed}"
     >
       <div class="flex h-10 w-10 min-w-10 items-center justify-center rounded-lg border border-gray-300 bg-white text-blue-700">
@@ -57,8 +57,6 @@
         <i class="pi pi-times"></i>
       </button>
     </div>
-
-    <p-divider class="my-5" *ngIf="isMobile || !isCollapsed"></p-divider>
 
     <div
       *ngIf="isMobile || !isCollapsed"

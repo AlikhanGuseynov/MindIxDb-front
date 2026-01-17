@@ -29,13 +29,13 @@ export class ScriptTableComponent {
   getVisibilityLabel(value: SavedScriptVisibilityEnum): string {
     switch (value) {
       case SavedScriptVisibilityEnum.Private:
-        return 'Private';
+        return 'private';
       case SavedScriptVisibilityEnum.Project:
-        return 'Project';
+        return 'project';
       case SavedScriptVisibilityEnum.SharedUsers:
-        return 'Shared users';
+        return 'shared users';
       default:
-        return 'Unknown';
+        return 'unknown';
     }
   }
 
