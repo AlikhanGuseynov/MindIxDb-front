@@ -130,6 +130,37 @@
         }
       }
     },
+    "/api/auth/reset-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePasswordReqDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePasswordReqDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePasswordReqDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/chat": {
       "post": {
         "tags": [
@@ -761,6 +792,618 @@
         }
       }
     },
+    "/api/projects/{projectId}/databases/{databaseId}/schema/draft": {
+      "get": {
+        "tags": [
+          "ProjectDatabases"
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "databaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TableSchemaDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TableSchemaDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TableSchemaDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/databases/{databaseId}/schema/state": {
+      "get": {
+        "tags": [
+          "ProjectDatabases"
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "databaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaStateResDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaStateResDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaStateResDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/databases/{databaseId}/schema/draft/changes": {
+      "post": {
+        "tags": [
+          "ProjectDatabases"
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "databaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddSchemaChangeReqDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddSchemaChangeReqDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddSchemaChangeReqDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaChangeResDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaChangeResDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaChangeResDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/databases/{databaseId}/schema/draft/restore": {
+      "post": {
+        "tags": [
+          "ProjectDatabases"
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "databaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreDraftReqDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreDraftReqDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestoreDraftReqDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/databases/{databaseId}/schema/publish": {
+      "post": {
+        "tags": [
+          "ProjectDatabases"
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "databaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishSchemaReqDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishSchemaReqDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishSchemaReqDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaPublishedVersionResDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaPublishedVersionResDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaPublishedVersionResDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/databases/{databaseId}/schema/versions": {
+      "get": {
+        "tags": [
+          "ProjectDatabases"
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "databaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchemaPublishedVersionResDto"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchemaPublishedVersionResDto"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchemaPublishedVersionResDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/databases/{databaseId}/schema/versions/{versionNumber}/restore": {
+      "post": {
+        "tags": [
+          "ProjectDatabases"
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "databaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionNumber",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestorePublishedReqDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestorePublishedReqDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestorePublishedReqDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/databases/{databaseId}/schema/fork/save-from-draft": {
+      "post": {
+        "tags": [
+          "ProjectDatabases"
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "databaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDraftToForkReqDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDraftToForkReqDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDraftToForkReqDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaForkResDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaForkResDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemaForkResDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/databases/{databaseId}/schema/layout/draft": {
+      "put": {
+        "tags": [
+          "ProjectDatabases"
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "databaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertLayoutReqDto"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertLayoutReqDto"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertLayoutReqDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "ProjectDatabases"
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "databaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects/{projectId}/databases/{databaseId}/schema/layout": {
+      "get": {
+        "tags": [
+          "ProjectDatabases"
+        ],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "databaseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/projects": {
       "post": {
         "tags": [
@@ -823,8 +1466,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "integer",
-              "format": "int64"
+              "type": "string"
             }
           }
         ],
@@ -1288,17 +1930,26 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetScriptsOverviewResDto"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScriptOverviewItemResDto"
+                  }
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetScriptsOverviewResDto"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScriptOverviewItemResDto"
+                  }
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetScriptsOverviewResDto"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ScriptOverviewItemResDto"
+                  }
                 }
               }
             }
@@ -1309,6 +1960,34 @@
   },
   "components": {
     "schemas": {
+      "AddSchemaChangeReqDto": {
+        "type": "object",
+        "properties": {
+          "targetType": {
+            "$ref": "#/components/schemas/SchemaChangeTargetType"
+          },
+          "tableId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "columnId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "property": {
+            "$ref": "#/components/schemas/SchemaChangeProperty"
+          },
+          "newValue": {
+            "type": "string",
+            "nullable": true
+          },
+          "reference": {
+            "$ref": "#/components/schemas/ReferenceChangeDto"
+          }
+        },
+        "additionalProperties": false
+      },
       "ColumnSchemaDto": {
         "type": "object",
         "properties": {
@@ -1556,6 +2235,24 @@
         "type": "integer",
         "format": "int32"
       },
+      "DraftInfoDto": {
+        "type": "object",
+        "properties": {
+          "baseVersionNumber": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "isOutdated": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "hasChanges": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "ForgotPasswordReqDto": {
         "type": "object",
         "properties": {
@@ -1566,18 +2263,41 @@
         },
         "additionalProperties": false
       },
-      "GetScriptsOverviewResDto": {
+      "ForkInfoDto": {
         "type": "object",
         "properties": {
-          "projects": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProjectScriptsGroupResDto"
-            },
+          "exists": {
+            "type": "boolean"
+          },
+          "baseVersionNumber": {
+            "type": "integer",
+            "format": "int32",
             "nullable": true
           },
-          "totalCounts": {
-            "$ref": "#/components/schemas/OverviewCountsResDto"
+          "isOutdated": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "updatedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LayoutDto": {
+        "type": "object",
+        "properties": {
+          "viewport": {
+            "$ref": "#/components/schemas/ViewportDto"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NodePosDto"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -1591,6 +2311,34 @@
           },
           "password": {
             "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NodePosDto": {
+        "type": "object",
+        "properties": {
+          "tableId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "x": {
+            "type": "number",
+            "format": "double"
+          },
+          "y": {
+            "type": "number",
+            "format": "double"
+          },
+          "width": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "height": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           }
         },
@@ -1614,71 +2362,27 @@
         },
         "additionalProperties": false
       },
-      "OverviewCountsResDto": {
+      "PublishSchemaReqDto": {
         "type": "object",
         "properties": {
-          "projects": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "scripts": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "additionalProperties": false
-      },
-      "ProjectPersonalScriptsResDto": {
-        "type": "object",
-        "properties": {
-          "createdByMe": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ScriptSummaryResDto"
-            },
-            "nullable": true
-          },
-          "sharedWithMe": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ScriptSummaryResDto"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "ProjectScriptsGroupResDto": {
-        "type": "object",
-        "properties": {
-          "project": {
-            "$ref": "#/components/schemas/ProjectSummaryResDto"
-          },
-          "personal": {
-            "$ref": "#/components/schemas/ProjectPersonalScriptsResDto"
-          },
-          "projectWide": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ScriptSummaryResDto"
-            },
-            "nullable": true
-          },
-          "counts": {
-            "$ref": "#/components/schemas/ScriptGroupCountsResDto"
-          }
-        },
-        "additionalProperties": false
-      },
-      "ProjectSummaryResDto": {
-        "type": "object",
-        "properties": {
-          "id": {
+          "comment": {
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReferenceChangeDto": {
+        "type": "object",
+        "properties": {
+          "referenceTableId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
           },
-          "name": {
-            "type": "string",
+          "referenceColumnId": {
+            "type": "integer",
+            "format": "int64",
             "nullable": true
           }
         },
@@ -1723,6 +2427,26 @@
         },
         "additionalProperties": false
       },
+      "RestoreDraftReqDto": {
+        "type": "object",
+        "properties": {
+          "targetChangeId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RestorePublishedReqDto": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "RunSavedScriptReqDto": {
         "type": "object",
         "additionalProperties": false
@@ -1758,6 +2482,16 @@
           },
           "tableRef": {
             "$ref": "#/components/schemas/SavedScriptTableRefResDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SaveDraftToForkReqDto": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -1869,28 +2603,198 @@
         "type": "integer",
         "format": "int32"
       },
-      "ScriptGroupCountsResDto": {
+      "SchemaChangeProperty": {
+        "enum": [
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "SchemaChangeResDto": {
         "type": "object",
         "properties": {
-          "createdByMe": {
+          "id": {
             "type": "integer",
-            "format": "int32"
+            "format": "int64"
           },
-          "sharedWithMe": {
+          "databaseId": {
             "type": "integer",
-            "format": "int32"
+            "format": "int64"
           },
-          "projectWide": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/SchemaChangeScope"
+          },
+          "forkId": {
             "type": "integer",
-            "format": "int32"
+            "format": "int64",
+            "nullable": true
+          },
+          "basePublishedVersionNumber": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "targetType": {
+            "$ref": "#/components/schemas/SchemaChangeTargetType"
+          },
+          "targetKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "property": {
+            "$ref": "#/components/schemas/SchemaChangeProperty"
+          },
+          "oldValueJson": {
+            "type": "string",
+            "nullable": true
+          },
+          "newValueJson": {
+            "type": "string",
+            "nullable": true
+          },
+          "isPublished": {
+            "type": "boolean"
+          },
+          "publishedVersionNumber": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "isCanceled": {
+            "type": "boolean"
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "additionalProperties": false
       },
-      "ScriptSummaryResDto": {
+      "SchemaChangeScope": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "SchemaChangeTargetType": {
+        "enum": [
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "SchemaForkResDto": {
         "type": "object",
         "properties": {
           "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "databaseId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "basePublishedVersionNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updatedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SchemaPublishedVersionResDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "databaseId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "versionNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "publishedByUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "publishedAtUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SchemaStateResDto": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "nullable": true
+          },
+          "globalVersionNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "fork": {
+            "$ref": "#/components/schemas/ForkInfoDto"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/DraftInfoDto"
+          },
+          "schema": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TableSchemaDto"
+            },
+            "nullable": true
+          },
+          "viewport": {
+            "$ref": "#/components/schemas/ViewportDto"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NodePosDto"
+            },
+            "nullable": true
+          },
+          "userDraftLayoutExists": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ScriptOverviewItemResDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "projectId": {
             "type": "string",
             "nullable": true
           },
@@ -1912,6 +2816,10 @@
           "lastExecutedAt": {
             "type": "string",
             "format": "date-time",
+            "nullable": true
+          },
+          "projectName": {
+            "type": "string",
             "nullable": true
           }
         },
@@ -1987,11 +2895,38 @@
             "type": "string",
             "nullable": true
           },
+          "ui": {
+            "$ref": "#/components/schemas/TableUiDto"
+          },
           "columns": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ColumnSchemaDto"
             },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TableUiDto": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "format": "double"
+          },
+          "y": {
+            "type": "number",
+            "format": "double"
+          },
+          "width": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "height": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           }
         },
@@ -2079,6 +3014,24 @@
         },
         "additionalProperties": false
       },
+      "UpdatePasswordReqDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "oldPassword": {
+            "type": "string",
+            "nullable": true
+          },
+          "newPassword": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "UpdateSavedScriptReqDto": {
         "type": "object",
         "properties": {
@@ -2152,6 +3105,40 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpsertLayoutReqDto": {
+        "type": "object",
+        "properties": {
+          "viewport": {
+            "$ref": "#/components/schemas/ViewportDto"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NodePosDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ViewportDto": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "format": "double"
+          },
+          "y": {
+            "type": "number",
+            "format": "double"
+          },
+          "zoom": {
+            "type": "number",
+            "format": "double"
           }
         },
         "additionalProperties": false

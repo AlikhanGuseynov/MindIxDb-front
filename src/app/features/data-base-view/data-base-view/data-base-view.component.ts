@@ -89,7 +89,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
   dataBaseId = '';
   dbLabel = 'PostgreSQL';
   isPinned = false;
-  activeTab: 'structure' | 'relations' | 'ai' | 'meta' = 'meta';
+  activeTab: 'structure' | 'ai' | 'meta' = 'meta';
   columnSearch = '';
   activeColumnName = '';
   tableDescription = '';

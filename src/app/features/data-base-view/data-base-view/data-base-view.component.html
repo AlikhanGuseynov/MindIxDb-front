@@ -41,24 +41,16 @@
     <div
       *ngIf="selectedNode() as node"
       [class.hidden]="false"
-      class="node-info-side-bar w-full min-w-[450px] md:w-1/4 p-1 bg-blue-50 rounded-xl shadow-xl"
+      class="node-info-side-bar w-full min-w-[450px] md:w-1/4 bg-blue-50 rounded-xl shadow-xl"
     >
       <div class="flex h-full flex-col">
         <!-- Header -->
-        <div class="flex items-start gap-3 px-4 py-4 border-b border-[color:var(--p-content-border-color)]">
-          <div
-            class="h-9 w-9 rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] flex items-center justify-center"
-          >
-            <i class="pi pi-table text-[color:var(--p-text-muted-color)]"></i>
-          </div>
+        <div class="flex items-center gap-3 px-4 py-2 border-b border-[color:var(--p-content-border-color)]">
 
           <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-sm text-[color:var(--p-text-muted-color)]">Table</span>
-              <span class="text-lg font-semibold text-[color:var(--p-text-color)] truncate">
-                {{ node.data.table.name || '—' }}
-              </span>
-            </div>
+            <span class="text-lg font-semibold text-[color:var(--p-text-color)] truncate">
+              {{ node.data.table.name || '—' }}
+            </span>
 
             <div class="mt-1 text-sm text-[color:var(--p-text-muted-color)]">
               {{ dbLabel || 'PostgreSQL' }} · {{ columnsCount || 0 }} columns · {{ relationsCount || 0 }} relations
@@ -69,16 +61,28 @@
           <button
             (click)="togglePin()"
             [attr.aria-pressed]="isPinned"
-            class="h-9 w-9 rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] flex items-center justify-center"
+            [class.text-[color:var(--p-primary-600)]]="activeTab === 'meta'"
+            class="ml-auto py-2 text-sm font-semibold text-[color:var(--p-text-muted-color)] cursor-pointer"
             type="button"
           >
-            <i class="pi pi-thumbtack text-[color:var(--p-text-muted-color)]"></i>
+            <i class="pi pi-thumbtack"></i>
           </button>
         </div>
 
         <!-- Tabs -->
-        <div class="px-4 pt-3 border-b border-[color:var(--p-content-border-color)]">
+        <div class="px-4 border-b border-[color:var(--p-content-border-color)]">
           <div class="flex items-center gap-6">
+
+            <button
+              (click)="activeTab='meta'"
+              [class.text-[color:var(--p-primary-600)]]="activeTab === 'meta'"
+              [class.text-[color:var(--p-text-muted-color)]]="activeTab !== 'meta'"
+              class="py-2 text-sm font-semibold cursor-pointer"
+              type="button"
+            >
+              Meta
+            </button>
+
             <button
               (click)="activeTab='structure'"
               [class.text-[color:var(--p-primary-600)]]="activeTab === 'structure'"
@@ -99,14 +103,6 @@
               AI
             </button>
 
-            <button
-              (click)="activeTab='meta'"
-              [class.text-[color:var(--p-primary-600)]]="activeTab === 'meta'"
-              class="ml-auto py-2 text-sm font-semibold text-[color:var(--p-text-muted-color)] cursor-pointer"
-              type="button"
-            >
-              <i class="pi pi-cog"></i>
-            </button>
           </div>
         </div>
 
