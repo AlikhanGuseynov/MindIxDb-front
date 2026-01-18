@@ -129,7 +129,7 @@ export class DrawFlowService {
 
         // 1-based → 0-based fallback
         let refIdx = col.referenceColumnId as number;
-        let refCol = tgtTable.columns[refIdx];
+        let refCol = tgtTable.columns.find(c => c.id === refIdx);
         if (!refCol) {
           refCol = tgtTable.columns[refIdx - 1];
         }
