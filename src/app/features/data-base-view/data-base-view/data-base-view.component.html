@@ -37,54 +37,290 @@
     </div>
 
     <!-- Right Panel -->
-    <div [class.hidden]="!selectedNode()" class="w-full md:w-1/4 p-4 bg-blue-50 rounded-xl shadow-sm">
-      <div class="space-y-4">
-        <h3 class="text-lg font-semibold text-blue-900">Node properties</h3>
-
-        @if (selectedNode()) {
-          <div class="space-y-3">
-            <!-- Node Name -->
-            <div>
-              <label class="block text-sm font-medium text-blue-700 mb-1">
-                Node name
-              </label>
-              <input
-                pInputText
-                [(ngModel)]="selectedNode()!.name"
-                class="w-full text-sm">
-            </div>
-
-            <!-- Parameters -->
-            <div>
-              <label class="block text-sm font-medium text-blue-700 mb-1">
-                Parameters (JSON)
-              </label>
-              <textarea
-                pInputTextarea
-                [(ngModel)]="selectedNode()!.parameters"
-                [rows]="6"
-                class="w-full text-sm font-mono"
-                placeholder='{"key": "value"}'>
-                  </textarea>
-            </div>
-
-            <!-- Save Button -->
-            <p-button
-              label="Save changes"
-              severity="primary"
-              size="small"
-              class="w-full"
-              (onClick)="saveNodeChanges()">
-            </p-button>
+    <!-- Right inspector sidebar (matches the screenshot style) -->
+    <div
+      class="node-info-side-bar w-full min-w-[420px] md:w-[420px] p-0 bg-white border-l border-[color:var(--p-content-border-color)] shadow-none"
+      [class.hidden]="false"
+    >
+      <div class="flex h-full flex-col">
+        <!-- Header -->
+        <div class="flex items-start gap-3 px-4 py-4 border-b border-[color:var(--p-content-border-color)]">
+          <div
+            class="h-9 w-9 rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] flex items-center justify-center"
+          >
+            <i class="pi pi-table text-[color:var(--p-text-muted-color)]"></i>
           </div>
-        } @else {
-          <div class="text-center py-8">
-            <i class="pi pi-info-circle text-4xl text-blue-300 mb-3"></i>
-            <p class="text-blue-600 text-sm">Select a node to edit</p>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-sm text-[color:var(--p-text-muted-color)]">&lt;Table&gt;</span>
+              <span class="text-lg font-semibold text-[color:var(--p-text-color)] truncate">
+            {{ selectedNode()?.name || '—' }}
+          </span>
+            </div>
+
+            <div class="mt-1 text-sm text-[color:var(--p-text-muted-color)]">
+              {{ dbLabel || 'PostgreSQL' }} · {{ columnsCount || 0 }} columns · {{ relationsCount || 0 }} relations
+            </div>
+          </div>
+
+          <!-- Pin -->
+          <button
+            type="button"
+            class="h-9 w-9 rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] flex items-center justify-center"
+            (click)="togglePin()"
+            [attr.aria-pressed]="isPinned"
+          >
+            <i class="pi pi-thumbtack text-[color:var(--p-text-muted-color)]"></i>
+          </button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="px-4 pt-3">
+          <div class="flex items-center gap-6 border-b border-[color:var(--p-content-border-color)]">
+            <button
+              type="button"
+              class="py-2 text-sm font-semibold"
+              [class.text-[color:var(--p-primary-600)]]="activeTab === 'structure'"
+              [class.text-[color:var(--p-text-muted-color)]]="activeTab !== 'structure'"
+              (click)="activeTab='structure'"
+            >
+              Structure
+            </button>
+
+            <button
+              type="button"
+              class="py-2 text-sm font-semibold"
+              [class.text-[color:var(--p-primary-600)]]="activeTab === 'relations'"
+              [class.text-[color:var(--p-text-muted-color)]]="activeTab !== 'relations'"
+              (click)="activeTab='relations'"
+            >
+              Relations
+            </button>
+
+            <button
+              type="button"
+              class="py-2 text-sm font-semibold"
+              [class.text-[color:var(--p-primary-600)]]="activeTab === 'ai'"
+              [class.text-[color:var(--p-text-muted-color)]]="activeTab !== 'ai'"
+              (click)="activeTab='ai'"
+            >
+              AI
+            </button>
+
+            <button
+              type="button"
+              class="ml-auto py-2 text-sm font-semibold text-[color:var(--p-text-muted-color)]"
+              (click)="activeTab='meta'"
+              [class.text-[color:var(--p-primary-600)]]="activeTab === 'meta'"
+            >
+              <i class="pi pi-cog"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Content -->
+        <div class="flex-1 overflow-auto px-4 py-4">
+          @if (selectedNode()) {
+
+            <!-- STRUCTURE -->
+            @if (activeTab === 'structure') {
+              <div class="space-y-3">
+                <!-- Search + sort (light) -->
+                <div class="flex items-center gap-3">
+              <span class="p-input-icon-left w-full">
+                <i class="pi pi-search text-[color:var(--p-text-muted-color)]"></i>
+                <input
+                  pInputText
+                  [(ngModel)]="columnSearch"
+                  class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-3 py-2 text-sm"
+                  placeholder="Search columns"
+                />
+              </span>
+
+                  <button
+                    type="button"
+                    class="h-9 w-9 rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] flex items-center justify-center"
+                    (click)="toggleColumnsSort()"
+                    aria-label="Sort"
+                  >
+                    <i class="pi pi-align-left text-[color:var(--p-text-muted-color)]"></i>
+                  </button>
+                </div>
+
+                <!-- Columns list -->
+                <div class="rounded-lg border border-[color:var(--p-content-border-color)] bg-white overflow-hidden">
+                  @for (col of filteredColumns(); track col.name) {
+                    <button
+                      type="button"
+                      class="w-full text-left px-3 py-2 flex items-center gap-3 hover:bg-[color:var(--p-surface-50)]"
+                      [class.bg-[color:var(--p-surface-50)]]="col.name === activeColumnName"
+                      (click)="selectColumn(col)"
+                    >
+                      <!-- icon -->
+                      <div
+                        class="h-7 w-7 rounded-md border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] flex items-center justify-center"
+                      >
+                        @if (col.isPk) {
+                          <i class="pi pi-key text-[color:var(--p-primary-600)]"></i>
+                        } @else if (col.isFk) {
+                          <i class="pi pi-link text-[color:var(--p-primary-600)]"></i>
+                        } @else {
+                          <i class="pi pi-minus text-[color:var(--p-text-muted-color)]"></i>
+                        }
+                      </div>
+
+                      <!-- name + meta -->
+                      <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 min-w-0">
+                      <span class="text-sm font-semibold text-[color:var(--p-text-color)] truncate">
+                        {{ col.name }}
+                      </span>
+
+                          @if (col.isPk) {
+                            <span class="text-xs px-2 py-0.5 rounded-md border border-[color:var(--p-content-border-color)] text-[color:var(--p-text-muted-color)]">
+                          PK
+                        </span>
+                          }
+                          @if (col.isFk) {
+                            <span class="text-xs px-2 py-0.5 rounded-md border border-[color:var(--p-content-border-color)] text-[color:var(--p-text-muted-color)]">
+                          FK
+                        </span>
+                          }
+                        </div>
+
+                        <div class="text-xs text-[color:var(--p-text-muted-color)]">
+                          {{ col.type }}
+                          @if (col.ref) { · → {{ col.ref }} }
+                        </div>
+                      </div>
+
+                      <i class="pi pi-angle-right text-[color:var(--p-text-muted-color)]"></i>
+                    </button>
+
+                    <div class="h-px bg-[color:var(--p-content-border-color)]"></div>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- RELATIONS -->
+            @if (activeTab === 'relations') {
+              <div class="space-y-3">
+                <div class="text-sm font-semibold text-[color:var(--p-text-color)]">Incoming</div>
+                <div class="rounded-lg border border-[color:var(--p-content-border-color)] bg-white overflow-hidden">
+                  @for (r of incomingRelations(); track r.id) {
+                    <button
+                      type="button"
+                      class="w-full text-left px-3 py-2 flex items-center justify-between hover:bg-[color:var(--p-surface-50)]"
+                      (click)="focusNode(r.fromTableId)"
+                    >
+                      <span class="text-sm text-[color:var(--p-text-color)] truncate">{{ r.fromTable }}.{{ r.fromColumn }}</span>
+                      <i class="pi pi-arrow-left text-[color:var(--p-text-muted-color)]"></i>
+                    </button>
+                    <div class="h-px bg-[color:var(--p-content-border-color)]"></div>
+                  }
+                </div>
+
+                <div class="text-sm font-semibold text-[color:var(--p-text-color)] mt-4">Outgoing</div>
+                <div class="rounded-lg border border-[color:var(--p-content-border-color)] bg-white overflow-hidden">
+                  @for (r of outgoingRelations(); track r.id) {
+                    <button
+                      type="button"
+                      class="w-full text-left px-3 py-2 flex items-center justify-between hover:bg-[color:var(--p-surface-50)]"
+                      (click)="focusNode(r.toTableId)"
+                    >
+                      <span class="text-sm text-[color:var(--p-text-color)] truncate">{{ r.toTable }}.{{ r.toColumn }}</span>
+                      <i class="pi pi-arrow-right text-[color:var(--p-text-muted-color)]"></i>
+                    </button>
+                    <div class="h-px bg-[color:var(--p-content-border-color)]"></div>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- AI -->
+            @if (activeTab === 'ai') {
+              <div class="space-y-3">
+                <div class="rounded-lg border border-[color:var(--p-content-border-color)] bg-white p-3">
+                  <div class="text-sm font-semibold text-[color:var(--p-text-color)]">Suggestions</div>
+                  <div class="mt-2 text-sm text-[color:var(--p-text-muted-color)]">
+                    Generate joins, propose metrics, explain the table usage in analytics.
+                  </div>
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    <p-button label="Generate SQL" size="small" severity="primary" (onClick)="aiGenerateSql()"></p-button>
+                    <p-button label="Explain" size="small" severity="secondary" (onClick)="aiExplain()"></p-button>
+                    <p-button label="Suggest metrics" size="small" severity="secondary" (onClick)="aiSuggestMetrics()"></p-button>
+                  </div>
+                </div>
+              </div>
+            }
+
+            <!-- META -->
+            @if (activeTab === 'meta') {
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-sm font-medium text-[color:var(--p-text-muted-color)] mb-1">Table name</label>
+                  <input pInputText [(ngModel)]="selectedNode()!.name" class="w-full text-sm rounded-lg" />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-medium text-[color:var(--p-text-muted-color)] mb-1">Description</label>
+                  <textarea pInputTextarea [(ngModel)]="tableDescription" [rows]="5" class="w-full text-sm"></textarea>
+                </div>
+
+                <p-button
+                  label="Save changes"
+                  severity="primary"
+                  size="small"
+                  class="w-full"
+                  (onClick)="saveNodeChanges()"
+                ></p-button>
+              </div>
+            }
+
+          } @else {
+            <div class="text-center py-12">
+              <i class="pi pi-info-circle text-3xl text-[color:var(--p-text-muted-color)] mb-3"></i>
+              <p class="text-sm text-[color:var(--p-text-muted-color)]">Select a node to inspect</p>
+            </div>
+          }
+        </div>
+
+        <!-- Footer quick actions (like screenshot) -->
+        @if (selectedNode()) {
+          <div class="px-4 py-3 border-t border-[color:var(--p-content-border-color)] bg-white">
+            <div class="flex gap-2">
+              <p-button
+                label="Copy table name"
+                size="small"
+                severity="secondary"
+                class="flex-1"
+                (onClick)="copyTableName()"
+              ></p-button>
+
+              <p-button
+                label="Copy column"
+                size="small"
+                severity="secondary"
+                class="flex-1"
+                [disabled]="!activeColumnName"
+                (onClick)="copyColumnName()"
+              ></p-button>
+
+              <p-button
+                label="Generate JOIN"
+                size="small"
+                severity="secondary"
+                class="flex-1"
+                (onClick)="generateJoin()"
+              ></p-button>
+            </div>
           </div>
         }
       </div>
     </div>
+
   </div>
 
   <!-- Toast -->

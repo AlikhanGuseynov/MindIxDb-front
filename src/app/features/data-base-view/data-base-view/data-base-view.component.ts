@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
-import Drawflow from 'drawflow';
+import Drawflow, {DrawflowNode} from 'drawflow';
 // PrimeNG imports
 import {ButtonModule} from 'primeng/button';
 import {DialogModule} from 'primeng/dialog';
@@ -54,7 +54,7 @@ interface WorkflowNode {
 })
 export class DataBaseViewComponent implements OnInit, AfterViewInit {
   @ViewChild('drawflowContainer', {static: true}) drawflowContainer!: ElementRef;
-  selectedNode = signal<WorkflowNode | null>(null);
+  selectedNode = signal<DrawflowNode | null>(null);
   editor!: Drawflow;
   orgId = '';
   projectId = '';
@@ -112,8 +112,8 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
   }
 
   subOnDrawFlowChanges() {
-    this.editor.on('zoom', (e: any) => {
-      console.log('contextmenu => ', e)
+    this.editor.on('nodeSelected', (e: number) => {
+      this.selectedNode.set(this.editor.getNodeFromId(e))
     })
   }
 

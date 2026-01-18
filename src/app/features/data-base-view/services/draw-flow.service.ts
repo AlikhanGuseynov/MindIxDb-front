@@ -211,9 +211,7 @@ export class DrawFlowService {
         id: nodeId,
         name: 'table',
         data: {
-          tableId: table.id,
-          tableName: table.name,
-          columns: table.columns.map((c: any) => c.name)
+          table
         },
         class: 'table-node',
         html: this.generateNodeUi(table),
