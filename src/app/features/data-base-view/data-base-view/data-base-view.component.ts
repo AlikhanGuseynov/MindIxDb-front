@@ -33,6 +33,24 @@ interface WorkflowNode {
   parameters: string;
 }
 
+interface ColumnInfo {
+  name: string;
+  type: string;
+  isPk?: boolean;
+  isFk?: boolean;
+  ref?: string;
+}
+
+interface RelationInfo {
+  id: string;
+  fromTableId: string;
+  toTableId: string;
+  fromTable: string;
+  fromColumn: string;
+  toTable: string;
+  toColumn: string;
+}
+
 @Component({
   selector: 'app-data-base-view',
   standalone: true,
@@ -59,6 +77,13 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
   orgId = '';
   projectId = '';
   dataBaseId = '';
+  dbLabel = 'PostgreSQL';
+  isPinned = false;
+  activeTab: 'structure' | 'relations' | 'ai' | 'meta' = 'structure';
+  columnSearch = '';
+  activeColumnName = '';
+  tableDescription = '';
+  private sortColumnsAsc = true;
   private messageService = signal(new MessageService());
 
   constructor(
@@ -92,12 +117,95 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() {
   }
 
+  get columnsCount(): number {
+    return this.getSelectedColumns().length;
+  }
+
+  get relationsCount(): number {
+    return this.incomingRelations().length + this.outgoingRelations().length;
+  }
+
+  togglePin() {
+    this.isPinned = !this.isPinned;
+  }
+
+  toggleColumnsSort() {
+    this.sortColumnsAsc = !this.sortColumnsAsc;
+  }
+
+  filteredColumns(): ColumnInfo[] {
+    const query = this.columnSearch.trim().toLowerCase();
+    const columns = this.getSelectedColumns().filter((col) => {
+      if (!query) {
+        return true;
+      }
+      return col.name.toLowerCase().includes(query) || col.type.toLowerCase().includes(query);
+    });
+    const direction = this.sortColumnsAsc ? 1 : -1;
+    return columns.sort((a, b) => a.name.localeCompare(b.name) * direction);
+  }
+
+  selectColumn(col: ColumnInfo) {
+    this.activeColumnName = col.name;
+  }
+
+  incomingRelations(): RelationInfo[] {
+    return this.getSelectedRelations().incoming;
+  }
+
+  outgoingRelations(): RelationInfo[] {
+    return this.getSelectedRelations().outgoing;
+  }
+
+  focusNode(nodeId: string) {
+    if (!this.editor) {
+      return;
+    }
+    const node = this.editor.getNodeFromId(nodeId);
+    if (node) {
+      this.selectedNode.set(node);
+    }
+  }
+
+  aiGenerateSql() {
+    this.showToast('info', 'AI', 'SQL generation stub');
+  }
+
+  aiExplain() {
+    this.showToast('info', 'AI', 'Explain stub');
+  }
+
+  aiSuggestMetrics() {
+    this.showToast('info', 'AI', 'Suggest metrics stub');
+  }
+
   saveWorkflow() {
     this.messageService().add({
       severity: 'success',
       summary: 'Сохранено',
       detail: 'Сценарий сохранен'
     });
+  }
+
+  copyTableName() {
+    const name = this.selectedNode()?.name;
+    if (!name) {
+      this.showToast('warn', 'Copy', 'No table selected');
+      return;
+    }
+    this.copyToClipboard(name);
+  }
+
+  copyColumnName() {
+    if (!this.activeColumnName) {
+      this.showToast('warn', 'Copy', 'No column selected');
+      return;
+    }
+    this.copyToClipboard(this.activeColumnName);
+  }
+
+  generateJoin() {
+    this.showToast('info', 'Join', 'Generate JOIN stub');
   }
 
   saveNodeChanges() {
@@ -115,6 +223,42 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
     this.editor.on('nodeSelected', (e: number) => {
       this.selectedNode.set(this.editor.getNodeFromId(e))
     })
+  }
+
+  private getSelectedColumns(): ColumnInfo[] {
+    const node = this.selectedNode();
+    const columns = node?.data?.columns;
+    if (Array.isArray(columns)) {
+      return columns as ColumnInfo[];
+    }
+    return [];
+  }
+
+  private getSelectedRelations(): {incoming: RelationInfo[]; outgoing: RelationInfo[]} {
+    const node = this.selectedNode();
+    const relations = node?.data?.relations;
+    if (relations && typeof relations === 'object') {
+      return {
+        incoming: Array.isArray(relations.incoming) ? relations.incoming as RelationInfo[] : [],
+        outgoing: Array.isArray(relations.outgoing) ? relations.outgoing as RelationInfo[] : []
+      };
+    }
+    return {incoming: [], outgoing: []};
+  }
+
+  private copyToClipboard(text: string) {
+    const clipboard = navigator?.clipboard;
+    if (clipboard?.writeText) {
+      clipboard.writeText(text)
+        .then(() => this.showToast('success', 'Copy', 'Copied to clipboard'))
+        .catch(() => this.showToast('warn', 'Copy', 'Clipboard unavailable'));
+      return;
+    }
+    this.showToast('warn', 'Copy', 'Clipboard unavailable');
+  }
+
+  private showToast(severity: 'success' | 'info' | 'warn' | 'error', summary: string, detail: string) {
+    this.messageService().add({severity, summary, detail});
   }
 
 
