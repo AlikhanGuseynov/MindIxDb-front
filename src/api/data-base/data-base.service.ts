@@ -5,6 +5,7 @@ import {Observable} from 'rxjs';
 import {CreateDatabaseReq} from '@api/data-base/models/create-database.req';
 import {DatabaseRes} from '@api/data-base/models/database.res';
 import {TableSchema} from '@api/data-base/models/table-schema';
+import {DatabaseListItemRes} from '@api/data-base/models/database-list-item.res';
 
 @Injectable({
   providedIn: 'root'
@@ -17,8 +18,8 @@ export class DataBaseService {
   ) {
   }
 
-  getAll(projectId: string): Observable<DatabaseRes[]> {
-    return this._http.get<DatabaseRes[]>(this.getBaseUrl(projectId));
+  getAll(projectId: string): Observable<DatabaseListItemRes[]> {
+    return this._http.get<DatabaseListItemRes[]>(this.getBaseUrl(projectId));
   }
 
   getById(projectId: string, databaseId: string): Observable<DatabaseRes> {

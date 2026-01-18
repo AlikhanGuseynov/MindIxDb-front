@@ -85,14 +85,14 @@
               </ng-template>
               <ng-template pTemplate="body" let-database>
                 <tr class="border-t border-[color:var(--p-content-border-color)] hover:bg-[color:var(--p-highlight-background)]">
-                  <td class="font-mono text-sm">{{ database.databaseName }}</td>
+                  <td class="font-mono text-sm">{{ database.name }}</td>
                   <td class="text-center text-sm">
-                    <span [pTooltip]="getTableTooltip(database)" tooltipPosition="top">{{ database.tables.length | number }}</span>
+                    <span [pTooltip]="getTableTooltip(database)" tooltipPosition="top">{{ database.tablesCount | number }}</span>
                   </td>
-                  <td class="text-center text-sm">{{ database.lastUpdate | date:'dd.MM.yyyy HH:mm' }}</td>
+                  <td class="text-center text-sm">{{ database.schemaUpdatedAt | date:'dd MMM yyyy HH:mm' }}</td>
                   <td class="text-center text-sm">
                     <span class="bg-[color:var(--p-primary-50)] text-[color:var(--p-primary-700)] px-2 py-1 rounded-full text-xs">
-                      {{ database.linkedScriptsCount }}
+                      {{ database.savedScriptsCount }}
                     </span>
                   </td>
                   <td class="text-center">

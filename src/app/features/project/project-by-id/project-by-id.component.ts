@@ -34,6 +34,7 @@ import {DatabaseRes} from '@api/data-base/models/database.res';
 import {ChatService} from '@api/chat/chat.service';
 import {ProjectScriptsPageComponent} from '../../scripts/pages/project-scripts-page/project-scripts-page.component';
 import {CreateProjectReq} from '@api/project/models/create-project.req';
+import {DatabaseListItemRes} from '@api/data-base/models/database-list-item.res';
 
 @Component({
   selector: 'app-project-by-id',
@@ -108,7 +109,7 @@ export class ProjectByIdComponent implements OnInit {
   connectionLoading = signal<boolean>(false)
   testConnectionResult = signal<boolean | null>(null)
   @ViewChild('createDatabaseForm') createDatabaseForm!: NgForm;
-  dataBaseList = signal<DatabaseRes[]>([])
+  dataBaseList = signal<DatabaseListItemRes[]>([])
   // private projectServiceSome = signal(new ProjectServiceSome());
   private messageService = signal(new MessageService());
   private confirmationService = signal(new ConfirmationService());
@@ -302,7 +303,7 @@ export class ProjectByIdComponent implements OnInit {
     this.dataBaseService.getAll(projectId)
       .pipe(
         take(1),
-        tap((res: DatabaseRes[]) => {
+        tap((res: DatabaseListItemRes[]) => {
           this.dataBaseList.set(res)
         })
       )
@@ -323,7 +324,7 @@ export class ProjectByIdComponent implements OnInit {
   }
 
   getTableTooltip(database: DatabaseRes) {
-    return database.tables.map(i => i.name).join(', ');
+    return database.tables?.map(i => i.name).join(', ');
   }
 
   initChat(databaseId: number) {

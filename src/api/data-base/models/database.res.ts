@@ -8,6 +8,7 @@ export interface DatabaseRes {
   port: number;
   username: string;
   databaseName: string;
+  savedScriptsCount: number;
   tables: DatabaseResTable[]
 }
 
