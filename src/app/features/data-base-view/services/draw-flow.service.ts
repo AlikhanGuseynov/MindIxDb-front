@@ -24,6 +24,119 @@ export class DrawFlowService {
   import(tables: TableSchema[]) {
     const a = this.convertTablesToDrawflow(tables);
     this.editor.import(a);
+    this.addNodes(tables)
+  }
+
+  addNodes(tables: TableSchema[]) {
+    const drawflow = {
+      drawflow: {
+        Home: {data: {} as Record<number, any>}
+      }
+    };
+
+    // 1) сопоставляем table.id → nodeId
+    const tableIdMap = new Map<number, number>();
+    tables.forEach((tbl, i) => tableIdMap.set(tbl.id, i + 1));
+
+    // 2) Создаём маппинги для input/output портов (колонка → номер порта)
+    const nodeInputMaps = new Map<number, Map<string, number>>();  // nodeId → (colName → inputNumber)
+    const nodeOutputMaps = new Map<number, Map<string, number>>(); // nodeId → (colName → outputNumber)
+
+    // 3) первый проход — создаём ноды с inputs/outputs в формате input_1, output_1
+    tables.forEach((table, i) => {
+      const nodeId = i + 1;
+      const inputs: Record<string, { connections: any[] }> = {};
+      const outputs: Record<string, { connections: any[] }> = {};
+
+      const inputMap = new Map<string, number>();
+      const outputMap = new Map<string, number>();
+
+      let inputCounter = 1;
+      let outputCounter = 1;
+
+      // Добавляем input для каждой FK-колонки
+      for (const col of table.columns) {
+        if (col.isForeignKey && col.referenceTableId != null) {
+          const inputKey = `input_${inputCounter}`;
+          inputs[inputKey] = {connections: []};
+          inputMap.set(col.name, inputCounter);
+          inputCounter++;
+        }
+      }
+
+      // Добавляем output для каждой PK-колонки
+      for (const col of table.columns) {
+        if (col.isPrimaryKey) {
+          const outputKey = `output_${outputCounter}`;
+          outputs[outputKey] = {connections: []};
+          outputMap.set(col.name, outputCounter);
+          outputCounter++;
+        }
+      }
+
+      // Если нет inputs, добавляем один по умолчанию для возможности соединения
+      if (Object.keys(inputs).length === 0) {
+        inputs['input_1'] = {connections: []};
+      }
+
+      // Если нет outputs, добавляем один по умолчанию для возможности соединения
+      if (Object.keys(outputs).length === 0) {
+        outputs['output_1'] = {connections: []};
+      }
+
+      nodeInputMaps.set(nodeId, inputMap);
+      nodeOutputMaps.set(nodeId, outputMap);
+    });
+
+    // 4) второй проход — заполняем connections
+    tables.forEach((table, i) => {
+      const srcNodeId = i + 1;
+      const srcNode = drawflow.drawflow.Home.data[srcNodeId];
+      const srcInputMap = nodeInputMaps.get(srcNodeId)!;
+
+      for (const col of table.columns) {
+        if (!(col.isForeignKey && col.referenceTableId != null && col.referenceColumnId != null)) {
+          continue;
+        }
+        const tgtNodeId = tableIdMap.get(col.referenceTableId!);
+        if (!tgtNodeId) {
+          console.warn(`Table ${col.referenceTableId} не найдена в map`);
+          continue;
+        }
+        const tgtNode = drawflow.drawflow.Home.data[tgtNodeId];
+        const tgtTable = tables.find(t => t.id === col.referenceTableId)!;
+        const tgtOutputMap = nodeOutputMaps.get(tgtNodeId)!;
+
+        // 1-based → 0-based fallback
+        let refIdx = col.referenceColumnId as number;
+        let refCol = tgtTable.columns.find(c => c.id === refIdx);
+        if (!refCol) {
+          refCol = tgtTable.columns[refIdx - 1];
+        }
+        if (!refCol) {
+          console.warn(`Колонка ${col.referenceColumnId} в таблице ${tgtTable.name} не найдена`);
+          continue;
+        }
+
+        const outputNum = tgtOutputMap.get(refCol.name);
+        const inputNum = srcInputMap.get(col.name);
+
+        if (outputNum == null) {
+          console.warn(`output для '${refCol.name}' отсутствует в ноде ${tgtNodeId}`);
+          continue;
+        }
+        if (inputNum == null) {
+          console.warn(`input для '${col.name}' отсутствует в ноде ${srcNodeId}`);
+          continue;
+        }
+
+        const outputKey = `output_${outputNum}`;
+        const inputKey = `input_${inputNum}`;
+
+        this.editor.addConnection(tgtNodeId, srcNodeId, outputKey, inputKey)
+      }
+    });
+    return drawflow;
   }
 
   getEditor() {
@@ -109,61 +222,6 @@ export class DrawFlowService {
     });
 
     // 4) второй проход — заполняем connections
-    tables.forEach((table, i) => {
-      const srcNodeId = i + 1;
-      const srcNode = drawflow.drawflow.Home.data[srcNodeId];
-      const srcInputMap = nodeInputMaps.get(srcNodeId)!;
-
-      for (const col of table.columns) {
-        if (!(col.isForeignKey && col.referenceTableId != null && col.referenceColumnId != null)) {
-          continue;
-        }
-        const tgtNodeId = tableIdMap.get(col.referenceTableId!);
-        if (!tgtNodeId) {
-          console.warn(`Table ${col.referenceTableId} не найдена в map`);
-          continue;
-        }
-        const tgtNode = drawflow.drawflow.Home.data[tgtNodeId];
-        const tgtTable = tables.find(t => t.id === col.referenceTableId)!;
-        const tgtOutputMap = nodeOutputMaps.get(tgtNodeId)!;
-
-        // 1-based → 0-based fallback
-        let refIdx = col.referenceColumnId as number;
-        let refCol = tgtTable.columns.find(c => c.id === refIdx);
-        if (!refCol) {
-          refCol = tgtTable.columns[refIdx - 1];
-        }
-        if (!refCol) {
-          console.warn(`Колонка ${col.referenceColumnId} в таблице ${tgtTable.name} не найдена`);
-          continue;
-        }
-
-        const outputNum = tgtOutputMap.get(refCol.name);
-        const inputNum = srcInputMap.get(col.name);
-
-        if (outputNum == null) {
-          console.warn(`output для '${refCol.name}' отсутствует в ноде ${tgtNodeId}`);
-          continue;
-        }
-        if (inputNum == null) {
-          console.warn(`input для '${col.name}' отсутствует в ноде ${srcNodeId}`);
-          continue;
-        }
-
-        const outputKey = `output_${outputNum}`;
-        const inputKey = `input_${inputNum}`;
-
-        tgtNode.outputs[outputKey].connections.push({
-          node: String(srcNodeId),
-          input: inputKey
-        });
-
-        srcNode.inputs[inputKey].connections.push({
-          node: String(tgtNodeId),
-          output: outputKey
-        });
-      }
-    });
     return drawflow;
   }
 
