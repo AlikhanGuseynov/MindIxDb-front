@@ -25,6 +25,8 @@ import {ActivatedRoute} from '@angular/router';
 import {take, tap} from 'rxjs';
 import {TableSchema} from '@api/data-base/models/table-schema';
 import {Textarea} from 'primeng/textarea';
+import {IconField} from 'primeng/iconfield';
+import {InputIcon} from 'primeng/inputicon';
 
 interface WorkflowNode {
   id: string;
@@ -51,6 +53,12 @@ interface RelationInfo {
   toColumn: string;
 }
 
+interface DrawflowNodeItem extends DrawflowNode {
+  data: {
+    table: TableSchema
+  }
+}
+
 @Component({
   selector: 'app-data-base-view',
   standalone: true,
@@ -64,7 +72,9 @@ interface RelationInfo {
     DropdownModule,
     ToastModule,
     CardModule,
-    Textarea
+    Textarea,
+    IconField,
+    InputIcon
   ],
   providers: [MessageService],
   templateUrl: './data-base-view.component.html',
@@ -72,18 +82,17 @@ interface RelationInfo {
 })
 export class DataBaseViewComponent implements OnInit, AfterViewInit {
   @ViewChild('drawflowContainer', {static: true}) drawflowContainer!: ElementRef;
-  selectedNode = signal<DrawflowNode | null>(null);
+  selectedNode = signal<DrawflowNodeItem | null>(null);
   editor!: Drawflow;
   orgId = '';
   projectId = '';
   dataBaseId = '';
   dbLabel = 'PostgreSQL';
   isPinned = false;
-  activeTab: 'structure' | 'relations' | 'ai' | 'meta' = 'structure';
+  activeTab: 'structure' | 'relations' | 'ai' | 'meta' = 'meta';
   columnSearch = '';
   activeColumnName = '';
   tableDescription = '';
-  private sortColumnsAsc = true;
   private messageService = signal(new MessageService());
 
   constructor(
@@ -129,9 +138,6 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
     this.isPinned = !this.isPinned;
   }
 
-  toggleColumnsSort() {
-    this.sortColumnsAsc = !this.sortColumnsAsc;
-  }
 
   filteredColumns(): ColumnInfo[] {
     const query = this.columnSearch.trim().toLowerCase();
@@ -141,8 +147,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
       }
       return col.name.toLowerCase().includes(query) || col.type.toLowerCase().includes(query);
     });
-    const direction = this.sortColumnsAsc ? 1 : -1;
-    return columns.sort((a, b) => a.name.localeCompare(b.name) * direction);
+    return columns.sort((a, b) => a.name.localeCompare(b.name));
   }
 
   selectColumn(col: ColumnInfo) {
@@ -221,13 +226,14 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
 
   subOnDrawFlowChanges() {
     this.editor.on('nodeSelected', (e: number) => {
+      console.log(this.editor.getNodeFromId(e))
       this.selectedNode.set(this.editor.getNodeFromId(e))
     })
   }
 
   private getSelectedColumns(): ColumnInfo[] {
     const node = this.selectedNode();
-    const columns = node?.data?.columns;
+    const columns = node?.data?.table.columns;
     if (Array.isArray(columns)) {
       return columns as ColumnInfo[];
     }
@@ -236,13 +242,13 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
 
   private getSelectedRelations(): {incoming: RelationInfo[]; outgoing: RelationInfo[]} {
     const node = this.selectedNode();
-    const relations = node?.data?.relations;
-    if (relations && typeof relations === 'object') {
-      return {
-        incoming: Array.isArray(relations.incoming) ? relations.incoming as RelationInfo[] : [],
-        outgoing: Array.isArray(relations.outgoing) ? relations.outgoing as RelationInfo[] : []
-      };
-    }
+    // const relations = node?.data?.relations;
+    // if (relations && typeof relations === 'object') {
+    //   return {
+    //     incoming: Array.isArray(relations.incoming) ? relations.incoming as RelationInfo[] : [],
+    //     outgoing: Array.isArray(relations.outgoing) ? relations.outgoing as RelationInfo[] : []
+    //   };
+    // }
     return {incoming: [], outgoing: []};
   }
 
