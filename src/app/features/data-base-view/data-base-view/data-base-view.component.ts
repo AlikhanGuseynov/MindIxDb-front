@@ -69,7 +69,6 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
     this.orgId = this._route.snapshot.params['orgId'];
     this.projectId = this._route.snapshot.params['projectId'];
     this.dataBaseId = this._route.snapshot.params['dataBaseId'];
-    this.loadSchema()
   }
 
   loadSchema() {
@@ -78,13 +77,16 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
         take(1),
         tap((res: TableSchema[]) => {
           this.editor = this.drawFlowService.initDrawFlow(this.drawflowContainer.nativeElement)
-          this.drawFlowService.import(res)
+          this.drawFlowService.import(res);
+          this.editor.dispatch('contextmenu', null);
+          this.subOnDrawFlowChanges()
         })
       )
       .subscribe()
   }
 
   ngOnInit() {
+    this.loadSchema()
   }
 
   ngAfterViewInit() {
@@ -108,5 +110,12 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
       });
     }
   }
+
+  subOnDrawFlowChanges() {
+    this.editor.on('zoom', (e: any) => {
+      console.log('contextmenu => ', e)
+    })
+  }
+
 
 }
