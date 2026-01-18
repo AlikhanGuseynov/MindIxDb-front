@@ -1,9 +1,11 @@
 import {ColumnSchema} from './column-schema';
+import {TableUi} from './table-ui';
 
 export interface TableSchema {
-  name: string;
   id: number;
-  displayName: string;
-  description: string;
-  columns: ColumnSchema[]
+  name: string | null;
+  displayName: string | null;
+  description: string | null;
+  ui: TableUi;
+  columns: ColumnSchema[] | null;
 }

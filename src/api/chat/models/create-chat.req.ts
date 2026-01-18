@@ -1,4 +1,4 @@
 export interface CreateChatReq {
-  projectId: string;
-  databaseId: number;
+  projectId: string | null;
+  databaseId: string | null;
 }

@@ -8,6 +8,7 @@ import {LoginRes} from '@api/auth/models/login.res';
 import {RegisterReq} from '@api/auth/models/register.req';
 import {ForgotPasswordReq} from '@api/auth/models/forgot-password.req';
 import {RefreshTokenReq} from '@api/auth/models/refresh-token.req';
+import {UpdatePasswordReq} from '@api/auth/models/update-password.req';
 import {Router} from '@angular/router';
 
 
@@ -41,6 +42,10 @@ export class AuthService {
 
   forgotPassword(body: ForgotPasswordReq): Observable<void> {
     return this._http.post<void>(`${this.baseUrl}/forgot-password`, body);
+  }
+
+  resetPassword(body: UpdatePasswordReq): Observable<void> {
+    return this._http.post<void>(`${this.baseUrl}/reset-password`, body);
   }
 
   refreshToken(body?: RefreshTokenReq): Observable<LoginRes> {

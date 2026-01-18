@@ -1,8 +1,8 @@
 export interface ColumnSchema {
   id: number;
-  name: string;
-  type: string;
-  description: string;
+  name: string | null;
+  type: string | null;
+  description: string | null;
   isPrimaryKey: boolean;
   isForeignKey: boolean;
   referenceTableId: number | null;

@@ -34,7 +34,6 @@ import {DatabaseRes} from '@api/data-base/models/database.res';
 import {ChatService} from '@api/chat/chat.service';
 import {ProjectScriptsPageComponent} from '../../scripts/pages/project-scripts-page/project-scripts-page.component';
 import {CreateProjectReq} from '@api/project/models/create-project.req';
-import {DatabaseListItemRes} from '@api/data-base/models/database-list-item.res';
 
 @Component({
   selector: 'app-project-by-id',
@@ -109,7 +108,7 @@ export class ProjectByIdComponent implements OnInit {
   connectionLoading = signal<boolean>(false)
   testConnectionResult = signal<boolean | null>(null)
   @ViewChild('createDatabaseForm') createDatabaseForm!: NgForm;
-  dataBaseList = signal<DatabaseListItemRes[]>([])
+  dataBaseList = signal<DatabaseRes[]>([])
   // private projectServiceSome = signal(new ProjectServiceSome());
   private messageService = signal(new MessageService());
   private confirmationService = signal(new ConfirmationService());
@@ -244,10 +243,10 @@ export class ProjectByIdComponent implements OnInit {
 
   connectDatabase() {
     this.connectionLoading.set(true);
-    this.dataBaseService.add(this.project().id, this.createDatabaseParams)
+    this.dataBaseService.create(this.project().id, this.createDatabaseParams)
       .pipe(
         take(1),
-        tap((res: string) => {
+        tap(() => {
           this.hideDbDialog();
         }),
         finalize(() => this.connectionLoading.set(false))
@@ -300,10 +299,10 @@ export class ProjectByIdComponent implements OnInit {
   }
 
   loadProjectDatabases(projectId: string) {
-    this.dataBaseService.getAll(projectId)
+    this.dataBaseService.list(projectId)
       .pipe(
         take(1),
-        tap((res: DatabaseListItemRes[]) => {
+        tap((res: DatabaseRes[]) => {
           this.dataBaseList.set(res)
         })
       )
@@ -315,19 +314,22 @@ export class ProjectByIdComponent implements OnInit {
     this.dataBaseService.testConnection(this.createDatabaseParams)
       .pipe(
         take(1),
-        tap((res: { success: boolean }) => {
-          this.testConnectionResult.set(res.success);
-        }),
+        tap(() => this.testConnectionResult.set(true)),
         finalize(() => this.testConnectionLoading.set(false))
       )
-      .subscribe()
+      .subscribe({
+        error: () => this.testConnectionResult.set(false)
+      })
   }
 
   getTableTooltip(database: DatabaseRes) {
-    return database.tables?.map(i => i.name).join(', ');
+    return database.tables?.map(i => i.name).filter(Boolean).join(', ');
   }
 
-  initChat(databaseId: number) {
+  initChat(databaseId: string | null) {
+    if (!databaseId || !this.project().id) {
+      return;
+    }
     this.chatService.createChat({projectId: this.project().id, databaseId})
       .pipe(
         take(1),

@@ -1,3 +1,3 @@
 export interface CreateMessageReq {
-  question: string;
+  question: string | null;
 }

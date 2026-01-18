@@ -1,11 +1,22 @@
 import {Injectable} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpParams} from '@angular/common/http';
 import {AppConfigService} from '@shared/service/app-config.service';
 import {Observable} from 'rxjs';
 import {CreateDatabaseReq} from '@api/data-base/models/create-database.req';
 import {DatabaseRes} from '@api/data-base/models/database.res';
 import {TableSchema} from '@api/data-base/models/table-schema';
-import {DatabaseListItemRes} from '@api/data-base/models/database-list-item.res';
+import {UpdateDatabaseReq} from '@api/data-base/models/update-database.req';
+import {AddSchemaChangeReq} from '@api/data-base/models/add-schema-change.req';
+import {SchemaChangeRes} from '@api/data-base/models/schema-change.res';
+import {SchemaStateRes} from '@api/data-base/models/schema-state.res';
+import {PublishSchemaReq} from '@api/data-base/models/publish-schema.req';
+import {SchemaPublishedVersionRes} from '@api/data-base/models/schema-published-version.res';
+import {RestorePublishedReq} from '@api/data-base/models/restore-published.req';
+import {RestoreDraftReq} from '@api/data-base/models/restore-draft.req';
+import {SaveDraftToForkReq} from '@api/data-base/models/save-draft-to-fork.req';
+import {SchemaForkRes} from '@api/data-base/models/schema-fork.res';
+import {UpsertLayoutReq} from '@api/data-base/models/upsert-layout.req';
+import {LayoutRes} from '@api/data-base/models/layout.res';
 
 @Injectable({
   providedIn: 'root'
@@ -18,19 +29,27 @@ export class DataBaseService {
   ) {
   }
 
-  getAll(projectId: string): Observable<DatabaseListItemRes[]> {
-    return this._http.get<DatabaseListItemRes[]>(this.getBaseUrl(projectId));
+  list(projectId: string): Observable<DatabaseRes[]> {
+    return this._http.get<DatabaseRes[]>(this.getBaseUrl(projectId));
+  }
+
+  getAll(projectId: string): Observable<DatabaseRes[]> {
+    return this.list(projectId);
   }
 
   getById(projectId: string, databaseId: string): Observable<DatabaseRes> {
     return this._http.get<DatabaseRes>(`${this.getBaseUrl(projectId)}/${databaseId}`);
   }
 
-  add(projectId: string, body: CreateDatabaseReq): Observable<string> {
+  create(projectId: string, body: CreateDatabaseReq): Observable<string> {
     return this._http.post<string>(this.getBaseUrl(projectId), body);
   }
 
-  update(projectId: string, databaseId: string, body: CreateDatabaseReq): Observable<void> {
+  add(projectId: string, body: CreateDatabaseReq): Observable<string> {
+    return this.create(projectId, body);
+  }
+
+  update(projectId: string, databaseId: string, body: UpdateDatabaseReq): Observable<void> {
     return this._http.put<void>(`${this.getBaseUrl(projectId)}/${databaseId}`, body);
   }
 
@@ -38,8 +57,8 @@ export class DataBaseService {
     return this._http.delete<void>(`${this.getBaseUrl(projectId)}/${databaseId}`);
   }
 
-  testConnection(body: CreateDatabaseReq): Observable<{success: boolean}> {
-    return this._http.post<{ success: boolean }>(
+  testConnection(body: CreateDatabaseReq): Observable<void> {
+    return this._http.post<void>(
       `${this.appConfig.baseUrl}/api/projects/databases/test-connection`,
       body
     );
@@ -48,6 +67,88 @@ export class DataBaseService {
   getSchema(projectId: string, databaseId: string): Observable<TableSchema[]> {
     return this._http.get<TableSchema[]>(
       `${this.getBaseUrl(projectId)}/${databaseId}/schema`
+    );
+  }
+
+  getDraftSchema(projectId: string, databaseId: string): Observable<TableSchema[]> {
+    return this._http.get<TableSchema[]>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/draft`
+    );
+  }
+
+  getSchemaState(projectId: string, databaseId: string, mode?: string): Observable<SchemaStateRes> {
+    let params = new HttpParams();
+    if (mode !== undefined) {
+      params = params.set('mode', mode);
+    }
+    return this._http.get<SchemaStateRes>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/state`,
+      {params}
+    );
+  }
+
+  addSchemaChange(projectId: string, databaseId: string, body: AddSchemaChangeReq): Observable<SchemaChangeRes> {
+    return this._http.post<SchemaChangeRes>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/draft/changes`,
+      body
+    );
+  }
+
+  restoreDraft(projectId: string, databaseId: string, body: RestoreDraftReq): Observable<void> {
+    return this._http.post<void>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/draft/restore`,
+      body
+    );
+  }
+
+  publishSchema(projectId: string, databaseId: string, body: PublishSchemaReq): Observable<SchemaPublishedVersionRes> {
+    return this._http.post<SchemaPublishedVersionRes>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/publish`,
+      body
+    );
+  }
+
+  listSchemaVersions(projectId: string, databaseId: string): Observable<SchemaPublishedVersionRes[]> {
+    return this._http.get<SchemaPublishedVersionRes[]>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/versions`
+    );
+  }
+
+  restoreSchemaVersion(
+    projectId: string,
+    databaseId: string,
+    versionNumber: number,
+    body: RestorePublishedReq
+  ): Observable<void> {
+    return this._http.post<void>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/versions/${versionNumber}/restore`,
+      body
+    );
+  }
+
+  saveDraftToFork(projectId: string, databaseId: string, body: SaveDraftToForkReq): Observable<SchemaForkRes> {
+    return this._http.post<SchemaForkRes>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/fork/save-from-draft`,
+      body
+    );
+  }
+
+  upsertDraftLayout(projectId: string, databaseId: string, body: UpsertLayoutReq): Observable<void> {
+    return this._http.put<void>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/layout/draft`,
+      body
+    );
+  }
+
+  getDraftLayout(projectId: string, databaseId: string): Observable<LayoutRes> {
+    return this._http.get<LayoutRes>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/layout/draft`
+    );
+  }
+
+  getLayout(projectId: string, databaseId: string): Observable<LayoutRes> {
+    return this._http.get<LayoutRes>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/layout`
     );
   }
 

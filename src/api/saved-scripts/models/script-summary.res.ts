@@ -6,7 +6,7 @@ export interface ScriptSummaryRes {
   description: string | null;
   visibility: SavedScriptVisibilityEnum;
   updatedAt: string;
-  projectId: string;
-  projectName: string;
+  projectId: string | null;
+  projectName: string | null;
   lastExecutedAt: string | null;
 }
