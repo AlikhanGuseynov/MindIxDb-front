@@ -2,6 +2,8 @@ import {Injectable} from '@angular/core';
 import {TableSchema} from '@api/data-base/models/table-schema';
 import Drawflow from 'drawflow';
 
+type NodeId = string;
+
 @Injectable({
   providedIn: 'root'
 })
@@ -23,8 +25,10 @@ export class DrawFlowService {
 
   import(tables: TableSchema[]) {
     const a = this.convertTablesToDrawflow(tables);
+    this.autoLayoutRadial(a.drawflow.Home.data);
     this.editor.import(a);
     this.addNodes(tables)
+
   }
 
   addNodes(tables: TableSchema[]) {
@@ -247,6 +251,60 @@ export class DrawFlowService {
       </div>
     </div>
   `;
+  }
+
+
+  autoLayoutRadial(
+    data: Record<string, any>,
+    opts?: {
+      centerX?: number;
+      centerY?: number;
+      minRadius?: number;
+      maxRadius?: number;
+    }
+  ) {
+    const centerX = opts?.centerX ?? 600;
+    const centerY = opts?.centerY ?? 400;
+    const minRadius = opts?.minRadius ?? 180;
+    const maxRadius = opts?.maxRadius ?? 420;
+
+    const nodes = Object.values(data);
+
+    // 1) считаем степень
+    const degree: Record<string, number> = {};
+
+    nodes.forEach((n: any) => {
+      let d = 0;
+
+      Object.values(n.outputs ?? {}).forEach((o: any) => {
+        d += o.connections?.length ?? 0;
+      });
+
+      Object.values(n.inputs ?? {}).forEach((i: any) => {
+        d += i.connections?.length ?? 0;
+      });
+
+      degree[n.id] = d;
+    });
+
+    // 2) сортировка: самые связанные — ближе к центру
+    const sorted = [...nodes].sort(
+      (a: any, b: any) => (degree[b.id] ?? 0) - (degree[a.id] ?? 0)
+    );
+
+    const maxDegree = Math.max(...Object.values(degree), 1);
+
+    // 3) размещение
+    sorted.forEach((node: any, index: number) => {
+      const angle = (2 * Math.PI * index) / sorted.length;
+
+      // чем больше degree — тем меньше радиус
+      const norm = 1 - (degree[node.id] ?? 0) / maxDegree;
+      const radius = minRadius + norm * (maxRadius - minRadius);
+
+      node.pos_x = Math.round(centerX + radius * Math.cos(angle));
+      node.pos_y = Math.round(centerY + radius * Math.sin(angle));
+    });
   }
 
 
