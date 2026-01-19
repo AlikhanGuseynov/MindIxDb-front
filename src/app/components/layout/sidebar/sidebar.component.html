@@ -1,36 +1,37 @@
 <button
-  type="button"
-  class="fixed left-4 top-4 z-40 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-blue-600 shadow-sm transition-colors duration-150 hover:bg-blue-50 lg:hidden"
   (click)="openMobile()"
   aria-label="Open menu"
+  class="fixed left-4 top-4 z-40 flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 bg-white text-blue-600 shadow-sm transition-colors duration-150 hover:bg-blue-50 lg:hidden"
+  type="button"
 >
   <i class="pi pi-bars text-sm"></i>
 </button>
 
 <div
+  (click)="closeMobile()"
   *ngIf="isMobileOpen"
   class="fixed inset-0 z-20 bg-gray-900/10 lg:hidden"
-  (click)="closeMobile()"
 ></div>
 
 <aside
-  class="fixed inset-y-0 left-0 z-30 h-full border-r border-gray-300 bg-white transition-all duration-200 ease-out lg:static lg:translate-x-0"
   [ngClass]="{
     'w-52': isMobile || !isCollapsed,
     'w-16': !isMobile && isCollapsed,
     '-translate-x-full': isMobile && !isMobileOpen,
     'translate-x-0': !isMobile || isMobileOpen
   }"
+  class="fixed inset-y-0 left-0 z-30 h-full border-r border-gray-300 bg-white transition-all duration-200 ease-out lg:static lg:translate-x-0"
 >
   <div
-    class="flex h-full flex-col px-2 pb-4 pt-2 transition-all duration-200"
     [ngClass]="{'px-1': !isMobile && isCollapsed}"
+    class="flex h-full flex-col px-2 pb-4 pt-2 transition-all duration-200"
   >
     <div
-      class="flex items-center gap-1"
       [ngClass]="{'justify-center': !isMobile && isCollapsed}"
+      class="flex items-center gap-1"
     >
-      <div class="flex h-10 w-10 min-w-10 items-center justify-center rounded-lg border border-gray-300 bg-white text-blue-700">
+      <div
+        class="flex h-10 w-10 min-w-10 items-center justify-center rounded-lg border border-gray-300 bg-white text-blue-700">
         <span class="text-base font-semibold">M</span>
       </div>
       <div *ngIf="isMobile || !isCollapsed" class="min-w-0 ml-2">
@@ -38,23 +39,23 @@
         <p class="text-xs text-gray-700">Analytics</p>
       </div>
       <button
-        *ngIf="!isMobile"
-        type="button"
-        class="ml-auto cursor-pointer min-w-8 flex h-8 w-8 items-center justify-center rounded-lg text-blue-600 transition-colors duration-150"
         (click)="toggleCollapsed()"
+        *ngIf="!isMobile"
         [attr.aria-pressed]="isCollapsed"
         [attr.title]="isCollapsed ? 'Expand menu' : 'Collapse menu'"
         [ngClass]="{'absolute': !isMobile && isCollapsed, 'hover:bg-blue-50': !(!isMobile && isCollapsed)}"
+        class="ml-auto cursor-pointer min-w-8 flex h-8 w-8 items-center justify-center rounded-lg text-blue-600 transition-colors duration-150"
         style="right: -26px;"
+        type="button"
       >
-        <i class="pi" [ngClass]="isCollapsed ? 'pi-angle-right' : 'pi-angle-left'"></i>
+        <i [ngClass]="isCollapsed ? 'pi-angle-right' : 'pi-angle-left'" class="pi"></i>
       </button>
       <button
-        *ngIf="isMobile"
-        type="button"
-        class="ml-auto flex h-8 w-8 items-center justify-center rounded-lg text-blue-600 transition-colors duration-150 hover:bg-blue-50"
         (click)="closeMobile()"
+        *ngIf="isMobile"
         aria-label="Close menu"
+        class="ml-auto flex h-8 w-8 items-center justify-center rounded-lg text-blue-600 transition-colors duration-150 hover:bg-blue-50"
+        type="button"
       >
         <i class="pi pi-times"></i>
       </button>
@@ -62,16 +63,17 @@
     <nav class="mt-3 flex-1">
       <div class="space-y-1">
         <a
-          *ngFor="let item of navigationItems"
-          [routerLink]="item.route"
-          routerLinkActive="bg-blue-50! text-blue-900!"
-          [routerLinkActiveOptions]="{exact: true}"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2 text-gray-600 transition-colors duration-150 hover:bg-blue-50 hover:text-blue-900"
-          [class.w-12]="isCollapsed"
-          [attr.title]="!isMobile && isCollapsed ? item.label : null"
           (click)="handleNavClick()"
+          *ngFor="let item of navigationItems"
+          [attr.title]="!isMobile && isCollapsed ? item.label : null"
+          [class.w-12]="isCollapsed"
+          [routerLinkActiveOptions]="{exact: true}"
+          [routerLink]="item.route"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2 text-gray-600 transition-colors duration-150 hover:bg-blue-50 hover:text-blue-900"
+          routerLinkActive="bg-blue-50! text-blue-900!"
         >
-          <div class="flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-blue-500 group-hover:text-blue-700">
+          <div
+            class="flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-blue-500 group-hover:text-blue-700">
             <span [innerHTML]="item.icon | safeHtml"></span>
           </div>
           <span *ngIf="isMobile || !isCollapsed" class="text-sm font-medium">{{ item.label }}</span>
@@ -81,24 +83,27 @@
 
     <div class="border-t border-gray-300 pt-4">
       <div
-        class="flex items-center gap-3"
         [ngClass]="{'justify-center': !isMobile && isCollapsed}"
+        class="flex items-center justify-center gap-3"
       >
-        <p-avatar label="A" size="large" shape="circle" styleClass="bg-blue-600 text-white"></p-avatar>
+        <p-avatar label="A" shape="circle" size="normal" styleClass="bg-blue-600 text-white"></p-avatar>
         <div *ngIf="isMobile || !isCollapsed" class="min-w-0 flex-1">
           <p class="text-sm font-semibold text-gray-900 truncate">Alixan</p>
           <p class="text-xs text-gray-700 truncate">alixan&#64;company.com</p>
         </div>
-        <p-menu #userMenu [popup]="true" [model]="userMenuItems"></p-menu>
-        <button
-          *ngIf="isMobile || !isCollapsed"
-          type="button"
-          class="flex h-8 w-8 items-center justify-center rounded-lg text-blue-600 transition-colors duration-150 hover:bg-blue-50"
-          (click)="userMenu.toggle($event)"
-          aria-label="Open user menu"
-        >
-          <i class="pi pi-ellipsis-v text-xs"></i>
-        </button>
+        <ng-container *ngIf="isMobile || !isCollapsed">
+          <p-menu
+            #userMenu [model]="userMenuItems" [popup]="true"></p-menu>
+          <button
+            (click)="userMenu.toggle($event)"
+            *ngIf="isMobile || !isCollapsed"
+            aria-label="Open user menu"
+            class="flex h-8 w-8 items-center justify-center rounded-lg text-blue-600 transition-colors duration-150 hover:bg-blue-50"
+            type="button"
+          >
+            <i class="pi pi-ellipsis-v text-xs"></i>
+          </button>
+        </ng-container>
       </div>
     </div>
   </div>
