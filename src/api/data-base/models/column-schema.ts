@@ -1,10 +1,10 @@
 export interface ColumnSchema {
   id: number;
-  name: string | null;
-  type: string | null;
-  description: string | null;
+  name: string;
+  type: string;
+  description: string;
   isPrimaryKey: boolean;
   isForeignKey: boolean;
-  referenceTableId: number | null;
-  referenceColumnId: number | null;
+  referenceTableId: number;
+  referenceColumnId: number;
 }

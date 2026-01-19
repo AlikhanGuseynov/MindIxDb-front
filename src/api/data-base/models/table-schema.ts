@@ -3,9 +3,9 @@ import {TableUi} from './table-ui';
 
 export interface TableSchema {
   id: number;
-  name: string | null;
-  displayName: string | null;
-  description: string | null;
+  name: string;
+  displayName: string;
+  description: string;
   ui: TableUi;
-  columns: ColumnSchema[] | null;
+  columns: ColumnSchema[];
 }

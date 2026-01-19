@@ -32,7 +32,6 @@ import {ChatChartComponent} from '@shared/components/shared/chat-chart/chat-char
     DatePipe,
     NgIf,
     ChatTableComponent,
-    JsonPipe,
     NgForOf,
     ChatChartComponent
   ],

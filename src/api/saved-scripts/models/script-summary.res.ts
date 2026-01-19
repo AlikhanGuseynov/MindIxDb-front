@@ -1,12 +1,12 @@
 ﻿import {SavedScriptVisibilityEnum} from '@shared/enums/saved-script-visibility.enum';
 
 export interface ScriptSummaryRes {
-  id: string | null;
-  name: string | null;
-  description: string | null;
+  id: string;
+  name: string;
+  description: string;
   visibility: SavedScriptVisibilityEnum;
   updatedAt: string;
-  projectId: string | null;
-  projectName: string | null;
-  lastExecutedAt: string | null;
+  projectId: string;
+  projectName: string;
+  lastExecutedAt: string;
 }
