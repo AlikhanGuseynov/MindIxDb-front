@@ -1,8 +1,8 @@
-<div class="min-h-screen bg-white">
+<div class="min-h-screen">
   <div class="mx-auto px-8 py-6 space-y-8">
-    <section class="rounded-2xl border border-gray-300 bg-white p-6">
+    <section class="rounded-2xl bg-white p-6 shadow-sm">
       <div class="flex items-start gap-4">
-        <div class="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-300 bg-white text-blue-600">
+        <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-white text-blue-600">
           <i class="pi pi-bolt text-sm"></i>
         </div>
         <div>
@@ -18,7 +18,7 @@
             type="text"
             [(ngModel)]="aiQuery"
             placeholder="Ask a question..."
-            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-700 focus:border-blue-300"
+            class="w-full rounded-lg bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-700 focus:border-blue-300"
           />
           <p-button
             icon="pi pi-arrow-up-right"
@@ -44,7 +44,7 @@
       <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <div
           *ngFor="let stat of quickStats"
-          class="rounded-xl border border-gray-300 bg-white p-5"
+          class="rounded-xl bg-white p-5 shadow-sm"
         >
           <div class="flex items-center justify-between">
             <div>
@@ -54,7 +54,7 @@
                 {{ stat.trend }}
               </p>
             </div>
-            <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 text-blue-500">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg text-blue-500">
               <span [innerHTML]="stat.icon | safeHtml"></span>
             </div>
           </div>
@@ -63,7 +63,7 @@
     </section>
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <div class="lg:col-span-2 rounded-2xl border border-gray-300 bg-white p-6">
+      <div class="lg:col-span-2 rounded-2xl bg-white px-5 py-3 shadow-sm">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-semibold text-gray-900">Saved Scripts</h3>
           <p-button
@@ -97,10 +97,10 @@
       </div>
 
       <div class="space-y-6">
-        <div class="rounded-2xl border border-gray-300 bg-white p-6">
+        <div class="rounded-2xl bg-white px-5 py-3 shadow-sm">
           <h3 class="text-base font-semibold text-gray-900">Database</h3>
           <div class="mt-4 flex items-center gap-3">
-            <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 text-blue-500">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg text-blue-500">
               <i class="pi pi-database text-sm"></i>
             </div>
             <div>
@@ -119,7 +119,7 @@
           ></p-button>
         </div>
 
-        <div class="rounded-2xl border border-gray-300 bg-white p-6">
+        <div class="rounded-2xl bg-white px-5 py-3 shadow-sm">
           <h3 class="text-base font-semibold text-gray-900">System Alerts</h3>
           <div class="mt-4 space-y-3">
             <div class="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50/50 p-3">
@@ -141,7 +141,7 @@
       </div>
     </div>
 
-    <section class="rounded-2xl border border-gray-300 bg-white p-6">
+    <section class="rounded-2xl bg-white p-6">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-semibold text-gray-900">Scheduled Reports</h3>
         <p-button
