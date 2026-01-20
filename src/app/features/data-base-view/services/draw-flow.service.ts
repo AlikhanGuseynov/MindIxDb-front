@@ -24,6 +24,8 @@ export class DrawFlowService {
   }
 
   import(tables: TableSchema[]) {
+    // Очищаем граф перед импортом новых данных
+    this.editor.clear();
     const a = this.convertTablesToDrawflow(tables);
     this.autoLayoutRadial(a.drawflow.Home.data);
     this.editor.import(a);
@@ -264,7 +266,7 @@ export class DrawFlowService {
       console.warn('Editor не инициализирован');
       return;
     }
-    this.clear();
+    // import уже включает clear(), поэтому не нужно вызывать дважды
     this.import(tables);
   }
 

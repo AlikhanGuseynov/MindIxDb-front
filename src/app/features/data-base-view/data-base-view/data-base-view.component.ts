@@ -123,10 +123,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
       .pipe(
         take(1),
         tap((res: TableSchema[]) => {
-          this.editor = this.drawFlowService.initDrawFlow(this.drawflowContainer.nativeElement)
           this.drawFlowService.refresh(res);
-          this.editor.dispatch('contextmenu', null);
-          this.subOnDrawFlowChanges()
         })
       )
       .subscribe()
@@ -137,22 +134,25 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
       .pipe(
         take(1),
         tap((res: TableSchema[]) => {
-          this.editor = this.drawFlowService.initDrawFlow(this.drawflowContainer.nativeElement);
           this.drawFlowService.refresh(res);
-          this.editor.dispatch('contextmenu', null);
-          this.subOnDrawFlowChanges()
         })
       )
       .subscribe()
   }
 
   ngOnInit() {
-    this.loadPublishedSchema();
     this.setupHeader();
     this.subscribeToHeaderActions();
   }
 
   ngAfterViewInit() {
+    // Инициализируем Drawflow один раз после того, как View готов
+    this.editor = this.drawFlowService.initDrawFlow(this.drawflowContainer.nativeElement);
+    this.editor.dispatch('contextmenu', null);
+    this.subOnDrawFlowChanges();
+
+    // Загружаем схему после инициализации
+    this.loadPublishedSchema();
   }
 
   togglePin() {
@@ -335,6 +335,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   private enterEditMode(): void {
     this.isEditMode.set(true);
     this.loadDraftSchema();
+    this.selectedNode.set(null);
     this.headerService.setActions([
       {
         id: 'publish',
@@ -362,6 +363,8 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private exitEditMode(): void {
     this.isEditMode.set(false);
+    this.loadPublishedSchema();
+    this.selectedNode.set(null);
     this.setupHeader();
   }
 
