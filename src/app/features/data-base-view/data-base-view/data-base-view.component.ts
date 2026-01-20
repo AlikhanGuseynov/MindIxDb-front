@@ -22,11 +22,12 @@ import {MessageService} from 'primeng/api';
 import {DrawFlowService} from '../services/draw-flow.service';
 import {DataBaseService} from '@api/data-base/data-base.service';
 import {ActivatedRoute} from '@angular/router';
-import {take, tap} from 'rxjs';
+import {catchError, EMPTY, take, tap} from 'rxjs';
 import {TableSchema} from '@api/data-base/models/table-schema';
 import {Textarea} from 'primeng/textarea';
 import {IconField} from 'primeng/iconfield';
 import {InputIcon} from 'primeng/inputicon';
+import {UpdateDraftTableReq} from '@api/data-base/models/update-draft-table.req';
 
 interface WorkflowNode {
   id: string;
@@ -194,13 +195,35 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
 
   saveNodeChanges() {
     const node = this.selectedNode();
-    if (node) {
-      this.messageService().add({
-        severity: 'success',
-        summary: 'Обновлено',
-        detail: 'Изменения узла сохранены'
-      });
+    if (!node?.data?.table) {
+      return;
     }
+
+    const table = node.data.table;
+    const req = new UpdateDraftTableReq();
+    req.displayName = table.displayName;
+    req.description = table.description;
+
+    this.dataBaseService.updateDraftTable(this.projectId, this.dataBaseId, table.id, req)
+      .pipe(
+        take(1),
+        tap(() => {
+          this.messageService().add({
+            severity: 'success',
+            summary: 'Обновлено',
+            detail: 'Изменения таблицы сохранены'
+          });
+        }),
+        catchError(() => {
+          this.messageService().add({
+            severity: 'error',
+            summary: 'Ошибка',
+            detail: 'Не удалось сохранить изменения'
+          });
+          return EMPTY;
+        })
+      )
+      .subscribe();
   }
 
   subOnDrawFlowChanges() {

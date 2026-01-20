@@ -56,6 +56,20 @@ api_usage:
           - "Data binding to template."
           - "Long-lived subscriptions without teardown."
           - "Nested subscribe."
+      rxjs_operators:
+        rule: "Use RxJS operators instead of subscribe callbacks."
+        side_effects:
+          use: "tap() operator for side effects (logging, notifications, navigation)."
+          avoid: "next callback in subscribe()."
+          example: "apiService.getData().pipe(tap(data => console.log(data))).subscribe();"
+        error_handling:
+          use: "catchError() operator for error handling and recovery."
+          avoid: "error callback in subscribe()."
+          example: "apiService.getData().pipe(catchError(err => { showError(err); return of(null); })).subscribe();"
+        rationale:
+          - "Operators keep logic in the pipeline, making it testable and composable."
+          - "subscribe() should only finalize the stream, not contain business logic."
+          - "Easier to chain multiple operations (retry, delay, transform)."
   state_management:
     component_local_state:
       when: "Local, view-specific state with no cross-component reuse."
