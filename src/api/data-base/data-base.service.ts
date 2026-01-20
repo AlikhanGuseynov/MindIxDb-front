@@ -17,6 +17,9 @@ import {SaveDraftToForkReq} from '@api/data-base/models/save-draft-to-fork.req';
 import {SchemaForkRes} from '@api/data-base/models/schema-fork.res';
 import {UpsertLayoutReq} from '@api/data-base/models/upsert-layout.req';
 import {LayoutRes} from '@api/data-base/models/layout.res';
+import {UpdateDraftTableReq} from '@api/data-base/models/update-draft-table.req';
+import {UpdateDraftColumnReq} from '@api/data-base/models/update-draft-column.req';
+import {AddColumnReferenceReq} from '@api/data-base/models/add-column-reference.req';
 
 @Injectable({
   providedIn: 'root'
@@ -84,6 +87,55 @@ export class DataBaseService {
     return this._http.get<SchemaStateRes>(
       `${this.getBaseUrl(projectId)}/${databaseId}/schema/state`,
       {params}
+    );
+  }
+
+  updateDraftTable(
+    projectId: string,
+    databaseId: string,
+    tableId: number,
+    body: UpdateDraftTableReq
+  ): Observable<SchemaChangeRes> {
+    return this._http.patch<SchemaChangeRes>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/draft/tables/${tableId}`,
+      body
+    );
+  }
+
+  updateDraftColumn(
+    projectId: string,
+    databaseId: string,
+    tableId: number,
+    columnId: number,
+    body: UpdateDraftColumnReq
+  ): Observable<SchemaChangeRes> {
+    return this._http.patch<SchemaChangeRes>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/draft/tables/${tableId}/columns/${columnId}`,
+      body
+    );
+  }
+
+  addColumnReference(
+    projectId: string,
+    databaseId: string,
+    tableId: number,
+    columnId: number,
+    body: AddColumnReferenceReq
+  ): Observable<SchemaChangeRes> {
+    return this._http.post<SchemaChangeRes>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/draft/tables/${tableId}/columns/${columnId}/reference`,
+      body
+    );
+  }
+
+  deleteColumnReference(
+    projectId: string,
+    databaseId: string,
+    tableId: number,
+    columnId: number
+  ): Observable<SchemaChangeRes> {
+    return this._http.delete<SchemaChangeRes>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/draft/tables/${tableId}/columns/${columnId}/reference`
     );
   }
 
