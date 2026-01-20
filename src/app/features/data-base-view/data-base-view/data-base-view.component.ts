@@ -12,7 +12,7 @@ import {
 import {animate, style, transition, trigger} from '@angular/animations';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
-import Drawflow, {DrawflowNode} from 'drawflow';
+import Drawflow, {ConnectionEvent, DrawflowNode} from 'drawflow';
 // PrimeNG imports
 import {ButtonModule} from 'primeng/button';
 import {DialogModule} from 'primeng/dialog';
@@ -31,6 +31,7 @@ import {IconField} from 'primeng/iconfield';
 import {InputIcon} from 'primeng/inputicon';
 import {UpdateDraftTableReq} from '@api/data-base/models/update-draft-table.req';
 import {HeaderService} from '@shared/service/header.service';
+import {AddColumnReferenceReq} from '@api/data-base/models/add-column-reference.req';
 
 interface WorkflowNode {
   id: string;
@@ -61,6 +62,13 @@ interface DrawflowNodeItem extends DrawflowNode {
   data: {
     table: TableSchema
   }
+}
+
+interface ConnectionReferencePayload {
+  fkTableId: number;
+  fkColumnId: number;
+  referenceTableId: number;
+  referenceColumnId: number;
 }
 
 @Component({
@@ -120,6 +128,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   private headerService = inject(HeaderService);
   private headerActionSubscription?: Subscription;
   private isEditMode = signal<boolean>(false);
+  private suppressConnectionEvents = false;
 
   constructor(
     private dataBaseService: DataBaseService,
@@ -259,12 +268,98 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
 
   subOnDrawFlowChanges() {
     this.editor!.on('nodeSelected', (e: number) => {
+      console.log('nodeSelected => ', e)
       this.selectedNode.set(this.editor!.getNodeFromId(e))
     })
     this.editor!.on('nodeUnselected', () => {
       this.selectedNode.set(null)
     })
+
+    this.editor!.on('connectionCreated', (e: ConnectionEvent) => {
+      this.connectionCreatedHandler(e)
+    });
+    this.editor!.on('connectionRemoved', (e: ConnectionEvent) => {
+      this.connectionRemovedHandler(e)
+    });
   }
+
+  connectionCreatedHandler(event: ConnectionEvent) {
+    if (this.suppressConnectionEvents) {
+      return;
+    }
+    console.log('0')
+    if (!this.isEditMode()) {
+      this.showToast('warn', 'Edit mode', 'Switch to edit mode to change relations');
+      this.removeConnection(event);
+      return;
+    }
+    console.log('1', event)
+    const payload = this.getReferencePayload(event);
+    console.log('payload => ', payload)
+    if (!payload) {
+      this.showToast('warn', 'Relation', 'Cannot map relation to columns');
+      this.removeConnection(event);
+      return;
+    }
+    console.log('2')
+    const req = new AddColumnReferenceReq();
+    req.referenceTableId = payload.referenceTableId;
+    req.referenceColumnId = payload.referenceColumnId;
+    this.dataBaseService.addColumnReference(
+      this.projectId,
+      this.dataBaseId,
+      payload.fkTableId,
+      payload.fkColumnId,
+      req
+    )
+      .pipe(
+        take(1),
+        tap(() => {
+          this.showToast('success', 'Relation', 'Relation added');
+        }),
+        catchError(() => {
+          this.showToast('error', 'Relation', 'Failed to add relation');
+          this.removeConnection(event);
+          return EMPTY;
+        })
+      )
+      .subscribe();
+  };
+
+  connectionRemovedHandler(event: ConnectionEvent) {
+    if (this.suppressConnectionEvents) {
+      return;
+    }
+    if (!this.isEditMode()) {
+      this.showToast('warn', 'Edit mode', 'Switch to edit mode to change relations');
+      this.restoreConnection(event);
+      return;
+    }
+    const payload = this.getReferencePayload(event);
+    if (!payload) {
+      this.showToast('warn', 'Relation', 'Cannot map relation to columns');
+      this.restoreConnection(event);
+      return;
+    }
+    this.dataBaseService.deleteColumnReference(
+      this.projectId,
+      this.dataBaseId,
+      payload.fkTableId,
+      payload.fkColumnId
+    )
+      .pipe(
+        take(1),
+        tap(() => {
+          this.showToast('success', 'Relation', 'Relation removed');
+        }),
+        catchError(() => {
+          this.showToast('error', 'Relation', 'Failed to remove relation');
+          this.restoreConnection(event);
+          return EMPTY;
+        })
+      )
+      .subscribe();
+  };
 
   ngOnDestroy(): void {
     this.headerActionSubscription?.unsubscribe();
@@ -290,6 +385,98 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
     //   };
     // }
     return {incoming: [], outgoing: []};
+  }
+
+  private getReferencePayload(event: ConnectionEvent): ConnectionReferencePayload | null {
+    debugger
+    const outputId = Number(event.output_id);
+    const inputId = Number(event.input_id);
+    if (!Number.isFinite(outputId) || !Number.isFinite(inputId)) {
+      return null;
+    }
+    const outputTable = this.getTableFromNodeId(outputId);
+    const inputTable = this.getTableFromNodeId(inputId);
+    if (!outputTable || !inputTable) {
+      return null;
+    }
+    const outputColumn = this.getColumnByPort(outputTable, event.output_class, 'output');
+    const inputColumn = this.getColumnByPort(inputTable, event.input_class, 'input');
+    if (!outputColumn || !inputColumn) {
+      return null;
+    }
+    return {
+      fkTableId: inputTable.id,
+      fkColumnId: inputColumn.id,
+      referenceTableId: outputTable.id,
+      referenceColumnId: outputColumn.id
+    };
+  }
+
+  private getTableFromNodeId(nodeId: number): TableSchema | null {
+    const node = this.editor?.getNodeFromId(nodeId) as DrawflowNodeItem | null;
+    return node?.data?.table ?? null;
+  }
+
+  private getColumnByPort(
+    table: TableSchema,
+    portClass: string,
+    portType: 'input' | 'output'
+  ) {
+    debugger
+    const index = this.getPortIndex(portClass, portType);
+    if (index === null) {
+      return null;
+    }
+    const columns = portType === 'output'
+      ? table.columns.filter((col) => col.isPrimaryKey)
+      : table.columns.filter((col) => col.isForeignKey);
+    return columns[index] ?? null;
+  }
+
+  private getPortIndex(portClass: string, portType: 'input' | 'output'): number | null {
+    const prefix = `${portType}_`;
+    if (!portClass?.startsWith(prefix)) {
+      return null;
+    }
+    const rawIndex = Number(portClass.slice(prefix.length));
+    if (!Number.isInteger(rawIndex) || rawIndex < 1) {
+      return null;
+    }
+    return rawIndex - 1;
+  }
+
+  private removeConnection(event: ConnectionEvent): void {
+    if (!this.editor) {
+      return;
+    }
+    const outputId = Number(event.output_id);
+    const inputId = Number(event.input_id);
+    if (!Number.isFinite(outputId) || !Number.isFinite(inputId)) {
+      return;
+    }
+    this.suppressConnectionEvents = true;
+    try {
+      this.editor.removeSingleConnection(outputId, inputId, event.output_class, event.input_class);
+    } finally {
+      this.suppressConnectionEvents = false;
+    }
+  }
+
+  private restoreConnection(event: ConnectionEvent): void {
+    if (!this.editor) {
+      return;
+    }
+    const outputId = Number(event.output_id);
+    const inputId = Number(event.input_id);
+    if (!Number.isFinite(outputId) || !Number.isFinite(inputId)) {
+      return;
+    }
+    this.suppressConnectionEvents = true;
+    try {
+      this.editor.addConnection(outputId, inputId, event.output_class, event.input_class);
+    } finally {
+      this.suppressConnectionEvents = false;
+    }
   }
 
   private copyToClipboard(text: string) {
