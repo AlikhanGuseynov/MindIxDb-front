@@ -107,7 +107,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
   }
 
   loadSchema() {
-    this.dataBaseService.getSchema(this.projectId, this.dataBaseId)
+    this.dataBaseService.getDraftSchema(this.projectId, this.dataBaseId)
       .pipe(
         take(1),
         tap((res: TableSchema[]) => {
