@@ -22,7 +22,7 @@ import {CardModule} from 'primeng/card';
 import {MessageService} from 'primeng/api';
 import {DrawFlowService} from '../services/draw-flow.service';
 import {DataBaseService} from '@api/data-base/data-base.service';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute} from '@angular/router';
 import {catchError, EMPTY, Subscription, take, tap} from 'rxjs';
 import {TableSchema} from '@api/data-base/models/table-schema';
 import {Textarea} from 'primeng/textarea';
@@ -86,7 +86,7 @@ interface DrawflowNodeItem extends DrawflowNode {
 export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('drawflowContainer', {static: true}) drawflowContainer!: ElementRef;
   selectedNode = signal<DrawflowNodeItem | null>(null);
-  editor!: Drawflow;
+  editor: Drawflow | null = null;
   orgId = '';
   projectId = '';
   dataBaseId = '';
@@ -95,10 +95,8 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   activeTab: 'structure' | 'ai' | 'meta' = 'meta';
   columnSearch = '';
   activeColumnName = '';
-  tableDescription = '';
   private messageService = signal(new MessageService());
   private headerService = inject(HeaderService);
-  private router = inject(Router);
   private headerActionSubscription?: Subscription;
   private isEditMode = signal<boolean>(false);
 
@@ -112,13 +110,35 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
     this.dataBaseId = this._route.snapshot.params['dataBaseId'];
   }
 
-  loadSchema() {
-    this.dataBaseService.getDraftSchema(this.projectId, this.dataBaseId)
+  get columnsCount(): number {
+    return this.getSelectedColumns().length;
+  }
+
+  get relationsCount(): number {
+    return this.incomingRelations().length + this.outgoingRelations().length;
+  }
+
+  loadPublishedSchema() {
+    this.dataBaseService.getSchema(this.projectId, this.dataBaseId)
       .pipe(
         take(1),
         tap((res: TableSchema[]) => {
           this.editor = this.drawFlowService.initDrawFlow(this.drawflowContainer.nativeElement)
-          this.drawFlowService.import(res);
+          this.drawFlowService.refresh(res);
+          this.editor.dispatch('contextmenu', null);
+          this.subOnDrawFlowChanges()
+        })
+      )
+      .subscribe()
+  }
+
+  loadDraftSchema() {
+    this.dataBaseService.getDraftSchema(this.projectId, this.dataBaseId)
+      .pipe(
+        take(1),
+        tap((res: TableSchema[]) => {
+          this.editor = this.drawFlowService.initDrawFlow(this.drawflowContainer.nativeElement);
+          this.drawFlowService.refresh(res);
           this.editor.dispatch('contextmenu', null);
           this.subOnDrawFlowChanges()
         })
@@ -127,20 +147,12 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.loadSchema();
+    this.loadPublishedSchema();
     this.setupHeader();
     this.subscribeToHeaderActions();
   }
 
   ngAfterViewInit() {
-  }
-
-  get columnsCount(): number {
-    return this.getSelectedColumns().length;
-  }
-
-  get relationsCount(): number {
-    return this.incomingRelations().length + this.outgoingRelations().length;
   }
 
   togglePin() {
@@ -169,16 +181,6 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
 
   outgoingRelations(): RelationInfo[] {
     return this.getSelectedRelations().outgoing;
-  }
-
-  focusNode(nodeId: string) {
-    if (!this.editor) {
-      return;
-    }
-    const node = this.editor.getNodeFromId(nodeId);
-    if (node) {
-      this.selectedNode.set(node);
-    }
   }
 
   aiGenerateSql() {
@@ -235,10 +237,15 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   subOnDrawFlowChanges() {
-    this.editor.on('nodeSelected', (e: number) => {
-      console.log(this.editor.getNodeFromId(e))
-      this.selectedNode.set(this.editor.getNodeFromId(e))
+    this.editor!.on('nodeSelected', (e: number) => {
+      console.log(this.editor!.getNodeFromId(e))
+      this.selectedNode.set(this.editor!.getNodeFromId(e))
     })
+  }
+
+  ngOnDestroy(): void {
+    this.headerActionSubscription?.unsubscribe();
+    this.headerService.reset();
   }
 
   private getSelectedColumns(): ColumnInfo[] {
@@ -250,7 +257,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
     return [];
   }
 
-  private getSelectedRelations(): {incoming: RelationInfo[]; outgoing: RelationInfo[]} {
+  private getSelectedRelations(): { incoming: RelationInfo[]; outgoing: RelationInfo[] } {
     const node = this.selectedNode();
     // const relations = node?.data?.relations;
     // if (relations && typeof relations === 'object') {
@@ -327,6 +334,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private enterEditMode(): void {
     this.isEditMode.set(true);
+    this.loadDraftSchema();
     this.headerService.setActions([
       {
         id: 'publish',
@@ -370,10 +378,5 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   private showHistory(): void {
     this.showToast('info', 'History', 'Показ истории изменений...');
     // TODO: Реализовать логику показа истории
-  }
-
-  ngOnDestroy(): void {
-    this.headerActionSubscription?.unsubscribe();
-    this.headerService.reset();
   }
 }

@@ -28,7 +28,6 @@ export class DrawFlowService {
     this.autoLayoutRadial(a.drawflow.Home.data);
     this.editor.import(a);
     this.addNodes(tables)
-
   }
 
   addNodes(tables: TableSchema[]) {
@@ -251,6 +250,59 @@ export class DrawFlowService {
   `;
   }
 
+
+  clear(): void {
+    if (!this.editor) {
+      console.warn('Editor не инициализирован');
+      return;
+    }
+    this.editor.clear();
+  }
+
+  refresh(tables: TableSchema[]): void {
+    if (!this.editor) {
+      console.warn('Editor не инициализирован');
+      return;
+    }
+    this.clear();
+    this.import(tables);
+  }
+
+  removeNode(nodeId: number): void {
+    if (!this.editor) {
+      console.warn('Editor не инициализирован');
+      return;
+    }
+    this.editor.removeNodeId(`node-${nodeId}`);
+  }
+
+  export(): any {
+    if (!this.editor) {
+      console.warn('Editor не инициализирован');
+      return null;
+    }
+    return this.editor.export();
+  }
+
+  setZoom(zoom: number): void {
+    if (!this.editor) {
+      console.warn('Editor не инициализирован');
+      return;
+    }
+    this.editor.zoom = zoom;
+    this.editor.canvas_x = (this.editor.canvas_x * zoom) / this.editor.zoom;
+    this.editor.canvas_y = (this.editor.canvas_y * zoom) / this.editor.zoom;
+  }
+
+  centerCanvas(): void {
+    if (!this.editor) {
+      console.warn('Editor не инициализирован');
+      return;
+    }
+    this.editor.canvas_x = 0;
+    this.editor.canvas_y = 0;
+    this.editor.zoom = 1;
+  }
 
   autoLayoutRadial(
     data: Record<string, any>,
