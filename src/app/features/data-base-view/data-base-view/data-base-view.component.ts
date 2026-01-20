@@ -4,6 +4,7 @@ import {
   Component,
   ElementRef,
   inject,
+  OnDestroy,
   OnInit,
   signal,
   ViewChild
@@ -21,13 +22,14 @@ import {CardModule} from 'primeng/card';
 import {MessageService} from 'primeng/api';
 import {DrawFlowService} from '../services/draw-flow.service';
 import {DataBaseService} from '@api/data-base/data-base.service';
-import {ActivatedRoute} from '@angular/router';
-import {catchError, EMPTY, take, tap} from 'rxjs';
+import {ActivatedRoute, Router} from '@angular/router';
+import {catchError, EMPTY, Subscription, take, tap} from 'rxjs';
 import {TableSchema} from '@api/data-base/models/table-schema';
 import {Textarea} from 'primeng/textarea';
 import {IconField} from 'primeng/iconfield';
 import {InputIcon} from 'primeng/inputicon';
 import {UpdateDraftTableReq} from '@api/data-base/models/update-draft-table.req';
+import {HeaderService} from '@shared/service/header.service';
 
 interface WorkflowNode {
   id: string;
@@ -81,7 +83,7 @@ interface DrawflowNodeItem extends DrawflowNode {
   templateUrl: './data-base-view.component.html',
   styleUrls: ['./data-base-view.component.scss']
 })
-export class DataBaseViewComponent implements OnInit, AfterViewInit {
+export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('drawflowContainer', {static: true}) drawflowContainer!: ElementRef;
   selectedNode = signal<DrawflowNodeItem | null>(null);
   editor!: Drawflow;
@@ -95,6 +97,10 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
   activeColumnName = '';
   tableDescription = '';
   private messageService = signal(new MessageService());
+  private headerService = inject(HeaderService);
+  private router = inject(Router);
+  private headerActionSubscription?: Subscription;
+  private isEditMode = signal<boolean>(false);
 
   constructor(
     private dataBaseService: DataBaseService,
@@ -121,7 +127,9 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit() {
-    this.loadSchema()
+    this.loadSchema();
+    this.setupHeader();
+    this.subscribeToHeaderActions();
   }
 
   ngAfterViewInit() {
@@ -269,5 +277,103 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
     this.messageService().add({severity, summary, detail});
   }
 
+  private setupHeader(): void {
+    this.headerService.setConfig({
+      title: 'Database View',
+      actions: [
+        {
+          id: 'edit',
+          label: 'Edit',
+          icon: 'pi pi-pencil',
+          severity: 'secondary',
+          outlined: true
+        },
+        {
+          id: 'history',
+          label: 'History',
+          icon: 'pi pi-history',
+          severity: 'secondary',
+          outlined: true
+        },
+      ]
+    });
+  }
 
+  private subscribeToHeaderActions(): void {
+    this.headerActionSubscription = this.headerService.onActionClick$
+      .pipe(
+        tap((actionId: string) => {
+          switch (actionId) {
+            case 'edit':
+              this.enterEditMode();
+              break;
+            case 'publish':
+              this.publishSchema();
+              break;
+            case 'draft':
+              this.saveDraft();
+              break;
+            case 'history':
+              this.showHistory();
+              break;
+            case 'back':
+              this.exitEditMode();
+              break;
+          }
+        })
+      )
+      .subscribe();
+  }
+
+  private enterEditMode(): void {
+    this.isEditMode.set(true);
+    this.headerService.setActions([
+      {
+        id: 'publish',
+        label: 'Publish',
+        icon: 'pi pi-check',
+        severity: 'success',
+        outlined: false
+      },
+      {
+        id: 'history',
+        label: 'History',
+        icon: 'pi pi-history',
+        severity: 'secondary',
+        outlined: true
+      },
+      {
+        id: 'back',
+        label: 'Back',
+        icon: 'pi pi-arrow-left',
+        severity: 'secondary',
+        outlined: true
+      }
+    ]);
+  }
+
+  private exitEditMode(): void {
+    this.isEditMode.set(false);
+    this.setupHeader();
+  }
+
+  private publishSchema(): void {
+    this.showToast('info', 'Publish', 'Публикация схемы...');
+    // TODO: Реализовать логику публикации
+  }
+
+  private saveDraft(): void {
+    this.showToast('info', 'Draft', 'Сохранение черновика...');
+    // TODO: Реализовать логику сохранения черновика
+  }
+
+  private showHistory(): void {
+    this.showToast('info', 'History', 'Показ истории изменений...');
+    // TODO: Реализовать логику показа истории
+  }
+
+  ngOnDestroy(): void {
+    this.headerActionSubscription?.unsubscribe();
+    this.headerService.reset();
+  }
 }
