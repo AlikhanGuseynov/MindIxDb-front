@@ -238,8 +238,10 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
 
   subOnDrawFlowChanges() {
     this.editor!.on('nodeSelected', (e: number) => {
-      console.log(this.editor!.getNodeFromId(e))
       this.selectedNode.set(this.editor!.getNodeFromId(e))
+    })
+    this.editor!.on('nodeUnselected', () => {
+      this.selectedNode.set(null)
     })
   }
 
