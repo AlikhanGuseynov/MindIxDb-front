@@ -9,6 +9,7 @@ import {
   signal,
   ViewChild
 } from '@angular/core';
+import {animate, style, transition, trigger} from '@angular/animations';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import Drawflow, {DrawflowNode} from 'drawflow';
@@ -81,7 +82,27 @@ interface DrawflowNodeItem extends DrawflowNode {
   ],
   providers: [MessageService],
   templateUrl: './data-base-view.component.html',
-  styleUrls: ['./data-base-view.component.scss']
+  styleUrls: ['./data-base-view.component.scss'],
+  animations: [
+    trigger('slideInOut', [
+      transition(':enter', [
+        style({
+          transform: 'translateX(100%)',
+          opacity: 0
+        }),
+        animate('300ms cubic-bezier(0.4, 0, 0.2, 1)', style({
+          transform: 'translateX(0)',
+          opacity: 1
+        }))
+      ]),
+      transition(':leave', [
+        animate('250ms cubic-bezier(0.4, 0, 1, 1)', style({
+          transform: 'translateX(100%)',
+          opacity: 0
+        }))
+      ])
+    ])
+  ]
 })
 export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('drawflowContainer', {static: true}) drawflowContainer!: ElementRef;

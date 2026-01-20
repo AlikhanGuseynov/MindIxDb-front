@@ -14,6 +14,8 @@
 
 .drawflow-main-content {
   height: calc(100vh - 53px);
+  overflow-x: hidden;
+  position: relative;
 }
 
 ::ng-deep {
@@ -66,6 +68,6 @@
 .node-info-side-bar {
   position: absolute;
   right: 10px;
-  top: 58px;
+  top: 5px;
   height: calc(100vh - 65px);
 }
