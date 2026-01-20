@@ -209,7 +209,7 @@ export class DrawFlowService {
 
       drawflow.drawflow.Home.data[nodeId] = {
         id: nodeId,
-        name: 'table',
+        name: table.name,
         data: {
           table
         },

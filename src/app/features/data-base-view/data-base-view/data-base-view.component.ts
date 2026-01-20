@@ -192,27 +192,6 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit {
     });
   }
 
-  copyTableName() {
-    const name = this.selectedNode()?.name;
-    if (!name) {
-      this.showToast('warn', 'Copy', 'No table selected');
-      return;
-    }
-    this.copyToClipboard(name);
-  }
-
-  copyColumnName() {
-    if (!this.activeColumnName) {
-      this.showToast('warn', 'Copy', 'No column selected');
-      return;
-    }
-    this.copyToClipboard(this.activeColumnName);
-  }
-
-  generateJoin() {
-    this.showToast('info', 'Join', 'Generate JOIN stub');
-  }
-
   saveNodeChanges() {
     const node = this.selectedNode();
     if (node) {
