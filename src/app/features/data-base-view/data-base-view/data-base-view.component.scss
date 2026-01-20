@@ -49,17 +49,19 @@
       }
 
       .input, .output {
-        border-radius: 0 !important;
-        width: 2px;
+        border-radius: 50% !important;
+        width: 10px;
+        height: 10px;
         border: 1px solid transparent;
-        background: var(--color-blue-500);
         box-sizing: border-box;
       }
       .input {
-        left: -2px;
+        left: -4px;
+        background: var(--color-green-500);
       }
       .output {
-        right: 0;
+        right: 6px;
+        background: var(--color-blue-500);
       }
     }
   }
