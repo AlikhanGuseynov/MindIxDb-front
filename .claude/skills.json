@@ -1,0 +1,32 @@
+{
+  "skills": [
+    {
+      "name": "api-service-gen",
+      "description": "Generate API service with DTOs following project architecture patterns",
+      "file": "api-service-gen.md",
+      "enabled": true,
+      "tags": ["codegen", "api", "angular"]
+    },
+    {
+      "name": "component-gen",
+      "description": "Generate Angular standalone component with PrimeNG and proper styling",
+      "file": "component-gen.md",
+      "enabled": true,
+      "tags": ["codegen", "component", "angular", "primeng"]
+    },
+    {
+      "name": "feature-gen",
+      "description": "Generate complete feature module with routing, components, and API service",
+      "file": "feature-gen.md",
+      "enabled": true,
+      "tags": ["codegen", "feature", "angular", "routing"]
+    },
+    {
+      "name": "arch-validate",
+      "description": "Validate codebase against project architecture rules and patterns",
+      "file": "arch-validate.md",
+      "enabled": true,
+      "tags": ["validation", "architecture", "quality"]
+    }
+  ]
+}
