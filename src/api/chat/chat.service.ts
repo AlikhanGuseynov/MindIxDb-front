@@ -51,6 +51,6 @@ export class ChatService {
   }
 
   getChatById(chatId: string): Observable<ChatByIdRes> {
-    return this._http.get<ChatByIdRes>(`${this.baseUrl}/${chatId}/messages`);
+    return this._http.get<ChatByIdRes>(`${this.baseUrl}/${chatId}`);
   }
 }
