@@ -1,4 +1,17 @@
-import {Component, inject, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewInit, signal} from '@angular/core';
+import {
+  ApplicationRef,
+  AfterViewInit,
+  Component,
+  ComponentRef,
+  createComponent,
+  ElementRef,
+  EnvironmentInjector,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  ViewChild
+} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
 import {BoardsService} from '@api/boards/boards.service';
@@ -14,10 +27,11 @@ import {InputSwitchModule} from 'primeng/inputswitch';
 import {InputTextModule} from 'primeng/inputtext';
 import {MessageService} from 'primeng/api';
 import {FormsModule} from '@angular/forms';
-import {GridStack, GridStackWidget} from 'gridstack';
+import {GridStack} from 'gridstack';
 import 'gridstack/dist/gridstack.min.css';
 import {debounceTime, Subject, Subscription, tap} from 'rxjs';
 import {HeaderService} from '@shared/service/header.service';
+import {WidgetFrameComponent} from '../../components/widget-frame/widget-frame.component';
 
 @Component({
   selector: 'app-board-editor-page',
@@ -38,6 +52,8 @@ import {HeaderService} from '@shared/service/header.service';
 export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('gridContainer') gridContainer!: ElementRef;
 
+  private appRef = inject(ApplicationRef);
+  private environmentInjector = inject(EnvironmentInjector);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private boardsService = inject(BoardsService);
@@ -50,6 +66,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   private grid!: GridStack;
   private layoutChangeSubject = new Subject<void>();
   private widgetEditModes = new Map<string, boolean>();
+  private widgetFrameRefs = new Map<string, ComponentRef<WidgetFrameComponent>>();
 
   showShareDialog = false;
   isPublic = false;
@@ -92,7 +109,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
           icon: 'pi pi-share-alt',
           severity: 'secondary',
           outlined: false
-        },
+        }
       ]
     });
   }
@@ -107,6 +124,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
     this.boardState.clear();
     this.headerService.reset();
     this.headerActionSubscription?.unsubscribe();
+    this.clearWidgetFrames();
   }
 
   private subscribeToHeaderActions(): void {
@@ -118,7 +136,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
               this.goBack();
               break;
             case 'share':
-              this.showShareDialog = true
+              this.showShareDialog = true;
               break;
           }
         })
@@ -152,6 +170,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   private renderWidgets(): void {
     if (!this.grid) return;
 
+    this.clearWidgetFrames();
     this.grid.removeAll(false);
     const widgets = this.boardState.placedWidgets();
 
@@ -163,7 +182,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   private addWidgetToGrid(widget: BoardWidgetRes): void {
     if (!this.grid) return;
 
-    const gridItem = this.grid.addWidget({
+    this.grid.addWidget({
       x: widget.x ?? 0,
       y: widget.y ?? 0,
       w: widget.w ?? 4,
@@ -175,32 +194,48 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
     setTimeout(() => {
       const container = document.getElementById(`widget-${widget.id}`);
       if (container) {
-        container.innerHTML = '';
-        this.createWidgetFrame(container, widget);
+        this.mountWidgetFrame(container, widget);
       }
     }, 0);
   }
 
-  private createWidgetFrame(container: HTMLElement, widget: BoardWidgetRes): void {
-    const frameEl = document.createElement('app-widget-frame');
-    frameEl.setAttribute('class', 'h-full');
-    container.appendChild(frameEl);
+  private mountWidgetFrame(container: HTMLElement, widget: BoardWidgetRes): void {
+    container.innerHTML = '';
+    const existingRef = this.widgetFrameRefs.get(widget.id!);
+    if (existingRef) {
+      this.appRef.detachView(existingRef.hostView);
+      existingRef.destroy();
+    }
 
-    // In real implementation, would use Angular's createComponent
-    // For simplicity, creating a placeholder
-    container.innerHTML = `
-      <div class="widget-frame rounded-xl border border-gray-300 bg-white flex flex-col h-full">
-        <div class="widget-header border-b border-gray-300 px-4 py-2 flex items-center justify-between">
-          <h3 class="text-sm font-semibold text-gray-900">${widget.title || 'Widget'}</h3>
-          <button class="text-gray-700 hover:text-gray-900" onclick="this.dispatchEvent(new CustomEvent('delete-widget', {detail: '${widget.id}', bubbles: true}))">
-            <i class="pi pi-trash text-xs"></i>
-          </button>
-        </div>
-        <div class="flex-1 p-4 overflow-auto">
-          <p class="text-sm text-gray-700">Widget content placeholder</p>
-        </div>
-      </div>
-    `;
+    const componentRef = createComponent(WidgetFrameComponent, {
+      environmentInjector: this.environmentInjector
+    });
+
+    componentRef.setInput('widget', widget);
+    componentRef.setInput('editable', true);
+    componentRef.setInput('editMode', this.widgetEditModes.get(widget.id!) ?? false);
+    componentRef.setInput('loading', false);
+    componentRef.setInput('error', null);
+
+    componentRef.instance.onDelete.subscribe(() => this.deleteWidget(widget.id!));
+    componentRef.instance.onEditToggle.subscribe(editMode => {
+      this.widgetEditModes.set(widget.id!, editMode);
+      componentRef.setInput('editMode', editMode);
+    });
+
+    this.appRef.attachView(componentRef.hostView);
+    const hostElement = (componentRef.hostView as any).rootNodes[0] as HTMLElement;
+    hostElement.classList.add('h-full');
+    container.appendChild(hostElement);
+    this.widgetFrameRefs.set(widget.id!, componentRef);
+  }
+
+  private clearWidgetFrames(): void {
+    this.widgetFrameRefs.forEach(ref => {
+      this.appRef.detachView(ref.hostView);
+      ref.destroy();
+    });
+    this.widgetFrameRefs.clear();
   }
 
   loadBoard(): void {
@@ -283,6 +318,12 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
         const gridItem = this.grid?.getGridItems().find(item => item.gridstackNode?.id === widgetId);
         if (gridItem) {
           this.grid?.removeWidget(gridItem, false);
+        }
+        const frameRef = this.widgetFrameRefs.get(widgetId);
+        if (frameRef) {
+          this.appRef.detachView(frameRef.hostView);
+          frameRef.destroy();
+          this.widgetFrameRefs.delete(widgetId);
         }
         this.messageService.add({
           severity: 'success',

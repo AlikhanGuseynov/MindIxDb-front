@@ -1,10 +1,26 @@
-import {Component, ElementRef, inject, OnDestroy, OnInit, ViewChild, AfterViewInit, signal} from '@angular/core';
+import {
+  ApplicationRef,
+  AfterViewInit,
+  Component,
+  ComponentRef,
+  createComponent,
+  ElementRef,
+  EnvironmentInjector,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  ViewChild
+} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {ActivatedRoute} from '@angular/router';
 import {PublicBoardsService} from '@api/public-boards/public-boards.service';
 import {BoardWidgetRes} from '@api/board-widgets/models/board-widget.res';
 import {GridStack} from 'gridstack';
 import 'gridstack/dist/gridstack.min.css';
+import {WidgetFrameComponent} from '../../components/widget-frame/widget-frame.component';
+import {WidgetRegistryService} from '../../services/widget-registry.service';
+import {initializeWidgetRegistry} from '../../services/widget-registry.initializer';
 
 @Component({
   selector: 'app-public-board-view-page',
@@ -16,8 +32,11 @@ import 'gridstack/dist/gridstack.min.css';
 export class PublicBoardViewPageComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('gridContainer') gridContainer!: ElementRef;
 
+  private appRef = inject(ApplicationRef);
+  private environmentInjector = inject(EnvironmentInjector);
   private route = inject(ActivatedRoute);
   private publicBoardsService = inject(PublicBoardsService);
+  private widgetRegistry = inject(WidgetRegistryService);
 
   boardName = signal<string>('');
   loading = signal<boolean>(false);
@@ -26,8 +45,10 @@ export class PublicBoardViewPageComponent implements OnInit, AfterViewInit, OnDe
 
   private grid!: GridStack;
   private token = '';
+  private widgetFrameRefs = new Map<string, ComponentRef<WidgetFrameComponent>>();
 
   ngOnInit(): void {
+    initializeWidgetRegistry(this.widgetRegistry);
     this.token = this.route.snapshot.paramMap.get('token') || '';
     this.loadBoard();
   }
@@ -38,6 +59,7 @@ export class PublicBoardViewPageComponent implements OnInit, AfterViewInit, OnDe
 
   ngOnDestroy(): void {
     this.grid?.destroy(false);
+    this.clearWidgetFrames();
   }
 
   private initializeGrid(): void {
@@ -56,6 +78,7 @@ export class PublicBoardViewPageComponent implements OnInit, AfterViewInit, OnDe
   private renderWidgets(): void {
     if (!this.grid) return;
 
+    this.clearWidgetFrames();
     this.grid.removeAll(false);
     const placedWidgets = this.widgets();
 
@@ -67,7 +90,7 @@ export class PublicBoardViewPageComponent implements OnInit, AfterViewInit, OnDe
   private addWidgetToGrid(widget: BoardWidgetRes): void {
     if (!this.grid) return;
 
-    const gridItem = this.grid.addWidget({
+    this.grid.addWidget({
       x: widget.x ?? 0,
       y: widget.y ?? 0,
       w: widget.w ?? 4,
@@ -79,23 +102,42 @@ export class PublicBoardViewPageComponent implements OnInit, AfterViewInit, OnDe
     setTimeout(() => {
       const container = document.getElementById(`widget-${widget.id}`);
       if (container) {
-        container.innerHTML = '';
-        this.createWidgetDisplay(container, widget);
+        this.mountWidgetFrame(container, widget);
       }
     }, 0);
   }
 
-  private createWidgetDisplay(container: HTMLElement, widget: BoardWidgetRes): void {
-    container.innerHTML = `
-      <div class="rounded-xl border border-gray-300 bg-white flex flex-col h-full">
-        <div class="border-b border-gray-300 px-4 py-2">
-          <h3 class="text-sm font-semibold text-gray-900">${widget.title || 'Widget'}</h3>
-        </div>
-        <div class="flex-1 p-4 overflow-auto">
-          <p class="text-sm text-gray-700">Widget content (read-only)</p>
-        </div>
-      </div>
-    `;
+  private mountWidgetFrame(container: HTMLElement, widget: BoardWidgetRes): void {
+    container.innerHTML = '';
+    const existingRef = this.widgetFrameRefs.get(widget.id!);
+    if (existingRef) {
+      this.appRef.detachView(existingRef.hostView);
+      existingRef.destroy();
+    }
+
+    const componentRef = createComponent(WidgetFrameComponent, {
+      environmentInjector: this.environmentInjector
+    });
+
+    componentRef.setInput('widget', widget);
+    componentRef.setInput('editable', false);
+    componentRef.setInput('editMode', false);
+    componentRef.setInput('loading', false);
+    componentRef.setInput('error', null);
+
+    this.appRef.attachView(componentRef.hostView);
+    const hostElement = (componentRef.hostView as any).rootNodes[0] as HTMLElement;
+    hostElement.classList.add('h-full');
+    container.appendChild(hostElement);
+    this.widgetFrameRefs.set(widget.id!, componentRef);
+  }
+
+  private clearWidgetFrames(): void {
+    this.widgetFrameRefs.forEach(ref => {
+      this.appRef.detachView(ref.hostView);
+      ref.destroy();
+    });
+    this.widgetFrameRefs.clear();
   }
 
   loadBoard(): void {
