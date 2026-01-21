@@ -10,15 +10,16 @@ import {boardsRoutes} from './features/boards/boards.routes';
 export const routes: Routes = [
   {
     path: 'b/:token',
-    loadComponent: () => import('./features/boards/pages/public-board-view-page/public-board-view-page.component').then(c => c.PublicBoardViewPageComponent)
+    loadComponent: () => import('./features/boards/pages/public-board-view-page/public-board-view-page.component').then(c => c.PublicBoardViewPageComponent),
+    data: {title: 'Public Board'}
   },
   {
     path: 'auth',
     component: WrapperComponent,
     children: [
-      {path: 'login', component: LoginComponent},
-      {path: 'register', component: RegisterComponent},
-      {path: 'forgot-password', component: ForgotPasswordComponent},
+      {path: 'login', component: LoginComponent, data: {title: 'Login'}},
+      {path: 'register', component: RegisterComponent, data: {title: 'Register'}},
+      {path: 'forgot-password', component: ForgotPasswordComponent, data: {title: 'Forgot Password'}},
       {path: '**', redirectTo: 'login'}
     ]
   },
@@ -28,39 +29,48 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        loadComponent: () => import('./features/dashboard/dashboard/dashboard.component').then(com => com.DashboardComponent)
+        loadComponent: () => import('./features/dashboard/dashboard/dashboard.component').then(com => com.DashboardComponent),
+        data: {title: 'Dashboard'}
       },
       {
         path: 'organization',
-        loadComponent: () => import('./features/organization/organization-list/organization-list.component').then(com => com.OrganizationListComponent)
+        loadComponent: () => import('./features/organization/organization-list/organization-list.component').then(com => com.OrganizationListComponent),
+        data: {title: 'Organizations'}
       },
       {
         path: 'organization/:orgId',
         loadComponent: () => import('./features/organization/organization-by-id/organization-by-id.component').then(com => com.OrganizationByIdComponent),
+        data: {title: 'Organization'}
       },
       {
         path: 'organization/:orgId/project/:projectId',
-        loadComponent: () => import('./features/project/project-by-id/project-by-id.component').then(com => com.ProjectByIdComponent)
+        loadComponent: () => import('./features/project/project-by-id/project-by-id.component').then(com => com.ProjectByIdComponent),
+        data: {title: 'Project'}
       },
       {
         path: 'organization/:orgId/project/:projectId/data-base/:dataBaseId',
-        loadComponent: () => import('./features/data-base-view/data-base-view/data-base-view.component').then(com => com.DataBaseViewComponent)
+        loadComponent: () => import('./features/data-base-view/data-base-view/data-base-view.component').then(com => com.DataBaseViewComponent),
+        data: {title: 'Database'}
       },
       {
         path: 'organization/:orgId/project/:projectId/data-base/:dataBaseId',
-        loadComponent: () => import('./features/data-base-view/data-base-view/data-base-view.component').then(com => com.DataBaseViewComponent)
+        loadComponent: () => import('./features/data-base-view/data-base-view/data-base-view.component').then(com => com.DataBaseViewComponent),
+        data: {title: 'Database'}
       },
       {
         path: 'chat/:chatId',
-        loadComponent: () => import('./features/chat/chat/chat.component').then(com => com.ChatComponent)
+        loadComponent: () => import('./features/chat/chat/chat.component').then(com => com.ChatComponent),
+        data: {title: 'Chat'}
       },
       {
         path: 'profile',
-        loadComponent: () => import('./features/profile/profile-page/profile-page.component').then(com => com.ProfilePageComponent)
+        loadComponent: () => import('./features/profile/profile-page/profile-page.component').then(com => com.ProfilePageComponent),
+        data: {title: 'Profile'}
       },
       {
         path: 'settings',
-        loadComponent: () => import('./features/settings/settings-page.component').then(com => com.SettingsPageComponent)
+        loadComponent: () => import('./features/settings/settings-page.component').then(com => com.SettingsPageComponent),
+        data: {title: 'Settings'}
       },
       ...scriptsRoutes,
       ...boardsRoutes
