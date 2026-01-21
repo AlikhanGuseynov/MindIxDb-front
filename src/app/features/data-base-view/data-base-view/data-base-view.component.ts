@@ -284,16 +284,16 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   connectionCreatedHandler(event: ConnectionEvent) {
-    if (this.suppressConnectionEvents) {
-      return;
-    }
-    console.log('0')
-    if (!this.isEditMode()) {
-      this.showToast('warn', 'Edit mode', 'Switch to edit mode to change relations');
-      this.removeConnection(event);
-      return;
-    }
-    console.log('1', event)
+    // if (this.suppressConnectionEvents) {
+    //   return;
+    // }
+    // console.log('0')
+    // if (!this.isEditMode()) {
+    //   this.showToast('warn', 'Edit mode', 'Switch to edit mode to change relations');
+    //   this.removeConnection(event);
+    //   return;
+    // }
+    // console.log('1', event)
     const payload = this.getReferencePayload(event);
     console.log('payload => ', payload)
     if (!payload) {
@@ -423,14 +423,15 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
     portType: 'input' | 'output'
   ) {
     debugger
+    const name = this.getPortName(portClass, portType);
+    if (name) {
+      return table.columns.find((col) => col.name === name) ?? null;
+    }
     const index = this.getPortIndex(portClass, portType);
     if (index === null) {
       return null;
     }
-    const columns = portType === 'output'
-      ? table.columns.filter((col) => col.isPrimaryKey)
-      : table.columns.filter((col) => col.isForeignKey);
-    return columns[index] ?? null;
+    return table.columns[index] ?? null;
   }
 
   private getPortIndex(portClass: string, portType: 'input' | 'output'): number | null {
@@ -443,6 +444,21 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
       return null;
     }
     return rawIndex - 1;
+  }
+
+  private getPortName(portClass: string, portType: 'input' | 'output'): string | null {
+    const prefix = `${portType}_`;
+    if (!portClass?.startsWith(prefix)) {
+      return null;
+    }
+    const name = portClass.slice(prefix.length);
+    if (!name) {
+      return null;
+    }
+    if (Number.isFinite(Number(name))) {
+      return null;
+    }
+    return name;
   }
 
   private removeConnection(event: ConnectionEvent): void {
