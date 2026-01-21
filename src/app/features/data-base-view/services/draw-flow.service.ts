@@ -61,22 +61,18 @@ export class DrawFlowService {
 
       // Добавляем input для каждой FK-колонки
       for (const col of table.columns) {
-        if (col.isForeignKey && col.referenceTableId != null) {
-          const inputKey = `input_${inputCounter}`;
+          const inputKey = `input_${col.name}`;
           inputs[inputKey] = {connections: []};
           inputMap.set(col.name, inputCounter);
           inputCounter++;
-        }
       }
 
-      // Добавляем output для каждой PK-колонки
+      // Добавляем output для каждой колонки (Drawflow рендерит output_1..N)
       for (const col of table.columns) {
-        if (col.isPrimaryKey) {
-          const outputKey = `output_${outputCounter}`;
-          outputs[outputKey] = {connections: []};
-          outputMap.set(col.name, outputCounter);
-          outputCounter++;
-        }
+        const outputKey = `output_${outputCounter}`;
+        outputs[outputKey] = {connections: []};
+        outputMap.set(col.name, outputCounter);
+        outputCounter++;
       }
 
       // Если нет inputs, добавляем один по умолчанию для возможности соединения
@@ -136,8 +132,7 @@ export class DrawFlowService {
         }
 
         const outputKey = `output_${outputNum}`;
-        const inputKey = `input_${inputNum}`;
-
+        const inputKey = `input_${col.name}`;
         this.editor.addConnection(tgtNodeId, srcNodeId, outputKey, inputKey)
       }
     });
@@ -177,22 +172,18 @@ export class DrawFlowService {
 
       // Добавляем input для каждой FK-колонки
       for (const col of table.columns) {
-        if (col.isForeignKey && col.referenceTableId != null) {
-          const inputKey = `input_${inputCounter}`;
+          const inputKey = `input_${col.name}`;
           inputs[inputKey] = {connections: []};
           inputMap.set(col.name, inputCounter);
           inputCounter++;
-        }
       }
 
-      // Добавляем output для каждой PK-колонки
+      // Добавляем output для каждой колонки (Drawflow рендерит output_1..N)
       for (const col of table.columns) {
-        if (col.isPrimaryKey) {
-          const outputKey = `output_${outputCounter}`;
-          outputs[outputKey] = {connections: []};
-          outputMap.set(col.name, outputCounter);
-          outputCounter++;
-        }
+        const outputKey = `output_${outputCounter}`;
+        outputs[outputKey] = {connections: []};
+        outputMap.set(col.name, outputCounter);
+        outputCounter++;
       }
 
       // Если нет inputs, добавляем один по умолчанию для возможности соединения
