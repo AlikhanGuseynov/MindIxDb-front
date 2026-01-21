@@ -16,7 +16,8 @@ import {MessageService} from 'primeng/api';
 import {FormsModule} from '@angular/forms';
 import {GridStack, GridStackWidget} from 'gridstack';
 import 'gridstack/dist/gridstack.min.css';
-import {debounceTime, Subject} from 'rxjs';
+import {debounceTime, Subject, Subscription, tap} from 'rxjs';
+import {HeaderService} from '@shared/service/header.service';
 
 @Component({
   selector: 'app-board-editor-page',
@@ -43,7 +44,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   private widgetsService = inject(BoardWidgetsService);
   private widgetRegistry = inject(WidgetRegistryService);
   private messageService = inject(MessageService);
-
+  private headerService = inject(HeaderService);
   boardState = inject(BoardStateService);
 
   private grid!: GridStack;
@@ -57,6 +58,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   private orgId = '';
   private projectId = '';
   private boardId = '';
+  private headerActionSubscription?: Subscription;
 
   ngOnInit(): void {
     initializeWidgetRegistry(this.widgetRegistry);
@@ -71,6 +73,28 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
     this.layoutChangeSubject
       .pipe(debounceTime(500))
       .subscribe(() => this.saveLayout());
+    this.setupHeader();
+    this.subscribeToHeaderActions();
+  }
+
+  private setupHeader(): void {
+    this.headerService.setConfig({
+      actions: [
+        {
+          id: 'back',
+          label: 'Back',
+          severity: 'secondary',
+          outlined: false
+        },
+        {
+          id: 'share',
+          label: 'Share',
+          icon: 'pi pi-share-alt',
+          severity: 'secondary',
+          outlined: false
+        },
+      ]
+    });
   }
 
   ngAfterViewInit(): void {
@@ -81,6 +105,25 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
     this.layoutChangeSubject.complete();
     this.grid?.destroy(false);
     this.boardState.clear();
+    this.headerService.reset();
+    this.headerActionSubscription?.unsubscribe();
+  }
+
+  private subscribeToHeaderActions(): void {
+    this.headerActionSubscription = this.headerService.onActionClick$
+      .pipe(
+        tap((actionId: string) => {
+          switch (actionId) {
+            case 'back':
+              this.goBack();
+              break;
+            case 'share':
+              this.showShareDialog = true
+              break;
+          }
+        })
+      )
+      .subscribe();
   }
 
   private initializeGrid(): void {

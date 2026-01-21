@@ -1,26 +1,4 @@
 <div class="h-screen flex flex-col bg-gray-50">
-  <div class="border-b border-gray-300 bg-white px-6 py-4 flex items-center justify-between">
-    <div class="flex items-center gap-4">
-      <button
-        pButton
-        type="button"
-        icon="pi pi-arrow-left"
-        class="p-button-text p-button-secondary"
-        (click)="goBack()">
-      </button>
-      <h1 class="text-lg font-semibold text-gray-900">
-        {{ boardState.board()?.name || 'Board' }}
-      </h1>
-    </div>
-    <button
-      pButton
-      type="button"
-      label="Share"
-      icon="pi pi-share-alt"
-      class="p-button-outlined p-button-secondary"
-      (click)="showShareDialog = true">
-    </button>
-  </div>
 
   <div class="flex-1 flex overflow-hidden">
     <div class="flex-1 overflow-auto p-6">
