@@ -25,7 +25,7 @@ import {ActivatedRoute, Router} from '@angular/router';
   template: `
     <p-dialog
       header="Send to Board"
-      [(visible)]="visible"
+      [visible]="visible()"
       [modal]="true"
       [style]="{width: '450px'}"
       [draggable]="false"

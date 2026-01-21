@@ -3,9 +3,17 @@
   width: 1000px;
 }
 
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 12px;
+}
+
 .chart-title {
   font-weight: 600;
-  margin-bottom: 8px;
+  flex: 1;
 }
 
 .chart {

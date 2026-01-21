@@ -3,12 +3,14 @@ import { EChartsOption } from 'echarts';
 import {MessagePartResChartPayload} from '@api/chat/models/message-part.res';
 import {NgxEchartsDirective} from 'ngx-echarts';
 import {NgIf} from '@angular/common';
+import {SendToBoardButtonComponent} from '../../../features/boards/components/send-to-board-button/send-to-board-button.component';
 
 @Component({
   selector: 'app-chat-chart',
   imports: [
     NgxEchartsDirective,
-    NgIf
+    NgIf,
+    SendToBoardButtonComponent
   ],
   templateUrl: './chat-chart.component.html',
   styleUrl: './chat-chart.component.scss',
@@ -16,6 +18,7 @@ import {NgIf} from '@angular/common';
 })
 export class ChatChartComponent implements OnChanges {
   @Input({ required: true }) data!: MessagePartResChartPayload;
+  @Input({ required: true }) messageId!: string;
 
   option: EChartsOption | null = null;
 

@@ -1,3 +1,20 @@
+.table-container {
+  width: 100%;
+}
+
+.table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 12px;
+}
+
+.table-title {
+  font-weight: 600;
+  flex: 1;
+}
+
 .table {
   width: 100%;
   border: none;

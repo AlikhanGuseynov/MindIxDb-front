@@ -56,6 +56,7 @@
                 <div class="mt-3 message-bubble message-bubble-table w-100">
                   <app-chat-table
                     [data]="item.payloadJson"
+                    [messageId]="item.messageId"
                     style="width: 100%;"
                   ></app-chat-table>
                   <div class="message-meta">
@@ -69,6 +70,7 @@
                 <div class="mt-3 message-bubble message-bubble-table w-100">
                   <app-chat-chart
                     [data]="item.payloadJson"
+                    [messageId]="item.messageId"
                     style="width: 500px;"
                   ></app-chat-chart>
                   <div class="message-meta">
