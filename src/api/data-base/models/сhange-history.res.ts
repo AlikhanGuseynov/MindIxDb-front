@@ -5,6 +5,8 @@ export interface ChangeHistoryRes {
   targetType: number;
   tableId: number;
   columnId: number;
+  tableName: string;
+  columnName: string;
   property: number;
   oldValue: string | null;
   newValue: string | null;

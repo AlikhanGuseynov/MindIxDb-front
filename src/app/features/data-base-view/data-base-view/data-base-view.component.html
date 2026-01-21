@@ -280,13 +280,56 @@
                 </div>
               </ng-template>
               <ng-template pTemplate="content" let-item>
-                <div class="rounded-lg border border-[color:var(--p-content-border-color)] bg-white p-3">
+                <div class="rounded-lg border border-[color:var(--p-content-border-color)] bg-white p-3 space-y-2">
+                  <div class="flex items-center gap-2 flex-wrap text-xs text-[color:var(--p-text-muted-color)]">
+                    <span class="px-2 py-0.5 rounded-md border border-[color:var(--p-content-border-color)]">
+                      #{{ item.id }}
+                    </span>
+                    @if (item.tableName) {
+                      <span class="font-semibold text-[color:var(--p-text-color)]">{{ item.tableName }}</span>
+                    }
+                    @if (item.columnName) {
+                      <span>·</span>
+                      <span>{{ item.columnName }}</span>
+                    }
+                  </div>
+
                   <div class="text-sm font-semibold text-[color:var(--p-text-color)]">
                     {{ getHistoryTitle(item) }}
                   </div>
-                  <div class="mt-2 text-xs text-[color:var(--p-text-muted-color)]">
-                    {{ getHistorySummary(item) }}
-                  </div>
+
+                  @if (item.reference) {
+                    <div class="text-xs text-[color:var(--p-text-muted-color)]">
+                      Ref: {{ item.reference.referenceTableId }}.{{ item.reference.referenceColumnId }}
+                    </div>
+                  } @else {
+                    <div class="grid gap-2 text-xs text-[color:var(--p-text-muted-color)]">
+                      <div>
+                        <span class="font-semibold text-[color:var(--p-text-color)]">From:</span>
+                        <span>
+                          {{ item.oldValue ? (item.oldValue | slice:0:80) : 'null' }}
+                          @if (item.oldValue && item.oldValue.length > 80) {
+                            <details class="inline-block ml-2">
+                              <summary class="cursor-pointer text-[color:var(--p-primary-600)]">See more</summary>
+                              <div class="mt-1 whitespace-pre-wrap">{{ item.oldValue }}</div>
+                            </details>
+                          }
+                        </span>
+                      </div>
+                      <div>
+                        <span class="font-semibold text-[color:var(--p-text-color)]">To:</span>
+                        <span>
+                          {{ item.newValue ? (item.newValue | slice:0:80) : 'null' }}
+                          @if (item.newValue && item.newValue.length > 80) {
+                            <details class="inline-block ml-2">
+                              <summary class="cursor-pointer text-[color:var(--p-primary-600)]">See more</summary>
+                              <div class="mt-1 whitespace-pre-wrap">{{ item.newValue }}</div>
+                            </details>
+                          }
+                        </span>
+                      </div>
+                    </div>
+                  }
                 </div>
               </ng-template>
             </p-timeline>
