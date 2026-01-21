@@ -5,8 +5,13 @@ import {WrapperComponent} from './features/auth/wrapper/wrapper.component';
 import {MainWrapperComponent} from './components/layout/main-wrapper/main-wrapper.component';
 import {ForgotPasswordComponent} from './features/auth/forgot-password/forgot-password.component';
 import {scriptsRoutes} from './features/scripts/scripts.routes';
+import {boardsRoutes} from './features/boards/boards.routes';
 
 export const routes: Routes = [
+  {
+    path: 'b/:token',
+    loadComponent: () => import('./features/boards/pages/public-board-view-page/public-board-view-page.component').then(c => c.PublicBoardViewPageComponent)
+  },
   {
     path: 'auth',
     component: WrapperComponent,
@@ -57,7 +62,8 @@ export const routes: Routes = [
         path: 'settings',
         loadComponent: () => import('./features/settings/settings-page.component').then(com => com.SettingsPageComponent)
       },
-      ...scriptsRoutes
+      ...scriptsRoutes,
+      ...boardsRoutes
     ]
   }
 ];
