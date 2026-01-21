@@ -9,7 +9,6 @@ import {BoardsService} from '@api/boards/boards.service';
 import {BoardWidgetsService} from '@api/board-widgets/board-widgets.service';
 import {BoardRes} from '@api/boards/models/board.res';
 import {MessageService} from 'primeng/api';
-import {ActivatedRoute, Router} from '@angular/router';
 
 @Component({
   selector: 'app-send-to-board-dialog',
@@ -119,7 +118,7 @@ export class SendToBoardDialogComponent implements OnInit {
   visible = input.required<boolean>();
   messageId = input.required<string>();
   resultKind = input.required<string>();
-  projectId = input.required<string>();
+  orgId = input.required<string>();
 
   onClose = output<void>();
   onSuccess = output<{boardId: string; boardName: string}>();
@@ -127,8 +126,6 @@ export class SendToBoardDialogComponent implements OnInit {
   private boardsService = inject(BoardsService);
   private widgetsService = inject(BoardWidgetsService);
   private messageService = inject(MessageService);
-  private router = inject(Router);
-
   boards = signal<BoardRes[]>([]);
   loading = signal<boolean>(false);
   saving = signal<boolean>(false);
@@ -144,7 +141,7 @@ export class SendToBoardDialogComponent implements OnInit {
 
   loadBoards(): void {
     this.loading.set(true);
-    this.boardsService.list(this.projectId()).subscribe({
+    this.boardsService.list(this.orgId()).subscribe({
       next: boards => {
         this.boards.set(boards);
         this.loading.set(false);
@@ -165,7 +162,7 @@ export class SendToBoardDialogComponent implements OnInit {
 
     this.saving.set(true);
     this.widgetsService.createWidgetFromMessage(
-      this.projectId(),
+      this.orgId(),
       this.selectedBoard.id!,
       {
         messageId: this.messageId(),
@@ -201,7 +198,7 @@ export class SendToBoardDialogComponent implements OnInit {
     if (!this.newBoardName) return;
 
     this.saving.set(true);
-    this.boardsService.create(this.projectId(), {name: this.newBoardName}).subscribe({
+    this.boardsService.create(this.orgId(), {name: this.newBoardName}).subscribe({
       next: board => {
         this.selectedBoard = board;
         this.send();

@@ -20,54 +20,54 @@ export class BoardWidgetsService {
   ) {
   }
 
-  getUnplacedWidgets(projectId: string, boardId: string): Observable<BoardWidgetRes[]> {
+  getUnplacedWidgets(orgId: string, boardId: string): Observable<BoardWidgetRes[]> {
     return this._http.get<BoardWidgetRes[]>(
-      `${this.getBaseUrl(projectId, boardId)}/unplaced`
+      `${this.getBaseUrl(orgId, boardId)}/unplaced`
     );
   }
 
-  createTextWidget(projectId: string, boardId: string, body: CreateTextWidgetReq): Observable<BoardWidgetRes> {
+  createTextWidget(orgId: string, boardId: string, body: CreateTextWidgetReq): Observable<BoardWidgetRes> {
     return this._http.post<BoardWidgetRes>(
-      `${this.getBaseUrl(projectId, boardId)}/text`,
+      `${this.getBaseUrl(orgId, boardId)}/text`,
       body
     );
   }
 
-  createWidgetFromMessage(projectId: string, boardId: string, body: SendFromMessageReq): Observable<BoardWidgetRes> {
+  createWidgetFromMessage(orgId: string, boardId: string, body: SendFromMessageReq): Observable<BoardWidgetRes> {
     return this._http.post<BoardWidgetRes>(
-      `${this.getBaseUrl(projectId, boardId)}/from-message`,
+      `${this.getBaseUrl(orgId, boardId)}/from-message`,
       body
     );
   }
 
-  placeWidget(projectId: string, boardId: string, widgetId: string, body: PlaceWidgetReq): Observable<BoardWidgetRes> {
+  placeWidget(orgId: string, boardId: string, widgetId: string, body: PlaceWidgetReq): Observable<BoardWidgetRes> {
     return this._http.post<BoardWidgetRes>(
-      `${this.getBaseUrl(projectId, boardId)}/${widgetId}/place`,
+      `${this.getBaseUrl(orgId, boardId)}/${widgetId}/place`,
       body
     );
   }
 
-  updateLayout(projectId: string, boardId: string, body: UpdateLayoutBatchReq): Observable<void> {
+  updateLayout(orgId: string, boardId: string, body: UpdateLayoutBatchReq): Observable<void> {
     return this._http.put<void>(
-      `${this.getBaseUrl(projectId, boardId)}/layout`,
+      `${this.getBaseUrl(orgId, boardId)}/layout`,
       body
     );
   }
 
-  updateTextWidget(projectId: string, boardId: string, widgetId: string, body: UpdateTextWidgetReq): Observable<BoardWidgetRes> {
+  updateTextWidget(orgId: string, boardId: string, widgetId: string, body: UpdateTextWidgetReq): Observable<BoardWidgetRes> {
     return this._http.put<BoardWidgetRes>(
-      `${this.getBaseUrl(projectId, boardId)}/${widgetId}/text`,
+      `${this.getBaseUrl(orgId, boardId)}/${widgetId}/text`,
       body
     );
   }
 
-  delete(projectId: string, boardId: string, widgetId: string): Observable<void> {
+  delete(orgId: string, boardId: string, widgetId: string): Observable<void> {
     return this._http.delete<void>(
-      `${this.getBaseUrl(projectId, boardId)}/${widgetId}`
+      `${this.getBaseUrl(orgId, boardId)}/${widgetId}`
     );
   }
 
-  private getBaseUrl(projectId: string, boardId: string): string {
-    return `${this.appConfig.baseUrl}/api/projects/${projectId}/boards/${boardId}/widgets`;
+  private getBaseUrl(orgId: string, boardId: string): string {
+    return `${this.appConfig.baseUrl}/api/organizations/${orgId}/boards/${boardId}/widgets`;
   }
 }

@@ -104,14 +104,14 @@ export class TextWidgetComponent implements OnDestroy {
   }
 
   private saveContent(html: string): void {
-    const projectId = this.route.snapshot.paramMap.get('projectId');
+    const orgId = this.route.snapshot.paramMap.get('orgId');
     const boardId = this.route.snapshot.paramMap.get('boardId');
     const widgetId = this.widget().id;
 
-    if (!projectId || !boardId || !widgetId) return;
+    if (!orgId || !boardId || !widgetId) return;
 
     this.saving.set(true);
-    this.widgetService.updateTextWidget(projectId, boardId, widgetId, {
+    this.widgetService.updateTextWidget(orgId, boardId, widgetId, {
       title: this.widget().title,
       textHtml: html
     }).subscribe({

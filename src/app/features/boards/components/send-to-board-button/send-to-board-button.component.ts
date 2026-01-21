@@ -4,7 +4,6 @@ import {ButtonModule} from 'primeng/button';
 import {MenuModule} from 'primeng/menu';
 import {MenuItem} from 'primeng/api';
 import {SendToBoardDialogComponent} from '../send-to-board-dialog/send-to-board-dialog.component';
-import {Router} from '@angular/router';
 
 @Component({
   selector: 'app-send-to-board-button',
@@ -31,7 +30,7 @@ import {Router} from '@angular/router';
           [visible]="showDialog()"
           [messageId]="messageId()"
           [resultKind]="resultKind()"
-          [projectId]="projectId()"
+          [orgId]="orgId()"
           (onClose)="showDialog.set(false)"
           (onSuccess)="handleSuccess($event)">
         </app-send-to-board-dialog>
@@ -42,7 +41,7 @@ import {Router} from '@angular/router';
 export class SendToBoardButtonComponent {
   messageId = input.required<string>();
   resultKind = input.required<'table' | 'chart'>();
-  projectId = input.required<string>();
+  orgId = input.required<string>();
 
   showDialog = signal<boolean>(false);
 
@@ -53,8 +52,6 @@ export class SendToBoardButtonComponent {
       command: () => this.showDialog.set(true)
     }
   ];
-
-  constructor(private router: Router) {}
 
   handleSuccess(event: {boardId: string; boardName: string}): void {
     // Optionally navigate to board or show toast

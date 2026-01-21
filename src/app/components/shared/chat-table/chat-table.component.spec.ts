@@ -14,6 +14,9 @@ describe('ChatTableComponent', () => {
 
     fixture = TestBed.createComponent(ChatTableComponent);
     component = fixture.componentInstance;
+    component.messageId = 'test-message-id';
+    component.projectId = 'test-project-id';
+    component.orgId = 'test-org-id';
     fixture.detectChanges();
   });
 

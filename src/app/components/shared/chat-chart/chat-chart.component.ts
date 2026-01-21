@@ -20,6 +20,7 @@ export class ChatChartComponent implements OnChanges {
   @Input({ required: true }) data!: MessagePartResChartPayload;
   @Input({ required: true }) messageId!: string;
   @Input({ required: true }) projectId!: string;
+  @Input({ required: true }) orgId!: string;
 
   option: EChartsOption | null = null;
 

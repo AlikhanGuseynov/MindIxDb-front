@@ -161,14 +161,14 @@
         }
       }
     },
-    "/api/projects/{projectId}/boards": {
+    "/api/organizations/{orgId}/boards": {
       "get": {
         "tags": [
           "Boards"
         ],
         "parameters": [
           {
-            "name": "projectId",
+            "name": "orgId",
             "in": "path",
             "required": true,
             "schema": {
@@ -221,7 +221,7 @@
         ],
         "parameters": [
           {
-            "name": "projectId",
+            "name": "orgId",
             "in": "path",
             "required": true,
             "schema": {
@@ -272,14 +272,14 @@
         }
       }
     },
-    "/api/projects/{projectId}/boards/{boardId}": {
+    "/api/organizations/{orgId}/boards/{boardId}": {
       "get": {
         "tags": [
           "Boards"
         ],
         "parameters": [
           {
-            "name": "projectId",
+            "name": "orgId",
             "in": "path",
             "required": true,
             "schema": {
@@ -324,7 +324,7 @@
         ],
         "parameters": [
           {
-            "name": "projectId",
+            "name": "orgId",
             "in": "path",
             "required": true,
             "schema": {
@@ -388,7 +388,7 @@
         ],
         "parameters": [
           {
-            "name": "projectId",
+            "name": "orgId",
             "in": "path",
             "required": true,
             "schema": {
@@ -411,14 +411,14 @@
         }
       }
     },
-    "/api/projects/{projectId}/boards/{boardId}/public": {
+    "/api/organizations/{orgId}/boards/{boardId}/public": {
       "put": {
         "tags": [
           "Boards"
         ],
         "parameters": [
           {
-            "name": "projectId",
+            "name": "orgId",
             "in": "path",
             "required": true,
             "schema": {
@@ -477,14 +477,14 @@
         }
       }
     },
-    "/api/projects/{projectId}/boards/{boardId}/widgets/unplaced": {
+    "/api/organizations/{orgId}/boards/{boardId}/widgets/unplaced": {
       "get": {
         "tags": [
           "BoardWidgets"
         ],
         "parameters": [
           {
-            "name": "projectId",
+            "name": "orgId",
             "in": "path",
             "required": true,
             "schema": {
@@ -533,14 +533,14 @@
         }
       }
     },
-    "/api/projects/{projectId}/boards/{boardId}/widgets/text": {
+    "/api/organizations/{orgId}/boards/{boardId}/widgets/text": {
       "post": {
         "tags": [
           "BoardWidgets"
         ],
         "parameters": [
           {
-            "name": "projectId",
+            "name": "orgId",
             "in": "path",
             "required": true,
             "schema": {
@@ -599,14 +599,14 @@
         }
       }
     },
-    "/api/projects/{projectId}/boards/{boardId}/widgets/from-message": {
+    "/api/organizations/{orgId}/boards/{boardId}/widgets/from-message": {
       "post": {
         "tags": [
           "BoardWidgets"
         ],
         "parameters": [
           {
-            "name": "projectId",
+            "name": "orgId",
             "in": "path",
             "required": true,
             "schema": {
@@ -665,14 +665,14 @@
         }
       }
     },
-    "/api/projects/{projectId}/boards/{boardId}/widgets/{widgetId}/place": {
+    "/api/organizations/{orgId}/boards/{boardId}/widgets/{widgetId}/place": {
       "post": {
         "tags": [
           "BoardWidgets"
         ],
         "parameters": [
           {
-            "name": "projectId",
+            "name": "orgId",
             "in": "path",
             "required": true,
             "schema": {
@@ -739,14 +739,14 @@
         }
       }
     },
-    "/api/projects/{projectId}/boards/{boardId}/widgets/layout": {
+    "/api/organizations/{orgId}/boards/{boardId}/widgets/layout": {
       "put": {
         "tags": [
           "BoardWidgets"
         ],
         "parameters": [
           {
-            "name": "projectId",
+            "name": "orgId",
             "in": "path",
             "required": true,
             "schema": {
@@ -788,14 +788,14 @@
         }
       }
     },
-    "/api/projects/{projectId}/boards/{boardId}/widgets/{widgetId}/text": {
+    "/api/organizations/{orgId}/boards/{boardId}/widgets/{widgetId}/text": {
       "put": {
         "tags": [
           "BoardWidgets"
         ],
         "parameters": [
           {
-            "name": "projectId",
+            "name": "orgId",
             "in": "path",
             "required": true,
             "schema": {
@@ -862,14 +862,14 @@
         }
       }
     },
-    "/api/projects/{projectId}/boards/{boardId}/widgets/{widgetId}": {
+    "/api/organizations/{orgId}/boards/{boardId}/widgets/{widgetId}": {
       "delete": {
         "tags": [
           "BoardWidgets"
         ],
         "parameters": [
           {
-            "name": "projectId",
+            "name": "orgId",
             "in": "path",
             "required": true,
             "schema": {
@@ -1003,6 +1003,28 @@
             }
           }
         },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/chat/{chatId}": {
+      "get": {
+        "tags": [
+          "Chats"
+        ],
+        "parameters": [
+          {
+            "name": "chatId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK"

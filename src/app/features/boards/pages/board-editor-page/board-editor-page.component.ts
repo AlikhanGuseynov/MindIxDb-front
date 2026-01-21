@@ -167,12 +167,14 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   isPublic = false;
   publicLink = signal<string>('');
 
+  private orgId = '';
   private projectId = '';
   private boardId = '';
 
   ngOnInit(): void {
     initializeWidgetRegistry(this.widgetRegistry);
 
+    this.orgId = this.route.snapshot.paramMap.get('orgId') || '';
     this.projectId = this.route.snapshot.paramMap.get('projectId') || '';
     this.boardId = this.route.snapshot.paramMap.get('boardId') || '';
 
@@ -271,7 +273,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
 
   loadBoard(): void {
     this.boardState.setLoading(true);
-    this.boardsService.getById(this.projectId, this.boardId).subscribe({
+    this.boardsService.getById(this.orgId, this.boardId).subscribe({
       next: board => {
         this.boardState.setBoard(board);
         this.isPublic = board.isPublic;
@@ -295,7 +297,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   loadUnplacedWidgets(): void {
-    this.widgetsService.getUnplacedWidgets(this.projectId, this.boardId).subscribe({
+    this.widgetsService.getUnplacedWidgets(this.orgId, this.boardId).subscribe({
       next: widgets => {
         this.boardState.setUnplacedWidgets(widgets);
       },
@@ -313,7 +315,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
     const size = this.widgetRegistry.getDefaultSize(widget.type);
     const nextY = this.calculateNextY();
 
-    this.widgetsService.placeWidget(this.projectId, this.boardId, widget.id!, {
+    this.widgetsService.placeWidget(this.orgId, this.boardId, widget.id!, {
       x: 0,
       y: nextY,
       w: size.w,
@@ -343,7 +345,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   deleteWidget(widgetId: string): void {
     if (!confirm('Are you sure you want to delete this widget?')) return;
 
-    this.widgetsService.delete(this.projectId, this.boardId, widgetId).subscribe({
+    this.widgetsService.delete(this.orgId, this.boardId, widgetId).subscribe({
       next: () => {
         this.boardState.removeWidget(widgetId);
         const gridItem = this.grid?.getGridItems().find(item => item.gridstackNode?.id === widgetId);
@@ -380,7 +382,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
       };
     });
 
-    this.widgetsService.updateLayout(this.projectId, this.boardId, {items}).subscribe({
+    this.widgetsService.updateLayout(this.orgId, this.boardId, {items}).subscribe({
       error: () => {
         this.messageService.add({
           severity: 'error',
@@ -407,9 +409,9 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   togglePublicAccess(): void {
-    this.boardsService.update(this.projectId, this.boardId, {
-      name: this.boardState.board()?.name || null,
-      isPublic: this.isPublic
+    this.boardsService.updatePublic(this.orgId, this.boardId, {
+      isPublic: this.isPublic,
+      regenerateToken: false
     }).subscribe({
       next: board => {
         if (board.publicToken) {
@@ -433,7 +435,10 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   regenerateToken(): void {
-    this.boardsService.regenerateToken(this.projectId, this.boardId).subscribe({
+    this.boardsService.updatePublic(this.orgId, this.boardId, {
+      isPublic: this.isPublic,
+      regenerateToken: true
+    }).subscribe({
       next: board => {
         if (board.publicToken) {
           this.publicLink.set(`${window.location.origin}/b/${board.publicToken}`);

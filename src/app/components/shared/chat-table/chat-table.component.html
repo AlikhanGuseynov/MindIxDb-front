@@ -1,11 +1,11 @@
 <div class="table-container">
   <div class="table-header">
     <div class="table-title">{{ data?.title }}</div>
-    @if (projectId) {
+    @if (orgId) {
       <app-send-to-board-button
         [messageId]="messageId"
         [resultKind]="'table'"
-        [projectId]="projectId">
+        [orgId]="orgId">
       </app-send-to-board-button>
     }
   </div>

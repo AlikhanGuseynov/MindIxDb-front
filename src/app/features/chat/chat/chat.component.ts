@@ -11,7 +11,7 @@ import {
 import {Subscription, take, tap} from 'rxjs';
 import {FormsModule} from '@angular/forms';
 import {SignalrService} from '@shared/service/signalr.service';
-import {DatePipe, JsonPipe, NgForOf, NgIf} from '@angular/common';
+import {DatePipe, NgForOf, NgIf} from '@angular/common';
 import {ActivatedRoute} from '@angular/router';
 import {ChatService} from '@api/chat/chat.service';
 import {PaginationParams} from '@shared/models/pagination.params';
@@ -44,13 +44,14 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
 
   newMessage = '';
   chatId: string;
-  projectId: string;
+  projectId: string = '';
+  orgId: string = '';
   pagination = new PaginationParams();
   messages: WritableSignal<PaginationRes<MessageRes>> = signal(new PaginationRes<MessageRes>)
   messageStatusEnum = MessageStatusEnum;
+  messagePartType = MessagePartType;
   private subscription = new Subscription();
   private shouldScrollToBottom = false;
-  messagePartType = MessagePartType;
 
   constructor(
     private chatService: ChatService,
@@ -59,9 +60,16 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     private notificationService: NotificationService,
   ) {
     this.chatId = this._router.snapshot.params['chatId'];
-    // TODO: Add API endpoint GET /api/chat/{chatId} to retrieve chat info including projectId
-    // For now, projectId should be passed as query param when navigating to chat
-    this.projectId = this._router.snapshot.queryParams['projectId'] || '';
+    // Retrieve chat info including projectId from API
+    this.chatService.getChatById(this.chatId)
+      .pipe(
+        take(1),
+        tap((chatInfo) => {
+          this.projectId = chatInfo.projectId;
+          this.orgId = chatInfo.organizationId;
+        })
+      )
+      .subscribe();
     this.initConnection();
     this.checkConnection();
     this.getMessages();
@@ -137,7 +145,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
           this.messages.update(prev => ({
             ...prev,
             items: prev.items.map(ms => {
-              if (ms.id === res.id){
+              if (ms.id === res.id) {
                 res.payloadJson = JSON.parse(res.payloadJson as unknown as string);
                 console.log('payloadJson => ', res.payloadJson)
                 ms.parts?.push(res)
@@ -210,6 +218,10 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     this.notificationService.showSuccess('');
   }
 
+  getAiAnswer(aiAnswer: string) {
+    return JSON.parse(aiAnswer ? aiAnswer : '{}');
+  }
+
   private scrollToBottom(smooth: boolean = true): void {
     try {
       const container = this.messagesList.nativeElement;
@@ -220,9 +232,5 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     } catch (err) {
       // console.error('Error scrolling to bottom:', err);
     }
-  }
-
-  getAiAnswer(aiAnswer: string) {
-    return JSON.parse(aiAnswer? aiAnswer : '{}');
   }
 }

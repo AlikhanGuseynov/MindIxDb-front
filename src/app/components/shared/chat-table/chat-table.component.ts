@@ -31,4 +31,5 @@ export class ChatTableComponent {
   @Input() data: MessagePartResTablePayload | undefined;
   @Input({ required: true }) messageId!: string;
   @Input({ required: true }) projectId!: string;
+  @Input({ required: true }) orgId!: string;
 }

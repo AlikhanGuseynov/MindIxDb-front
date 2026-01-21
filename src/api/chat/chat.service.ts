@@ -8,6 +8,7 @@ import {CreateMessageReq} from '@api/chat/models/create-message.req';
 import {CreateChatRes} from '@api/chat/models/create-chat.res';
 import {PaginationParams} from '@shared/models/pagination.params';
 import {PaginationRes} from '@shared/models/pagination.res';
+import {ChatByIdRes} from '@api/chat/models/chat-by-id.res';
 
 @Injectable({
   providedIn: 'root'
@@ -47,5 +48,9 @@ export class ChatService {
 
   sendMessage(chatId: string, body: CreateMessageReq): Observable<void> {
     return this._http.post<void>(`${this.baseUrl}/${chatId}/messages`, body);
+  }
+
+  getChatById(chatId: string): Observable<ChatByIdRes> {
+    return this._http.get<ChatByIdRes>(`${this.baseUrl}/${chatId}/messages`);
   }
 }

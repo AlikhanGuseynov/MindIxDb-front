@@ -1,11 +1,12 @@
 import {Injectable} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpParams} from '@angular/common/http';
 import {AppConfigService} from '@shared/service/app-config.service';
 import {Observable} from 'rxjs';
 import {BoardRes} from './models/board.res';
 import {CreateBoardReq} from './models/create-board.req';
 import {UpdateBoardReq} from './models/update-board.req';
 import {BoardDetailRes} from './models/board-detail.res';
+import {UpdateBoardPublicReq} from './models/update-board-public.req';
 
 @Injectable({
   providedIn: 'root'
@@ -18,46 +19,51 @@ export class BoardsService {
   ) {
   }
 
-  list(projectId: string): Observable<BoardRes[]> {
+  list(orgId: string, query?: string): Observable<BoardRes[]> {
+    let params = new HttpParams();
+    if (query) {
+      params = params.set('query', query);
+    }
     return this._http.get<BoardRes[]>(
-      `${this.getBaseUrl(projectId)}`
+      `${this.getBaseUrl(orgId)}`,
+      {params}
     );
   }
 
-  getById(projectId: string, boardId: string): Observable<BoardDetailRes> {
+  getById(orgId: string, boardId: string): Observable<BoardDetailRes> {
     return this._http.get<BoardDetailRes>(
-      `${this.getBaseUrl(projectId)}/${boardId}`
+      `${this.getBaseUrl(orgId)}/${boardId}`
     );
   }
 
-  create(projectId: string, body: CreateBoardReq): Observable<BoardRes> {
+  create(orgId: string, body: CreateBoardReq): Observable<BoardRes> {
     return this._http.post<BoardRes>(
-      `${this.getBaseUrl(projectId)}`,
+      `${this.getBaseUrl(orgId)}`,
       body
     );
   }
 
-  update(projectId: string, boardId: string, body: UpdateBoardReq): Observable<BoardRes> {
+  update(orgId: string, boardId: string, body: UpdateBoardReq): Observable<BoardRes> {
     return this._http.put<BoardRes>(
-      `${this.getBaseUrl(projectId)}/${boardId}`,
+      `${this.getBaseUrl(orgId)}/${boardId}`,
       body
     );
   }
 
-  delete(projectId: string, boardId: string): Observable<void> {
+  delete(orgId: string, boardId: string): Observable<void> {
     return this._http.delete<void>(
-      `${this.getBaseUrl(projectId)}/${boardId}`
+      `${this.getBaseUrl(orgId)}/${boardId}`
     );
   }
 
-  regenerateToken(projectId: string, boardId: string): Observable<BoardRes> {
-    return this._http.post<BoardRes>(
-      `${this.getBaseUrl(projectId)}/${boardId}/regenerate-token`,
-      {}
+  updatePublic(orgId: string, boardId: string, body: UpdateBoardPublicReq): Observable<BoardRes> {
+    return this._http.put<BoardRes>(
+      `${this.getBaseUrl(orgId)}/${boardId}/public`,
+      body
     );
   }
 
-  private getBaseUrl(projectId: string): string {
-    return `${this.appConfig.baseUrl}/api/projects/${projectId}/boards`;
+  private getBaseUrl(orgId: string): string {
+    return `${this.appConfig.baseUrl}/api/organizations/${orgId}/boards`;
   }
 }

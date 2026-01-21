@@ -198,11 +198,11 @@ export class BoardsListPageComponent implements OnInit {
   }
 
   loadBoards(): void {
-    const projectId = this.route.snapshot.paramMap.get('projectId');
-    if (!projectId) return;
+    const orgId = this.route.snapshot.paramMap.get('orgId');
+    if (!orgId) return;
 
     this.loading.set(true);
-    this.boardsService.list(projectId).subscribe({
+    this.boardsService.list(orgId).subscribe({
       next: boards => {
         this.boards.set(boards);
         this.loading.set(false);
@@ -219,11 +219,11 @@ export class BoardsListPageComponent implements OnInit {
   }
 
   createBoard(): void {
-    const projectId = this.route.snapshot.paramMap.get('projectId');
-    if (!projectId || !this.newBoardName) return;
+    const orgId = this.route.snapshot.paramMap.get('orgId');
+    if (!orgId || !this.newBoardName) return;
 
     this.creating.set(true);
-    this.boardsService.create(projectId, {name: this.newBoardName}).subscribe({
+    this.boardsService.create(orgId, {name: this.newBoardName}).subscribe({
       next: board => {
         this.creating.set(false);
         this.showCreateDialog = false;
@@ -264,10 +264,10 @@ export class BoardsListPageComponent implements OnInit {
   }
 
   renameBoard(): void {
-    const projectId = this.route.snapshot.paramMap.get('projectId');
-    if (!projectId || !this.selectedBoard || !this.editBoardName) return;
+    const orgId = this.route.snapshot.paramMap.get('orgId');
+    if (!orgId || !this.selectedBoard || !this.editBoardName) return;
 
-    this.boardsService.update(projectId, this.selectedBoard.id!, {
+    this.boardsService.update(orgId, this.selectedBoard.id!, {
       name: this.editBoardName,
       isPublic: this.selectedBoard.isPublic
     }).subscribe({
@@ -291,12 +291,12 @@ export class BoardsListPageComponent implements OnInit {
   }
 
   deleteBoard(): void {
-    const projectId = this.route.snapshot.paramMap.get('projectId');
-    if (!projectId || !this.selectedBoard) return;
+    const orgId = this.route.snapshot.paramMap.get('orgId');
+    if (!orgId || !this.selectedBoard) return;
 
     if (!confirm('Are you sure you want to delete this board?')) return;
 
-    this.boardsService.delete(projectId, this.selectedBoard.id!).subscribe({
+    this.boardsService.delete(orgId, this.selectedBoard.id!).subscribe({
       next: () => {
         this.loadBoards();
         this.messageService.add({
