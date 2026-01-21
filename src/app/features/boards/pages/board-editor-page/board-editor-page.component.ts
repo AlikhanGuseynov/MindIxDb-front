@@ -132,6 +132,8 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
       cellHeight: 80,
       margin: 16,
       removable: false,
+      animate: true,
+      float: true,
       resizable: {
         handles: 'se'
       },
