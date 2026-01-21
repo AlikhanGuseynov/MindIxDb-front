@@ -20,11 +20,12 @@ import {InputTextModule} from 'primeng/inputtext';
 import {DropdownModule} from 'primeng/dropdown';
 import {ToastModule} from 'primeng/toast';
 import {CardModule} from 'primeng/card';
+import {TimelineModule} from 'primeng/timeline';
 import {MessageService} from 'primeng/api';
 import {DrawFlowService} from '../services/draw-flow.service';
 import {DataBaseService} from '@api/data-base/data-base.service';
 import {ActivatedRoute} from '@angular/router';
-import {catchError, EMPTY, Subscription, take, tap} from 'rxjs';
+import {catchError, EMPTY, finalize, Subscription, take, tap} from 'rxjs';
 import {TableSchema} from '@api/data-base/models/table-schema';
 import {Textarea} from 'primeng/textarea';
 import {IconField} from 'primeng/iconfield';
@@ -32,6 +33,7 @@ import {InputIcon} from 'primeng/inputicon';
 import {UpdateDraftTableReq} from '@api/data-base/models/update-draft-table.req';
 import {HeaderService} from '@shared/service/header.service';
 import {AddColumnReferenceReq} from '@api/data-base/models/add-column-reference.req';
+import {ChangeHistoryRes} from '@api/data-base/models/сhange-history.res';
 
 interface WorkflowNode {
   id: string;
@@ -84,6 +86,7 @@ interface ConnectionReferencePayload {
     DropdownModule,
     ToastModule,
     CardModule,
+    TimelineModule,
     Textarea,
     IconField,
     InputIcon
@@ -128,6 +131,10 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   private headerService = inject(HeaderService);
   private headerActionSubscription?: Subscription;
   private isEditMode = signal<boolean>(false);
+  isHistoryOpen = signal<boolean>(false);
+  isHistoryLoading = signal<boolean>(false);
+  historyError = signal<string | null>(null);
+  historyItems = signal<ChangeHistoryRes[]>([]);
   private suppressConnectionEvents = false;
 
   constructor(
@@ -388,7 +395,6 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private getReferencePayload(event: ConnectionEvent): ConnectionReferencePayload | null {
-    debugger
     const outputId = Number(event.output_id);
     const inputId = Number(event.input_id);
     if (!Number.isFinite(outputId) || !Number.isFinite(inputId)) {
@@ -422,7 +428,6 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
     portClass: string,
     portType: 'input' | 'output'
   ) {
-    debugger
     const name = this.getPortName(portClass, portType);
     if (name) {
       return table.columns.find((col) => col.name === name) ?? null;
@@ -591,6 +596,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isEditMode.set(false);
     this.loadPublishedSchema();
     this.selectedNode.set(null);
+    this.isHistoryOpen.set(false);
     this.setupHeader();
   }
 
@@ -605,7 +611,67 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private showHistory(): void {
-    this.showToast('info', 'History', 'Показ истории изменений...');
-    // TODO: Реализовать логику показа истории
+    this.isHistoryOpen.set(true);
+    this.loadDraftHistory();
+  }
+
+  closeHistory(): void {
+    this.isHistoryOpen.set(false);
+  }
+
+  formatHistoryDate(value: string): string {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return 'Invalid date';
+    }
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(date);
+  }
+
+  getHistoryTitle(item: ChangeHistoryRes): string {
+    if (item.reference) {
+      return 'Relation change';
+    }
+    if (item.columnId) {
+      return `Column #${item.columnId}`;
+    }
+    if (item.tableId) {
+      return `Table #${item.tableId}`;
+    }
+    return `Change #${item.id}`;
+  }
+
+  getHistorySummary(item: ChangeHistoryRes): string {
+    const oldValue = item.oldValue ?? 'null';
+    const newValue = item.newValue ?? 'null';
+    if (item.reference) {
+      return `Ref: ${item.reference.referenceTableId}.${item.reference.referenceColumnId}`;
+    }
+    return `${oldValue} → ${newValue}`;
+  }
+
+  private loadDraftHistory(): void {
+    this.isHistoryLoading.set(true);
+    this.historyError.set(null);
+    this.dataBaseService.loadDraftChangeHistory(this.projectId, this.dataBaseId)
+      .pipe(
+        take(1),
+        tap((res) => {
+          this.historyItems.set(res ?? []);
+        }),
+        catchError(() => {
+          this.historyError.set('Failed to load history');
+          this.historyItems.set([]);
+          return EMPTY;
+        }),
+        finalize(() => {
+          this.isHistoryLoading.set(false);
+        })
+      )
+      .subscribe();
   }
 }

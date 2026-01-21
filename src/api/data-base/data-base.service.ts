@@ -20,6 +20,7 @@ import {LayoutRes} from '@api/data-base/models/layout.res';
 import {UpdateDraftTableReq} from '@api/data-base/models/update-draft-table.req';
 import {UpdateDraftColumnReq} from '@api/data-base/models/update-draft-column.req';
 import {AddColumnReferenceReq} from '@api/data-base/models/add-column-reference.req';
+import {ChangeHistoryRes} from '@api/data-base/models/сhange-history.res';
 
 @Injectable({
   providedIn: 'root'
@@ -163,6 +164,12 @@ export class DataBaseService {
   listSchemaVersions(projectId: string, databaseId: string): Observable<SchemaPublishedVersionRes[]> {
     return this._http.get<SchemaPublishedVersionRes[]>(
       `${this.getBaseUrl(projectId)}/${databaseId}/schema/versions`
+    );
+  }
+
+  loadDraftChangeHistory(projectId: string, databaseId: string): Observable<ChangeHistoryRes[]> {
+    return this._http.get<ChangeHistoryRes[]>(
+      `${this.getBaseUrl(projectId)}/${databaseId}/schema/draft/changes`
     );
   }
 

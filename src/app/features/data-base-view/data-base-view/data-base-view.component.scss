@@ -73,3 +73,33 @@
   top: 5px;
   height: calc(100vh - 65px);
 }
+
+.history-side-bar {
+  position: absolute;
+  right: 10px;
+  top: 5px;
+  height: calc(100vh - 65px);
+}
+
+::ng-deep {
+  .data-base-view {
+    .history-timeline {
+      .p-timeline-event-opposite {
+        flex: 0 0 90px;
+        text-align: right;
+      }
+
+      .p-timeline-event-content {
+        padding: 0 0 1rem 0;
+      }
+
+      .p-timeline-event-marker {
+        border-color: var(--p-primary-400);
+      }
+
+      .p-timeline-event-connector {
+        background: var(--p-surface-200);
+      }
+    }
+  }
+}
