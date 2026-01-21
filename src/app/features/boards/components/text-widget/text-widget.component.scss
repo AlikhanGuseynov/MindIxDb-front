@@ -1,0 +1,21 @@
+.ngx-editor-wrapper {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+::ng-deep {
+  .NgxEditor__MenuBar {
+    border-bottom: 1px solid #e5e7eb;
+    background: #f9fafb;
+    padding: 0.5rem;
+  }
+
+  .NgxEditor {
+    min-height: 150px;
+  }
+
+  .NgxEditor__Content {
+    padding: 1rem;
+  }
+}

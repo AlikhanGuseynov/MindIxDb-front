@@ -9,44 +9,8 @@ import {MenuItem} from 'primeng/api';
   selector: 'app-widget-frame',
   standalone: true,
   imports: [CommonModule, MenuModule],
-  template: `
-    <div class="widget-frame rounded-2xl border border-gray-300 bg-white flex flex-col h-full">
-      <div class="widget-header border-b border-gray-300 px-4 py-3 flex items-center justify-between">
-        <h3 class="text-sm font-semibold text-gray-900 truncate">{{ widget().title || 'Untitled' }}</h3>
-        @if (editable()) {
-          <button
-            class="text-gray-700 hover:text-gray-900 text-sm p-1"
-            (click)="menu.toggle($event)"
-            type="button">
-            <i class="pi pi-ellipsis-v"></i>
-          </button>
-          <p-menu #menu [model]="menuItems()" [popup]="true"></p-menu>
-        }
-      </div>
-      <div class="widget-content flex-1 overflow-auto p-4">
-        @if (loading()) {
-          <div class="flex items-center justify-center h-full">
-            <i class="pi pi-spin pi-spinner text-blue-500 text-xl"></i>
-          </div>
-        } @else if (error()) {
-          <div class="flex items-center justify-center h-full text-center">
-            <div>
-              <i class="pi pi-exclamation-circle text-rose-500 text-2xl mb-2"></i>
-              <p class="text-sm text-gray-700">{{ error() }}</p>
-            </div>
-          </div>
-        } @else {
-          <div #widgetContainer></div>
-        }
-      </div>
-    </div>
-  `,
-  styles: [`
-    :host {
-      display: block;
-      height: 100%;
-    }
-  `]
+  templateUrl: './widget-frame.component.html',
+  styleUrl: './widget-frame.component.scss'
 })
 export class WidgetFrameComponent implements OnInit {
   @ViewChild('widgetContainer', {read: ViewContainerRef}) widgetContainer!: ViewContainerRef;

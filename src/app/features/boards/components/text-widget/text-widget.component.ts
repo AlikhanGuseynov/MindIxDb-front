@@ -11,47 +11,8 @@ import {ActivatedRoute} from '@angular/router';
   selector: 'app-text-widget',
   standalone: true,
   imports: [CommonModule, NgxEditorModule, ReactiveFormsModule],
-  template: `
-    @if (editMode()) {
-      <div class="ngx-editor-wrapper">
-        <ngx-editor-menu [editor]="editor" [toolbar]="toolbar"></ngx-editor-menu>
-        <ngx-editor
-          [editor]="editor"
-          [formControl]="htmlContent"
-          [placeholder]="'Start typing...'"
-        ></ngx-editor>
-      </div>
-    } @else {
-      @if (widget().textHtml) {
-        <div class="prose prose-sm max-w-none" [innerHTML]="widget().textHtml"></div>
-      } @else {
-        <p class="text-gray-700">No content</p>
-      }
-    }
-  `,
-  styles: [`
-    .ngx-editor-wrapper {
-      border: 1px solid #e5e7eb;
-      border-radius: 0.5rem;
-      overflow: hidden;
-    }
-
-    ::ng-deep {
-      .NgxEditor__MenuBar {
-        border-bottom: 1px solid #e5e7eb;
-        background: #f9fafb;
-        padding: 0.5rem;
-      }
-
-      .NgxEditor {
-        min-height: 150px;
-      }
-
-      .NgxEditor__Content {
-        padding: 1rem;
-      }
-    }
-  `]
+  templateUrl: './text-widget.component.html',
+  styleUrl: './text-widget.component.scss'
 })
 export class TextWidgetComponent implements OnDestroy {
   widget = input.required<BoardWidgetRes>();

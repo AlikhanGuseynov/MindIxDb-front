@@ -14,29 +14,8 @@ import {SendToBoardDialogComponent} from '../send-to-board-dialog/send-to-board-
     MenuModule,
     SendToBoardDialogComponent
   ],
-  template: `
-    <div class="inline-block">
-      <button
-        pButton
-        type="button"
-        icon="pi pi-ellipsis-v"
-        class="p-button-text p-button-secondary p-button-sm"
-        (click)="menu.toggle($event)">
-      </button>
-      <p-menu #menu [model]="menuItems" [popup]="true"></p-menu>
-
-      @if (showDialog()) {
-        <app-send-to-board-dialog
-          [visible]="showDialog()"
-          [messageId]="messageId()"
-          [resultKind]="resultKind()"
-          [orgId]="orgId()"
-          (onClose)="showDialog.set(false)"
-          (onSuccess)="handleSuccess($event)">
-        </app-send-to-board-dialog>
-      }
-    </div>
-  `
+  templateUrl: './send-to-board-button.component.html',
+  styleUrl: './send-to-board-button.component.scss'
 })
 export class SendToBoardButtonComponent {
   messageId = input.required<string>();

@@ -1,0 +1,8 @@
+@if (chartOptions()) {
+  <div echarts [options]="chartOptions()!" class="h-full min-h-[200px]"></div>
+} @else {
+  <div class="flex flex-col items-center justify-center h-full text-center">
+    <i class="pi pi-chart-bar text-4xl text-gray-300 mb-2"></i>
+    <p class="text-sm text-gray-700">Chart data not available</p>
+  </div>
+}

@@ -10,48 +10,8 @@ import 'gridstack/dist/gridstack.min.css';
   selector: 'app-public-board-view-page',
   standalone: true,
   imports: [CommonModule],
-  template: `
-    <div class="min-h-screen bg-gray-50">
-      <div class="border-b border-gray-300 bg-white px-6 py-4">
-        <div class="max-w-7xl mx-auto">
-          <h1 class="text-lg font-semibold text-gray-900">
-            {{ boardName() || 'Board' }}
-          </h1>
-        </div>
-      </div>
-
-      <div class="max-w-7xl mx-auto p-6">
-        @if (loading()) {
-          <div class="flex items-center justify-center py-12">
-            <i class="pi pi-spin pi-spinner text-blue-500 text-2xl"></i>
-          </div>
-        } @else if (error()) {
-          <div class="text-center py-12">
-            <i class="pi pi-ban text-6xl text-gray-300 mb-4"></i>
-            <h2 class="text-lg font-semibold text-gray-900 mb-2">{{ error() }}</h2>
-            <p class="text-sm text-gray-700">This board may be private or the link may have expired</p>
-          </div>
-        } @else {
-          <div #gridContainer class="grid-stack"></div>
-        }
-      </div>
-    </div>
-  `,
-  styles: [`
-    ::ng-deep {
-      .grid-stack {
-        background: transparent;
-      }
-
-      .grid-stack-item-content {
-        overflow: hidden;
-      }
-
-      .grid-stack-item {
-        cursor: default !important;
-      }
-    }
-  `]
+  templateUrl: './public-board-view-page.component.html',
+  styleUrl: './public-board-view-page.component.scss'
 })
 export class PublicBoardViewPageComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('gridContainer') gridContainer!: ElementRef;

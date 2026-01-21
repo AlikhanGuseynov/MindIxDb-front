@@ -1,0 +1,102 @@
+<div class="h-screen flex flex-col bg-gray-50">
+  <div class="border-b border-gray-300 bg-white px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <button
+        pButton
+        type="button"
+        icon="pi pi-arrow-left"
+        class="p-button-text p-button-secondary"
+        (click)="goBack()">
+      </button>
+      <h1 class="text-lg font-semibold text-gray-900">
+        {{ boardState.board()?.name || 'Board' }}
+      </h1>
+    </div>
+    <button
+      pButton
+      type="button"
+      label="Share"
+      icon="pi pi-share-alt"
+      class="p-button-outlined p-button-secondary"
+      (click)="showShareDialog = true">
+    </button>
+  </div>
+
+  <div class="flex-1 flex overflow-hidden">
+    <div class="flex-1 overflow-auto p-6">
+      @if (boardState.loading()) {
+        <div class="flex items-center justify-center h-full">
+          <i class="pi pi-spin pi-spinner text-blue-500 text-2xl"></i>
+        </div>
+      } @else {
+        <div #gridContainer class="grid-stack"></div>
+      }
+    </div>
+
+    <div class="w-80 flex-shrink-0">
+      <app-unplaced-items-panel
+        [widgets]="boardState.unplacedWidgets()"
+        (onPlace)="placeWidget($event)"
+        (onDelete)="deleteWidget($event)">
+      </app-unplaced-items-panel>
+    </div>
+  </div>
+
+  <p-dialog
+    header="Share Board"
+    [(visible)]="showShareDialog"
+    [modal]="true"
+    [style]="{width: '500px'}"
+    [draggable]="false">
+    <div class="flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <label class="block text-sm font-semibold text-gray-900 mb-1">Public Access</label>
+          <p class="text-xs text-gray-700">Allow anyone with the link to view this board</p>
+        </div>
+        <p-inputSwitch
+          [(ngModel)]="isPublic"
+          (ngModelChange)="togglePublicAccess()">
+        </p-inputSwitch>
+      </div>
+
+      @if (isPublic && publicLink()) {
+        <div>
+          <label class="block text-sm font-semibold text-gray-900 mb-2">Public Link</label>
+          <div class="flex gap-2">
+            <input
+              pInputText
+              type="text"
+              [value]="publicLink()"
+              readonly
+              class="flex-1 rounded-lg border border-gray-300 px-4 py-3 text-sm" />
+            <button
+              pButton
+              type="button"
+              icon="pi pi-copy"
+              class="p-button-outlined p-button-secondary"
+              (click)="copyLink()">
+            </button>
+          </div>
+          <button
+            pButton
+            type="button"
+            label="Regenerate Token"
+            icon="pi pi-refresh"
+            class="p-button-text p-button-secondary p-button-sm mt-2"
+            (click)="regenerateToken()">
+          </button>
+        </div>
+      }
+    </div>
+    <ng-template pTemplate="footer">
+      <button
+        pButton
+        type="button"
+        label="Close"
+        class="p-button-outlined p-button-secondary"
+        (click)="showShareDialog = false">
+      </button>
+    </ng-template>
+  </p-dialog>
+</div>
