@@ -31,6 +31,7 @@ import {Router} from '@angular/router';
           [visible]="showDialog()"
           [messageId]="messageId()"
           [resultKind]="resultKind()"
+          [projectId]="projectId()"
           (onClose)="showDialog.set(false)"
           (onSuccess)="handleSuccess($event)">
         </app-send-to-board-dialog>
@@ -41,6 +42,7 @@ import {Router} from '@angular/router';
 export class SendToBoardButtonComponent {
   messageId = input.required<string>();
   resultKind = input.required<'table' | 'chart'>();
+  projectId = input.required<string>();
 
   showDialog = signal<boolean>(false);
 

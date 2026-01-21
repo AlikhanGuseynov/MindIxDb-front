@@ -119,6 +119,7 @@ export class SendToBoardDialogComponent implements OnInit {
   visible = input.required<boolean>();
   messageId = input.required<string>();
   resultKind = input.required<string>();
+  projectId = input.required<string>();
 
   onClose = output<void>();
   onSuccess = output<{boardId: string; boardName: string}>();
@@ -126,7 +127,6 @@ export class SendToBoardDialogComponent implements OnInit {
   private boardsService = inject(BoardsService);
   private widgetsService = inject(BoardWidgetsService);
   private messageService = inject(MessageService);
-  private route = inject(ActivatedRoute);
   private router = inject(Router);
 
   boards = signal<BoardRes[]>([]);
@@ -138,17 +138,13 @@ export class SendToBoardDialogComponent implements OnInit {
   widgetTitle = '';
   newBoardName = '';
 
-  private projectId = '';
-
   ngOnInit(): void {
-    const params = this.route.snapshot.params;
-    this.projectId = params['projectId'] || '';
     this.loadBoards();
   }
 
   loadBoards(): void {
     this.loading.set(true);
-    this.boardsService.list(this.projectId).subscribe({
+    this.boardsService.list(this.projectId()).subscribe({
       next: boards => {
         this.boards.set(boards);
         this.loading.set(false);
@@ -169,7 +165,7 @@ export class SendToBoardDialogComponent implements OnInit {
 
     this.saving.set(true);
     this.widgetsService.createWidgetFromMessage(
-      this.projectId,
+      this.projectId(),
       this.selectedBoard.id!,
       {
         messageId: this.messageId(),
@@ -205,7 +201,7 @@ export class SendToBoardDialogComponent implements OnInit {
     if (!this.newBoardName) return;
 
     this.saving.set(true);
-    this.boardsService.create(this.projectId, {name: this.newBoardName}).subscribe({
+    this.boardsService.create(this.projectId(), {name: this.newBoardName}).subscribe({
       next: board => {
         this.selectedBoard = board;
         this.send();

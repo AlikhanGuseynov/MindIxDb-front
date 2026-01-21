@@ -44,6 +44,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
 
   newMessage = '';
   chatId: string;
+  projectId: string;
   pagination = new PaginationParams();
   messages: WritableSignal<PaginationRes<MessageRes>> = signal(new PaginationRes<MessageRes>)
   messageStatusEnum = MessageStatusEnum;
@@ -58,6 +59,9 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     private notificationService: NotificationService,
   ) {
     this.chatId = this._router.snapshot.params['chatId'];
+    // TODO: Add API endpoint GET /api/chat/{chatId} to retrieve chat info including projectId
+    // For now, projectId should be passed as query param when navigating to chat
+    this.projectId = this._router.snapshot.queryParams['projectId'] || '';
     this.initConnection();
     this.checkConnection();
     this.getMessages();

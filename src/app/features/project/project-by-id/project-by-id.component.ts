@@ -334,7 +334,9 @@ export class ProjectByIdComponent implements OnInit {
       .pipe(
         take(1),
         tap((res: { chatId: string }) => {
-          this._router.navigate(['/chat', res.chatId]);
+          this._router.navigate(['/chat', res.chatId], {
+            queryParams: { projectId: this.project().id }
+          });
         })
       )
       .subscribe()

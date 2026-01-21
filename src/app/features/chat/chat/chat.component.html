@@ -57,6 +57,7 @@
                   <app-chat-table
                     [data]="item.payloadJson"
                     [messageId]="item.messageId"
+                    [projectId]="projectId"
                     style="width: 100%;"
                   ></app-chat-table>
                   <div class="message-meta">
@@ -71,6 +72,7 @@
                   <app-chat-chart
                     [data]="item.payloadJson"
                     [messageId]="item.messageId"
+                    [projectId]="projectId"
                     style="width: 500px;"
                   ></app-chat-chart>
                   <div class="message-meta">

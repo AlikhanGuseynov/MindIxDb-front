@@ -19,6 +19,7 @@ import {SendToBoardButtonComponent} from '../../../features/boards/components/se
 export class ChatChartComponent implements OnChanges {
   @Input({ required: true }) data!: MessagePartResChartPayload;
   @Input({ required: true }) messageId!: string;
+  @Input({ required: true }) projectId!: string;
 
   option: EChartsOption | null = null;
 

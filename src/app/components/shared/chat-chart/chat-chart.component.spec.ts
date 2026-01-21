@@ -40,6 +40,7 @@ describe('ChatChartComponent', () => {
     component = fixture.componentInstance;
     component.data = mockChartData;
     component.messageId = 'test-message-id';
+    component.projectId = 'test-project-id';
     fixture.detectChanges();
   });
 

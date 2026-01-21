@@ -1,10 +1,13 @@
 <div class="chart-part" *ngIf="option as opt; else empty">
   <div class="chart-header">
     <div class="chart-title">{{ data.title }}</div>
-    <app-send-to-board-button
-      [messageId]="messageId"
-      [resultKind]="'chart'">
-    </app-send-to-board-button>
+    @if (projectId) {
+      <app-send-to-board-button
+        [messageId]="messageId"
+        [resultKind]="'chart'"
+        [projectId]="projectId">
+      </app-send-to-board-button>
+    }
   </div>
 
   <!-- ngx-echarts -->
