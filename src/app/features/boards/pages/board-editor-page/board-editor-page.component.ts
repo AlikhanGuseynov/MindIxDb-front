@@ -193,6 +193,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
 
     setTimeout(() => {
       const container = document.getElementById(`widget-${widget.id}`);
+      console.log('container', container)
       if (container) {
         this.mountWidgetFrame(container, widget);
       }
@@ -224,6 +225,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
     });
 
     this.appRef.attachView(componentRef.hostView);
+    componentRef.changeDetectorRef.detectChanges();
     const hostElement = (componentRef.hostView as any).rootNodes[0] as HTMLElement;
     hostElement.classList.add('h-full');
     container.appendChild(hostElement);

@@ -126,6 +126,7 @@ export class PublicBoardViewPageComponent implements OnInit, AfterViewInit, OnDe
     componentRef.setInput('error', null);
 
     this.appRef.attachView(componentRef.hostView);
+    componentRef.changeDetectorRef.detectChanges();
     const hostElement = (componentRef.hostView as any).rootNodes[0] as HTMLElement;
     hostElement.classList.add('h-full');
     container.appendChild(hostElement);

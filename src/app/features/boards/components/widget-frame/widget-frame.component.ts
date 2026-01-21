@@ -1,4 +1,4 @@
-import {Component, computed, input, output, ViewChild, ViewContainerRef, OnInit, effect, inject} from '@angular/core';
+import {AfterViewInit, Component, computed, effect, inject, input, output, ViewChild, ViewContainerRef} from '@angular/core';
 import {BoardWidgetRes} from '@api/board-widgets/models/board-widget.res';
 import {WidgetRegistryService} from '../../services/widget-registry.service';
 import {CommonModule} from '@angular/common';
@@ -12,7 +12,7 @@ import {MenuItem} from 'primeng/api';
   templateUrl: './widget-frame.component.html',
   styleUrl: './widget-frame.component.scss'
 })
-export class WidgetFrameComponent implements OnInit {
+export class WidgetFrameComponent implements AfterViewInit {
   @ViewChild('widgetContainer', {read: ViewContainerRef}) widgetContainer!: ViewContainerRef;
 
   widget = input.required<BoardWidgetRes>();
@@ -47,18 +47,14 @@ export class WidgetFrameComponent implements OnInit {
     return items;
   });
 
-  constructor() {
+  ngAfterViewInit(): void {
     effect(() => {
-      const widget = this.widget();
-      const editMode = this.editMode();
-      if (widget && this.widgetContainer) {
+      this.widget();
+      this.editMode();
+      if (this.widgetContainer) {
         this.loadWidget();
       }
     });
-  }
-
-  ngOnInit(): void {
-    setTimeout(() => this.loadWidget(), 0);
   }
 
   private loadWidget(): void {
@@ -71,7 +67,7 @@ export class WidgetFrameComponent implements OnInit {
 
     this.widgetContainer.clear();
     const componentRef = this.widgetContainer.createComponent(config.component);
-    (componentRef.instance as any).widget = this.widget();
-    (componentRef.instance as any).editMode = this.editMode();
+    componentRef.setInput('widget', this.widget());
+    componentRef.setInput('editMode', this.editMode());
   }
 }
