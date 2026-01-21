@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, computed, effect, inject, input, output, ViewChild, ViewContainerRef} from '@angular/core';
+import {AfterViewInit, Component, computed, effect, inject, Injector, input, output, runInInjectionContext, ViewChild, ViewContainerRef} from '@angular/core';
 import {BoardWidgetRes} from '@api/board-widgets/models/board-widget.res';
 import {WidgetRegistryService} from '../../services/widget-registry.service';
 import {CommonModule} from '@angular/common';
@@ -25,6 +25,7 @@ export class WidgetFrameComponent implements AfterViewInit {
   onEditToggle = output<boolean>();
 
   private widgetRegistry = inject(WidgetRegistryService);
+  private injector = inject(Injector);
 
   menuItems = computed<MenuItem[]>(() => {
     const items: MenuItem[] = [];
@@ -48,12 +49,14 @@ export class WidgetFrameComponent implements AfterViewInit {
   });
 
   ngAfterViewInit(): void {
-    effect(() => {
-      this.widget();
-      this.editMode();
-      if (this.widgetContainer) {
-        this.loadWidget();
-      }
+    runInInjectionContext(this.injector, () => {
+      effect(() => {
+        this.widget();
+        this.editMode();
+        if (this.widgetContainer) {
+          this.loadWidget();
+        }
+      });
     });
   }
 

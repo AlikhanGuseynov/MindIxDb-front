@@ -182,22 +182,21 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   private addWidgetToGrid(widget: BoardWidgetRes): void {
     if (!this.grid) return;
 
-    this.grid.addWidget({
+    const gridItem = this.grid.addWidget({
       x: widget.x ?? 0,
       y: widget.y ?? 0,
       w: widget.w ?? 4,
       h: widget.h ?? 3,
-      id: widget.id!,
-      content: `<div id="widget-${widget.id}"></div>`
-    });
+      id: widget.id!
+    }) as HTMLElement;
 
-    setTimeout(() => {
-      const container = document.getElementById(`widget-${widget.id}`);
-      console.log('container', container)
-      if (container) {
-        this.mountWidgetFrame(container, widget);
-      }
-    }, 0);
+    const content = gridItem.querySelector('.grid-stack-item-content');
+    if (!content) return;
+
+    const host = document.createElement('div');
+    host.id = `widget-${widget.id}`;
+    content.appendChild(host);
+    this.mountWidgetFrame(host, widget);
   }
 
   private mountWidgetFrame(container: HTMLElement, widget: BoardWidgetRes): void {
