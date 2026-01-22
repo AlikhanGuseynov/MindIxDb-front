@@ -52,6 +52,20 @@ export interface UpdateSubscriptionReqDto {
   dedupEnabled?: boolean;
 }
 
+export interface CreateSubscriptionFromMessageReqDto {
+  messageId: string;
+  name: string | null;
+  telegramConnectionId: string;
+  databaseId: string | null;
+  scheduleType: number;
+  intervalMinutes: number | null;
+  timeOfDayMinutes: number | null;
+  dayOfWeek: number | null;
+  timezone: string | null;
+  isEnabled?: boolean;
+  dedupEnabled?: boolean;
+}
+
 export interface SubscriptionResDto {
   id: string;
   projectId: string;
@@ -59,6 +73,28 @@ export interface SubscriptionResDto {
   telegramConnectionId: string;
   name: string;
   sqlText: string;
+  scheduleType: number;
+  intervalMinutes: number | null;
+  timeOfDayMinutes: number | null;
+  dayOfWeek: number | null;
+  timezone: string;
+  isEnabled: boolean;
+  dedupEnabled: boolean;
+  lastRunAtUtc: string | null;
+  nextRunAtUtc: string | null;
+  lastRunStatus: number | null;
+  lastRunRows: number | null;
+  lastRunError: string | null;
+  createdAtUtc: string;
+  updatedAtUtc: string;
+}
+
+export interface SubscriptionSafeResDto {
+  id: string;
+  projectId: string;
+  databaseId: string;
+  telegramConnectionId: string;
+  name: string;
   scheduleType: number;
   intervalMinutes: number | null;
   timeOfDayMinutes: number | null;

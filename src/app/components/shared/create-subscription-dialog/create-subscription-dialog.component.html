@@ -1,0 +1,171 @@
+<p-dialog
+  [(visible)]="visible"
+  (visibleChange)="visibleChange.emit($event)"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{width: '600px'}"
+  header="Schedule to Telegram">
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="flex flex-col gap-4">
+      <!-- Name -->
+      <div class="flex flex-col gap-2">
+        <label for="name" class="font-semibold">Name *</label>
+        <input
+          id="name"
+          type="text"
+          pInputText
+          formControlName="name"
+          placeholder="Enter subscription name"
+          [class.ng-invalid]="form.get('name')?.invalid && form.get('name')?.touched" />
+        <small *ngIf="getControlError('name')" class="text-red-500">
+          {{ getControlError('name') }}
+        </small>
+      </div>
+
+      <!-- Database -->
+      <div class="flex flex-col gap-2">
+        <label for="database" class="font-semibold">Database *</label>
+        <p-dropdown
+          id="database"
+          formControlName="databaseId"
+          [options]="databaseOptions()"
+          placeholder="Select database"
+          optionLabel="label"
+          optionValue="value"
+          [showClear]="false"
+          [style]="{width: '100%'}">
+        </p-dropdown>
+        <small *ngIf="getControlError('databaseId')" class="text-red-500">
+          {{ getControlError('databaseId') }}
+        </small>
+      </div>
+
+      <!-- Telegram Connection -->
+      <div class="flex flex-col gap-2">
+        <label for="telegram" class="font-semibold">Telegram Chat *</label>
+        <p-dropdown
+          id="telegram"
+          formControlName="telegramConnectionId"
+          [options]="telegramOptions()"
+          placeholder="Select Telegram chat"
+          optionLabel="label"
+          optionValue="value"
+          optionDisabled="disabled"
+          [showClear]="false"
+          [style]="{width: '100%'}">
+        </p-dropdown>
+        <small *ngIf="getControlError('telegramConnectionId')" class="text-red-500">
+          {{ getControlError('telegramConnectionId') }}
+        </small>
+      </div>
+
+      <!-- Schedule Type -->
+      <div class="flex flex-col gap-2">
+        <label for="scheduleType" class="font-semibold">Schedule *</label>
+        <p-dropdown
+          id="scheduleType"
+          formControlName="scheduleType"
+          [options]="scheduleOptions"
+          placeholder="Select schedule type"
+          optionLabel="label"
+          optionValue="value"
+          [showClear]="false"
+          [style]="{width: '100%'}">
+        </p-dropdown>
+      </div>
+
+      <!-- Interval Minutes (if scheduleType === 1) -->
+      <div *ngIf="form.get('scheduleType')?.value === 1" class="flex flex-col gap-2">
+        <label for="intervalMinutes" class="font-semibold">Interval (minutes) *</label>
+        <input
+          id="intervalMinutes"
+          type="number"
+          pInputText
+          formControlName="intervalMinutes"
+          placeholder="5-1440"
+          min="5"
+          max="1440"
+          [class.ng-invalid]="form.get('intervalMinutes')?.invalid && form.get('intervalMinutes')?.touched" />
+        <small *ngIf="getControlError('intervalMinutes')" class="text-red-500">
+          {{ getControlError('intervalMinutes') }}
+        </small>
+      </div>
+
+      <!-- Time of Day (if scheduleType === 2 or 3) -->
+      <div *ngIf="form.get('scheduleType')?.value === 2 || form.get('scheduleType')?.value === 3" class="flex flex-col gap-2">
+        <label for="timeOfDay" class="font-semibold">Time of Day *</label>
+        <input
+          id="timeOfDay"
+          type="time"
+          pInputText
+          formControlName="timeOfDay"
+          [class.ng-invalid]="form.get('timeOfDay')?.invalid && form.get('timeOfDay')?.touched" />
+        <small *ngIf="getControlError('timeOfDay')" class="text-red-500">
+          {{ getControlError('timeOfDay') }}
+        </small>
+      </div>
+
+      <!-- Day of Week (if scheduleType === 3) -->
+      <div *ngIf="form.get('scheduleType')?.value === 3" class="flex flex-col gap-2">
+        <label for="dayOfWeek" class="font-semibold">Day of Week *</label>
+        <p-dropdown
+          id="dayOfWeek"
+          formControlName="dayOfWeek"
+          [options]="dayOfWeekOptions"
+          placeholder="Select day"
+          optionLabel="label"
+          optionValue="value"
+          [showClear]="false"
+          [style]="{width: '100%'}">
+        </p-dropdown>
+        <small *ngIf="getControlError('dayOfWeek')" class="text-red-500">
+          {{ getControlError('dayOfWeek') }}
+        </small>
+      </div>
+
+      <!-- Timezone -->
+      <div class="flex flex-col gap-2">
+        <label for="timezone" class="font-semibold">Timezone</label>
+        <input
+          id="timezone"
+          type="text"
+          pInputText
+          formControlName="timezone"
+          placeholder="Asia/Baku" />
+      </div>
+
+      <!-- Options -->
+      <div class="flex gap-6">
+        <div class="flex items-center gap-2">
+          <p-inputSwitch formControlName="isEnabled" inputId="isEnabled"></p-inputSwitch>
+          <label for="isEnabled">Enabled</label>
+        </div>
+        <div class="flex items-center gap-2">
+          <p-inputSwitch formControlName="dedupEnabled" inputId="dedupEnabled"></p-inputSwitch>
+          <label for="dedupEnabled">Dedup</label>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="close()"
+        [disabled]="saving()">
+      </p-button>
+      <p-button
+        label="Create"
+        (onClick)="submit()"
+        [loading]="saving()"
+        [disabled]="form.invalid || loading()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>

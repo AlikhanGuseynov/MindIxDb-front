@@ -12,7 +12,7 @@ import {Subscription, take, tap} from 'rxjs';
 import {FormsModule} from '@angular/forms';
 import {SignalrService} from '@shared/service/signalr.service';
 import {DatePipe, NgForOf, NgIf} from '@angular/common';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute} from '@angular/router';
 import {ChatService} from '@api/chat/chat.service';
 import {PaginationParams} from '@shared/models/pagination.params';
 import {PaginationRes} from '@shared/models/pagination.res';
@@ -23,17 +23,19 @@ import {ChatTableComponent} from '@shared/components/shared/chat-table/chat-tabl
 import {MessagePartRes} from '@api/chat/models/message-part.res';
 import {MessagePartType} from '@api/chat/models/message-part.type';
 import {ChatChartComponent} from '@shared/components/shared/chat-chart/chat-chart.component';
+import {CreateSubscriptionDialogComponent} from '@shared/components/shared/create-subscription-dialog/create-subscription-dialog.component';
 
 
 @Component({
   selector: 'app-chat',
   imports: [
     FormsModule,
+    ChatTableComponent,
+    ChatChartComponent,
+    CreateSubscriptionDialogComponent,
     DatePipe,
     NgIf,
-    ChatTableComponent,
-    NgForOf,
-    ChatChartComponent
+    NgForOf
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
@@ -53,11 +55,14 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
   private subscription = new Subscription();
   private shouldScrollToBottom = false;
 
+  showSubscriptionDialog = signal(false);
+  selectedMessageId = signal('');
+  selectedMessageName = signal('');
+
   constructor(
     private chatService: ChatService,
     private signalrService: SignalrService,
     private _router: ActivatedRoute,
-    private router: Router,
     private notificationService: NotificationService,
   ) {
     this.chatId = this._router.snapshot.params['chatId'];
@@ -225,20 +230,20 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
   }
 
   scheduleToTelegram(message: MessageRes): void {
-    if (!message.query || !this.projectId) {
+    if (!this.projectId) {
       return;
     }
 
     const defaultName = `Scheduled from chat – ${new Date(message.createdAt).toLocaleString()}`;
 
-    this.router.navigate(['/projects', this.projectId, 'subscriptions', 'new'], {
-      state: {
-        prefill: {
-          sqlText: message.query,
-          name: defaultName
-        }
-      }
-    });
+    this.selectedMessageId.set(message.id);
+    this.selectedMessageName.set(defaultName);
+    this.showSubscriptionDialog.set(true);
+  }
+
+  onSubscriptionCreated(): void {
+    this.notificationService.showSuccess('Subscription created successfully');
+    this.showSubscriptionDialog.set(false);
   }
 
   private scrollToBottom(smooth: boolean = true): void {

@@ -23,7 +23,6 @@ import {
   standalone: true,
   imports: [
     CommonModule,
-    RouterLink,
     ButtonModule,
     TableModule,
     TagModule,

@@ -21,9 +21,9 @@
                 </span>
             </div>
           </div>
-          <div *ngIf="message.query">
+          <div *ngIf="message.id">
             <div
-              class="bg-gray-900 text-green-200 font-mono text-sm p-4 rounded-xl mb-4 overflow-auto query-message">
+              class="query-message">
               <div class="query-actions">
                 <button
                   (click)="scheduleToTelegram(message)"
@@ -31,7 +31,7 @@
                   title="Schedule to Telegram">
                   <i class="pi pi-calendar-plus"></i>
                 </button>
-                <button (click)="copy(message.query)" class="query-action-btn" title="Copy SQL">
+                <button (click)="copy(message.query || '')" class="query-action-btn" title="Copy SQL">
                   <i class="fa-regular fa-copy"></i>
                 </button>
               </div>
@@ -97,9 +97,12 @@
 
         </div>
 
-        <div *ngIf="message.status === messageStatusEnum.Answering" class="message-wrapper typing-indicator">
-          <div class="spinner"></div>
-        </div>
+        @if (message.status === messageStatusEnum.Answering){
+x
+          <div class="message-wrapper typing-indicator">
+            <div class="spinner"></div>
+          </div>
+        }
       }
     </div>
 
@@ -128,3 +131,11 @@
     </div>
   </div>
 </div>
+
+<app-create-subscription-dialog
+  [(visible)]="showSubscriptionDialog"
+  [projectId]="projectId"
+  [messageId]="selectedMessageId()"
+  [defaultName]="selectedMessageName()"
+  (subscriptionCreated)="onSubscriptionCreated()">
+</app-create-subscription-dialog>

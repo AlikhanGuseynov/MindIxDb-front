@@ -3,10 +3,12 @@ import {HttpClient, HttpParams} from '@angular/common/http';
 import {Observable} from 'rxjs';
 import {AppConfigService} from '@shared/service/app-config.service';
 import {
+  CreateSubscriptionFromMessageReqDto,
   CreateSubscriptionReqDto,
   PagedResult,
   SubscriptionResDto,
   SubscriptionRunResDto,
+  SubscriptionSafeResDto,
   TelegramConnectionResDto,
   UpdateSubscriptionReqDto
 } from './subscriptions.models';
@@ -34,6 +36,10 @@ export class SubscriptionsApi {
 
   create(projectId: string, body: CreateSubscriptionReqDto): Observable<SubscriptionResDto> {
     return this.http.post<SubscriptionResDto>(`${this.getProjectBaseUrl(projectId)}/subscriptions`, body);
+  }
+
+  createFromMessage(projectId: string, body: CreateSubscriptionFromMessageReqDto): Observable<SubscriptionSafeResDto> {
+    return this.http.post<SubscriptionSafeResDto>(`${this.getProjectBaseUrl(projectId)}/subscriptions/from-message`, body);
   }
 
   update(projectId: string, id: string, body: UpdateSubscriptionReqDto): Observable<SubscriptionResDto> {
