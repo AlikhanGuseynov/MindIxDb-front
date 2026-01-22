@@ -54,7 +54,6 @@ export class WidgetFrameComponent implements AfterViewInit {
         this.widget();
         this.editMode();
         if (this.widgetContainer) {
-          console.log('this.widgetContainer')
           this.loadWidget();
         }
       });
@@ -64,15 +63,16 @@ export class WidgetFrameComponent implements AfterViewInit {
   private loadWidget(): void {
     if (!this.widgetContainer) return;
     const config = this.widgetRegistry.getConfig(this.widget().type);
+    console.log(this.widget())
     if (!config) {
       return;
     }
 
     this.widgetContainer.clear();
     const componentRef = this.widgetContainer.createComponent(config.component);
-    console.log(componentRef)
     componentRef.setInput('widget', this.widget());
     componentRef.setInput('tableData', this.widget().dataJson);
-    componentRef.setInput('editMode', this.editMode());
+    console.log(this.editMode(), this.widget())
+    componentRef.setInput('editMode', true);
   }
 }
