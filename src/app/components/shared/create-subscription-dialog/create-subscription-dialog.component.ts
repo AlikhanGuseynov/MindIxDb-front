@@ -83,7 +83,6 @@ export class CreateSubscriptionDialogComponent implements OnInit {
 
   form = this.formBuilder.group({
     name: ['', [Validators.required, Validators.maxLength(200)]],
-    databaseId: ['', Validators.required],
     telegramConnectionId: ['', Validators.required],
     scheduleType: [SubscriptionScheduleType.IntervalMinutes, Validators.required],
     intervalMinutes: [null as number | null],
@@ -167,7 +166,6 @@ export class CreateSubscriptionDialogComponent implements OnInit {
       messageId: this.messageId,
       name: value.name || null,
       telegramConnectionId: value.telegramConnectionId || '',
-      databaseId: value.databaseId || null,
       scheduleType,
       intervalMinutes: scheduleType === SubscriptionScheduleType.IntervalMinutes ? value.intervalMinutes : null,
       timeOfDayMinutes: scheduleType === SubscriptionScheduleType.DailyAt || scheduleType === SubscriptionScheduleType.WeeklyAt
@@ -210,7 +208,6 @@ export class CreateSubscriptionDialogComponent implements OnInit {
     this.visibleChange.emit(false);
     this.form.reset({
       name: '',
-      databaseId: '',
       telegramConnectionId: '',
       scheduleType: SubscriptionScheduleType.IntervalMinutes,
       intervalMinutes: null,

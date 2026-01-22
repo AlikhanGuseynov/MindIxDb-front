@@ -56,7 +56,6 @@ export interface CreateSubscriptionFromMessageReqDto {
   messageId: string;
   name: string | null;
   telegramConnectionId: string;
-  databaseId: string | null;
   scheduleType: number;
   intervalMinutes: number | null;
   timeOfDayMinutes: number | null;
