@@ -1,7 +1,7 @@
 export enum IntegrationConnectionStatus {
-  PendingTest = 'PendingTest',
-  Connected = 'Connected',
-  TestFailed = 'TestFailed',
-  Disabled = 'Disabled',
-  WaitingForUser = 'WaitingForUser'
+  WaitingForUser = 1,
+  PendingTest = 2,
+  Connected = 3,
+  TestFailed = 4,
+  Disabled = 5
 }

@@ -299,25 +299,29 @@ export class IntegrationsTabComponent implements OnInit {
 
   statusLabel(status: IntegrationConnectionStatus): string {
     switch (status) {
-      case IntegrationConnectionStatus.Connected:
-        return 'Connected';
+      case IntegrationConnectionStatus.WaitingForUser:
+        return 'Waiting for user';
       case IntegrationConnectionStatus.PendingTest:
         return 'Pending test';
+      case IntegrationConnectionStatus.Connected:
+        return 'Connected';
       case IntegrationConnectionStatus.TestFailed:
         return 'Test failed';
       case IntegrationConnectionStatus.Disabled:
         return 'Disabled';
       default:
-        return 'Pending';
+        return 'Unknown';
     }
   }
 
   statusClass(status: IntegrationConnectionStatus): string {
     switch (status) {
-      case IntegrationConnectionStatus.Connected:
-        return 'bg-[color:var(--p-green-50)] text-[color:var(--p-green-700)]';
+      case IntegrationConnectionStatus.WaitingForUser:
+        return 'bg-[color:var(--p-orange-50)] text-[color:var(--p-orange-700)]';
       case IntegrationConnectionStatus.PendingTest:
         return 'bg-[color:var(--p-primary-50)] text-[color:var(--p-primary-700)]';
+      case IntegrationConnectionStatus.Connected:
+        return 'bg-[color:var(--p-green-50)] text-[color:var(--p-green-700)]';
       case IntegrationConnectionStatus.TestFailed:
         return 'bg-[color:var(--p-red-50)] text-[color:var(--p-red-700)]';
       case IntegrationConnectionStatus.Disabled:
