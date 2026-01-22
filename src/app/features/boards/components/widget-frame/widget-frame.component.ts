@@ -64,18 +64,16 @@ export class WidgetFrameComponent implements AfterViewInit {
   private loadWidget(): void {
     if (!this.widgetContainer) return;
     const config = this.widgetRegistry.getConfig(this.widget().type);
-    console.log(this.widget())
     if (!config) {
       return;
     }
 
     this.widgetContainer.clear();
     const componentRef = this.widgetContainer.createComponent(config.component);
-    console.log(this.widget())
     componentRef.setInput('widget', this.widget());
     if (this.widget().type !== BoardWidgetType.Text) {
       componentRef.setInput('tableData', this.widget().dataJson);
     }
-    componentRef.setInput('editMode', true);
+    componentRef.setInput('editMode', this.editMode());
   }
 }
