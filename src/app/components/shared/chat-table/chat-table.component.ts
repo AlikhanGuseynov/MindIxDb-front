@@ -11,13 +11,6 @@ import {NgClass, NgForOf, NgIf} from '@angular/common';
 import {MessagePartRes, MessagePartResTablePayload} from '@api/chat/models/message-part.res';
 import {SendToBoardButtonComponent} from '../../../features/boards/components/send-to-board-button/send-to-board-button.component';
 
-export interface Column {
-  key: string;
-  label: string;
-  sortable?: boolean;
-  width?: string;
-}
-
 @Component({
   selector: 'app-chat-table',
   imports: [

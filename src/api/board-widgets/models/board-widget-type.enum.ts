@@ -1,5 +1,5 @@
 export enum BoardWidgetType {
-  Text = 1,
+  Table = 1,
   Chart = 2,
-  Table = 3
+  Text = 3
 }

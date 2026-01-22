@@ -14,6 +14,7 @@
     <div class="w-80 flex-shrink-0">
       <app-unplaced-items-panel
         [widgets]="boardState.unplacedWidgets()"
+        (onCreateText)="createTextWidget()"
         (onPlace)="placeWidget($event)"
         (onDelete)="deleteWidget($event)">
       </app-unplaced-items-panel>

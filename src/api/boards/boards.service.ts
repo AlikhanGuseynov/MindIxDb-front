@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {HttpClient, HttpParams} from '@angular/common/http';
 import {AppConfigService} from '@shared/service/app-config.service';
-import {Observable} from 'rxjs';
+import {map, Observable} from 'rxjs';
 import {BoardRes} from './models/board.res';
 import {CreateBoardReq} from './models/create-board.req';
 import {UpdateBoardReq} from './models/update-board.req';
@@ -33,6 +33,14 @@ export class BoardsService {
   getById(orgId: string, boardId: string): Observable<BoardDetailRes> {
     return this._http.get<BoardDetailRes>(
       `${this.getBaseUrl(orgId)}/${boardId}`
+    ).pipe(
+      map((res: BoardDetailRes) => {
+        res.placedWidgets?.map(i => {
+          i.dataJson = JSON.parse(i.dataJson as string);
+          return i;
+        })
+        return res;
+      })
     );
   }
 

@@ -29,7 +29,7 @@ import {MessageService} from 'primeng/api';
 import {FormsModule} from '@angular/forms';
 import {GridStack} from 'gridstack';
 import 'gridstack/dist/gridstack.min.css';
-import {debounceTime, Subject, Subscription, tap} from 'rxjs';
+import {catchError, debounceTime, EMPTY, Subject, Subscription, tap} from 'rxjs';
 import {HeaderService} from '@shared/service/header.service';
 import {WidgetFrameComponent} from '../../components/widget-frame/widget-frame.component';
 
@@ -308,6 +308,30 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
         });
       }
     });
+  }
+
+  createTextWidget(): void {
+    this.widgetsService.createTextWidget(this.orgId, this.boardId, {
+      title: 'Text',
+      textHtml: null
+    }).pipe(
+      tap(widget => {
+        this.boardState.setUnplacedWidgets([...this.boardState.unplacedWidgets(), widget]);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Text widget created'
+        });
+      }),
+      catchError(() => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to create text widget'
+        });
+        return EMPTY;
+      })
+    ).subscribe();
   }
 
   deleteWidget(widgetId: string): void {

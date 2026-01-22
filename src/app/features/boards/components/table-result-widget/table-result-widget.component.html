@@ -1,25 +1,12 @@
 @if (tableData()) {
   <div class="overflow-auto">
-    <p-table [value]="tableData()!.rows" [scrollable]="true" scrollHeight="flex">
-      <ng-template pTemplate="header">
-        <tr>
-          @for (column of tableData()!.columns; track $index) {
-            <th class="text-xs font-semibold text-gray-700 bg-gray-50 px-3 py-2">
-              {{ column }}
-            </th>
-          }
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-row>
-        <tr class="border-t border-gray-100">
-          @for (cell of row; track $index) {
-            <td class="text-sm text-gray-700 px-3 py-2">
-              {{ cell }}
-            </td>
-          }
-        </tr>
-      </ng-template>
-    </p-table>
+    <app-chat-table
+      [data]="tableData()"
+      [messageId]="widget().sourceMessageId?.toString() || ''"
+      [projectId]="widget().sourceMessageId?.toString() || ''"
+      [orgId]="widget().sourceMessageId?.toString() || ''"
+      style="width: 100%;"
+    ></app-chat-table>
   </div>
 } @else {
   <div class="flex items-center justify-center h-full">

@@ -10,4 +10,9 @@ export interface BoardWidgetRes {
   w: number | null;
   h: number | null;
   textHtml: string | null;
+  dataJson: string | null;
+  sourceMessageId: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
+

@@ -14,6 +14,7 @@ import {ButtonModule} from 'primeng/button';
 export class UnplacedItemsPanelComponent {
   widgets = input.required<BoardWidgetRes[]>();
 
+  onCreateText = output<void>();
   onPlace = output<BoardWidgetRes>();
   onDelete = output<string>();
 

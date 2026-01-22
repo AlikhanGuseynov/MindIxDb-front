@@ -2,6 +2,14 @@
   <div class="border-b border-gray-300 px-4 py-3">
     <h2 class="text-base font-semibold text-gray-900">Unplaced Items</h2>
     <p class="text-xs text-gray-700 mt-1">{{ widgets().length }} items</p>
+    <button
+      pButton
+      type="button"
+      label="New text widget"
+      icon="pi pi-file-edit"
+      class="p-button-outlined p-button-secondary p-button-sm mt-3 w-full"
+      (click)="onCreateText.emit()">
+    </button>
   </div>
 
   <div class="flex-1 overflow-auto p-4">
