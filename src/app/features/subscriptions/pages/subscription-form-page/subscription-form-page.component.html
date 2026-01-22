@@ -1,0 +1,227 @@
+<div class="bg-white min-h-screen">
+  <div class="px-8 py-6 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-semibold text-gray-900">
+          {{ isEditing() ? 'Edit subscription' : 'Create subscription' }}
+        </h1>
+        <p class="text-sm text-gray-700">Configure schedule, destination, and query details.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          pButton
+          type="button"
+          label="Test"
+          icon="pi pi-check-circle"
+          class="p-button-text p-button-secondary"
+          (click)="test()"
+          [disabled]="testing() || saving() || loading() || accessDenied()">
+        </button>
+        <button
+          pButton
+          type="button"
+          label="Save"
+          icon="pi pi-save"
+          class="p-button-outlined p-button-secondary"
+          (click)="submit()"
+          [disabled]="saving() || loading() || accessDenied()">
+        </button>
+      </div>
+    </div>
+
+    @if (accessDenied()) {
+      <div class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+        <div class="flex items-center gap-2 mb-2">
+          <i class="pi pi-lock text-rose-500"></i>
+          <span class="font-semibold">Access denied</span>
+        </div>
+        <p>You do not have access to this project. Please contact your administrator.</p>
+      </div>
+    }
+
+    @if (backendErrors().length) {
+      <div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+        <p class="font-semibold mb-2">Please fix the following errors:</p>
+        <ul class="list-disc pl-5 space-y-1">
+          @for (error of backendErrors(); track error.errorCode) {
+            <li>{{ error.message || error.error }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    <form class="space-y-6" [formGroup]="form">
+      <div class="rounded-2xl border border-gray-300 bg-white p-6 space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-gray-900 mb-2">Name</label>
+            <input
+              pInputText
+              type="text"
+              formControlName="name"
+              placeholder="Subscription name"
+              class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm" />
+            @if (getControlError('name')) {
+              <p class="text-xs text-rose-600 mt-1">{{ getControlError('name') }}</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-900 mb-2">Database</label>
+            <p-dropdown
+              [options]="databaseOptions()"
+              formControlName="databaseId"
+              placeholder="Select database"
+              optionLabel="label"
+              optionValue="value"
+              class="w-full">
+            </p-dropdown>
+            @if (getControlError('databaseId')) {
+              <p class="text-xs text-rose-600 mt-1">{{ getControlError('databaseId') }}</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-900 mb-2">Telegram destination</label>
+            <p-dropdown
+              [options]="telegramOptions()"
+              formControlName="telegramConnectionId"
+              placeholder="Select chat"
+              optionLabel="label"
+              optionValue="value"
+              optionDisabled="disabled"
+              class="w-full">
+            </p-dropdown>
+            @if (getControlError('telegramConnectionId')) {
+              <p class="text-xs text-rose-600 mt-1">{{ getControlError('telegramConnectionId') }}</p>
+            }
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-gray-900 mb-2">Timezone</label>
+            <input
+              pInputText
+              type="text"
+              formControlName="timezone"
+              placeholder="Asia/Baku"
+              class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-gray-900 mb-2">SQL query</label>
+          <textarea
+            pInputTextarea
+            rows="6"
+            formControlName="sqlText"
+            placeholder="SELECT * FROM ..."
+            class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm"></textarea>
+          @if (getControlError('sqlText')) {
+            <p class="text-xs text-rose-600 mt-1">{{ getControlError('sqlText') }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-gray-300 bg-white p-6 space-y-4">
+        <h3 class="text-base font-semibold text-gray-900">Schedule</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-gray-900 mb-2">Type</label>
+            <p-dropdown
+              [options]="scheduleOptions"
+              formControlName="scheduleType"
+              optionLabel="label"
+              optionValue="value"
+              class="w-full">
+            </p-dropdown>
+          </div>
+
+          @if (form.get('scheduleType')?.value === 1) {
+            <div>
+              <label class="block text-sm font-semibold text-gray-900 mb-2">Interval minutes</label>
+              <input
+                pInputText
+                type="number"
+                formControlName="intervalMinutes"
+                min="5"
+                max="1440"
+                class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm" />
+              @if (getControlError('intervalMinutes')) {
+                <p class="text-xs text-rose-600 mt-1">{{ getControlError('intervalMinutes') }}</p>
+              }
+            </div>
+          }
+
+          @if (form.get('scheduleType')?.value === 2 || form.get('scheduleType')?.value === 3) {
+            <div>
+              <label class="block text-sm font-semibold text-gray-900 mb-2">Time of day</label>
+              <input
+                pInputText
+                type="time"
+                formControlName="timeOfDay"
+                class="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm" />
+              @if (getControlError('timeOfDay')) {
+                <p class="text-xs text-rose-600 mt-1">{{ getControlError('timeOfDay') }}</p>
+              }
+            </div>
+          }
+
+          @if (form.get('scheduleType')?.value === 3) {
+            <div>
+              <label class="block text-sm font-semibold text-gray-900 mb-2">Day of week</label>
+              <p-dropdown
+                [options]="dayOfWeekOptions"
+                formControlName="dayOfWeek"
+                optionLabel="label"
+                optionValue="value"
+                class="w-full">
+              </p-dropdown>
+              @if (getControlError('dayOfWeek')) {
+                <p class="text-xs text-rose-600 mt-1">{{ getControlError('dayOfWeek') }}</p>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-gray-300 bg-white p-6 space-y-4">
+        <h3 class="text-base font-semibold text-gray-900">Options</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex items-center justify-between rounded-xl border border-gray-200 px-4 py-3">
+            <div>
+              <p class="text-sm font-semibold text-gray-900">Enabled</p>
+              <p class="text-xs text-gray-700">Allow scheduled runs.</p>
+            </div>
+            <p-inputSwitch formControlName="isEnabled"></p-inputSwitch>
+          </div>
+          <div class="flex items-center justify-between rounded-xl border border-gray-200 px-4 py-3">
+            <div>
+              <p class="text-sm font-semibold text-gray-900">Deduplication</p>
+              <p class="text-xs text-gray-700">Skip sends when results are unchanged.</p>
+            </div>
+            <p-inputSwitch formControlName="dedupEnabled"></p-inputSwitch>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 justify-end">
+        <button
+          pButton
+          type="button"
+          label="Cancel"
+          class="p-button-text p-button-secondary"
+          (click)="cancel()">
+        </button>
+        <button
+          pButton
+          type="button"
+          label="Save"
+          icon="pi pi-save"
+          class="p-button-outlined p-button-secondary"
+          (click)="submit()"
+          [disabled]="saving() || loading() || accessDenied()">
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

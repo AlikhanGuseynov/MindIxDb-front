@@ -1,0 +1,115 @@
+<div class="bg-white min-h-screen">
+  <div class="px-8 py-6 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-semibold text-gray-900">Subscription runs</h1>
+        <p class="text-sm text-gray-700">Review execution history and test results.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button
+          pButton
+          type="button"
+          icon="pi pi-play"
+          label="Run now"
+          class="p-button-text p-button-secondary"
+          (click)="runNow()"
+          [disabled]="accessDenied()">
+        </button>
+        <button
+          pButton
+          type="button"
+          icon="pi pi-check-circle"
+          label="Test"
+          class="p-button-text p-button-secondary"
+          (click)="test()"
+          [disabled]="accessDenied()">
+        </button>
+        <button
+          pButton
+          type="button"
+          icon="pi pi-arrow-left"
+          label="Back"
+          class="p-button-outlined p-button-secondary"
+          (click)="back()">
+        </button>
+      </div>
+    </div>
+
+    @if (accessDenied()) {
+      <div class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+        <div class="flex items-center gap-2 mb-2">
+          <i class="pi pi-lock text-rose-500"></i>
+          <span class="font-semibold">Access denied</span>
+        </div>
+        <p>You do not have access to this project. Please contact your administrator.</p>
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="flex items-center justify-center py-16">
+        <i class="pi pi-spin pi-spinner text-blue-500 text-2xl"></i>
+      </div>
+    } @else {
+      <div class="rounded-2xl border border-gray-300 bg-white p-4 md:p-6">
+        <p-table [value]="runs()" styleClass="p-datatable-sm">
+          <ng-template pTemplate="header">
+            <tr class="text-xs uppercase tracking-[0.2em] text-gray-700">
+              <th class="text-sm font-semibold text-gray-700">Started</th>
+              <th class="text-sm font-semibold text-gray-700">Status</th>
+              <th class="text-sm font-semibold text-gray-700">Rows</th>
+              <th class="text-sm font-semibold text-gray-700">Sent as</th>
+              <th class="text-sm font-semibold text-gray-700">Error</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-run>
+            <tr class="border-t border-gray-100">
+              <td class="text-sm text-gray-700">
+                {{ run.startedAtUtc | date: 'dd.MM.yyyy HH:mm' }}
+              </td>
+              <td class="text-sm text-gray-700">
+                <p-tag
+                  [severity]="getStatusSeverity(run.status)"
+                  [value]="getStatusLabel(run.status)">
+                </p-tag>
+              </td>
+              <td class="text-sm text-gray-700">
+                {{ run.rows ?? '—' }}
+              </td>
+              <td class="text-sm text-gray-700">
+                {{ getSentAsLabel(run.sentAs) }}
+              </td>
+              <td class="text-sm text-gray-700 max-w-xs">
+                @if (run.status === 2 && run.error) {
+                  <div class="flex flex-col gap-1">
+                    <span>
+                      {{ isErrorExpanded(run.id) ? run.error : (run.error | slice:0:80) + (run.error.length > 80 ? '…' : '') }}
+                    </span>
+                    @if (run.error.length > 80) {
+                      <button
+                        pButton
+                        type="button"
+                        class="p-button-text p-button-secondary p-button-sm"
+                        label="{{ isErrorExpanded(run.id) ? 'Show less' : 'Show more' }}"
+                        (click)="toggleError(run.id)">
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  —
+                }
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+
+        <p-paginator
+          [rows]="limit()"
+          [totalRecords]="total()"
+          [first]="(page() - 1) * limit()"
+          [rowsPerPageOptions]="[10, 20, 50]"
+          (onPageChange)="onPageChange($event)">
+        </p-paginator>
+      </div>
+    }
+  </div>
+</div>

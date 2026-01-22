@@ -6,6 +6,7 @@ import {MainWrapperComponent} from './components/layout/main-wrapper/main-wrappe
 import {ForgotPasswordComponent} from './features/auth/forgot-password/forgot-password.component';
 import {scriptsRoutes} from './features/scripts/scripts.routes';
 import {boardsRoutes} from './features/boards/boards.routes';
+import {subscriptionsRoutes} from './features/subscriptions/subscriptions.routes';
 
 export const routes: Routes = [
   {
@@ -73,7 +74,8 @@ export const routes: Routes = [
         data: {title: 'Settings'}
       },
       ...scriptsRoutes,
-      ...boardsRoutes
+      ...boardsRoutes,
+      ...subscriptionsRoutes
     ]
   }
 ];
