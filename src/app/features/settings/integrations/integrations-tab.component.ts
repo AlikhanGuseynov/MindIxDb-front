@@ -17,6 +17,7 @@ import { StartIntegrationConnectResDto } from '@api/integrations/models/start-in
 import { UpdateIntegrationConnectionReqDto } from '@api/integrations/models/update-integration-connection.req.dto';
 import { CustomError } from '@api/integrations/models/custom-error';
 import { NotificationService } from '@shared/service/notification.service';
+import {Tooltip} from 'primeng/tooltip';
 
 @Component({
   selector: 'app-integrations-tab',
@@ -27,7 +28,8 @@ import { NotificationService } from '@shared/service/notification.service';
     DialogModule,
     ButtonModule,
     InputTextModule,
-    TableModule
+    TableModule,
+    Tooltip
   ],
   templateUrl: './integrations-tab.component.html',
   styleUrl: './integrations-tab.component.scss',

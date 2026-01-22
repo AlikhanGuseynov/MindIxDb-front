@@ -87,35 +87,43 @@
           <td>
             <div class="flex flex-wrap gap-2">
               <p-button
-                label="Test again"
+                icon="pi pi-refresh"
                 severity="secondary"
                 size="small"
-                [text]="true"
+                [text]="false"
                 [disabled]="isActionDisabled(connection)"
+                [pTooltip]="'Test connection'"
+                tooltipPosition="top"
                 (onClick)="testConnection(connection)">
               </p-button>
               <p-button
-                label="Rename"
+                icon="pi pi-pencil"
                 severity="secondary"
                 size="small"
-                [text]="true"
+                [text]="false"
                 [disabled]="isActionDisabled(connection)"
+                [pTooltip]="'Rename'"
+                tooltipPosition="top"
                 (onClick)="openRenameDialog(connection)">
               </p-button>
               <p-button
-                [label]="enableLabel(connection)"
+                [icon]="connection.status === 5 ? 'pi pi-play' : 'pi pi-pause'"
                 severity="secondary"
                 size="small"
-                [text]="true"
+                [text]="false"
                 [disabled]="isActionDisabled(connection)"
+                [pTooltip]="connection.status === 5 ? 'Enable' : 'Disable'"
+                tooltipPosition="top"
                 (onClick)="toggleConnection(connection)">
               </p-button>
               <p-button
-                label="Disconnect"
+                icon="pi pi-times"
                 severity="danger"
                 size="small"
-                [text]="true"
+                [text]="false"
                 [disabled]="isActionDisabled(connection)"
+                [pTooltip]="'Disconnect'"
+                tooltipPosition="top"
                 (onClick)="disconnect(connection)">
               </p-button>
             </div>
