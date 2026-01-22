@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { ProfilePageComponent } from '../profile/profile-page/profile-page.component';
 import { IntegrationsTabComponent } from './integrations/integrations-tab.component';
@@ -19,7 +20,10 @@ interface SettingsTab {
   styleUrl: './settings-page.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SettingsPageComponent {
+export class SettingsPageComponent implements OnInit {
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
   tabs: SettingsTab[] = [
     { key: 'profile', label: 'Profile', icon: 'pi-user', description: 'Personal details, avatar, and preferences.' },
     { key: 'integrations', label: 'Integrations', icon: 'pi-link', description: 'Connect Telegram and manage message delivery.' },
@@ -30,7 +34,21 @@ export class SettingsPageComponent {
   ];
   activeTab = this.tabs[0];
 
+  ngOnInit(): void {
+    const fragment = this.route.snapshot.fragment;
+    if (fragment) {
+      const tab = this.tabs.find((t) => t.key === fragment);
+      if (tab) {
+        this.activeTab = tab;
+      }
+    }
+  }
+
   setActiveTab(tab: SettingsTab): void {
     this.activeTab = tab;
+    this.router.navigate([], {
+      fragment: tab.key,
+      replaceUrl: true
+    });
   }
 }
