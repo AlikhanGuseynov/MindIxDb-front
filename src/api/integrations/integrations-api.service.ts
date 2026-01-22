@@ -5,6 +5,7 @@ import { AppConfigService } from '@shared/service/app-config.service';
 import { StartIntegrationConnectResDto } from '@api/integrations/models/start-integration-connect.res.dto';
 import { IntegrationConnectionResDto } from '@api/integrations/models/integration-connection.res.dto';
 import { UpdateIntegrationConnectionReqDto } from '@api/integrations/models/update-integration-connection.req.dto';
+import { UserIntegrationResDto } from '@api/integrations/models/user-integration.res.dto';
 
 @Injectable({
   providedIn: 'root'
@@ -43,6 +44,10 @@ export class IntegrationsApiService {
 
   disconnectConnection(projectId: string, connectionId: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl(projectId)}/${connectionId}`);
+  }
+
+  listUserIntegrations(): Observable<UserIntegrationResDto[]> {
+    return this.http.get<UserIntegrationResDto[]>(`${this.appConfig.baseUrl}/api/integrations`);
   }
 
   private baseUrl(projectId: string): string {

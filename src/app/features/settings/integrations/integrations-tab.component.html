@@ -12,15 +12,8 @@
       severity="primary"
       size="small"
       [loading]="isConnecting()"
-      [disabled]="!projectId"
-      (onClick)="startTelegramConnect()">
+      (onClick)="initiateConnection()">
     </p-button>
-  </div>
-
-  <div
-    *ngIf="!projectId"
-    class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-4 text-sm text-[color:var(--p-text-muted-color)]">
-    Select a project to manage integrations.
   </div>
 
   <div
@@ -42,9 +35,10 @@
         <tr class="text-xs uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]">
           <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Provider</th>
           <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Display name</th>
-          <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Status</th>
+          <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Organization</th>
+          <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Project</th>
           <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Last tested</th>
-          <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Last error</th>
+          <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Status</th>
           <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Actions</th>
         </tr>
       </ng-template>
@@ -68,12 +62,20 @@
             {{ connection.displayName }}
           </td>
           <td>
-            <span
-              class="inline-flex items-center gap-2 rounded-full px-2 py-1 text-xs font-semibold"
-              [class]="statusClass(connection.status)">
-              <i *ngIf="isPendingTest(connection.status)" class="pi pi-spin pi-spinner text-xs"></i>
-              {{ statusLabel(connection.status) }}
-            </span>
+            <div class="flex items-center gap-2">
+              <div class="flex h-6 w-6 items-center justify-center rounded-md bg-[color:var(--p-primary-100)] text-xs font-semibold text-[color:var(--p-primary-700)]">
+                {{ connection.organizationName.charAt(0).toUpperCase() }}
+              </div>
+              <span class="text-sm text-[color:var(--p-text-color)]">{{ connection.organizationName }}</span>
+            </div>
+          </td>
+          <td>
+            <div class="flex items-center gap-2">
+              <div class="flex h-6 w-6 items-center justify-center rounded-md bg-[color:var(--p-green-100)] text-xs font-semibold text-[color:var(--p-green-700)]">
+                {{ connection.projectName.charAt(0).toUpperCase() }}
+              </div>
+              <span class="text-sm text-[color:var(--p-text-color)]">{{ connection.projectName }}</span>
+            </div>
           </td>
           <td class="text-sm text-[color:var(--p-text-muted-color)]">
             <span *ngIf="connection.lastTestedAt; else noTest">
@@ -81,8 +83,13 @@
             </span>
             <ng-template #noTest>-</ng-template>
           </td>
-          <td class="text-sm text-[color:var(--p-text-muted-color)]">
-            {{ showTestFailedError(connection) }}
+          <td>
+            <span
+              class="inline-flex items-center gap-2 rounded-full px-2 py-1 text-xs font-semibold"
+              [class]="statusClass(connection.status)">
+              <i *ngIf="isPendingTest(connection.status)" class="pi pi-spin pi-spinner text-xs"></i>
+              {{ statusLabel(connection.status) }}
+            </span>
           </td>
           <td>
             <div class="flex flex-wrap gap-2">
@@ -132,7 +139,7 @@
       </ng-template>
       <ng-template pTemplate="emptymessage">
         <tr>
-          <td colspan="6">
+          <td colspan="8">
             <div class="py-6 text-center text-sm text-[color:var(--p-text-muted-color)]">
               No integrations connected yet.
             </div>
@@ -274,4 +281,122 @@
       </p-button>
     </div>
   </form>
+</p-dialog>
+
+<p-dialog
+  header="Select Project"
+  [modal]="true"
+  [style]="{ width: '36rem', maxWidth: '90vw' }"
+  [visible]="projectSelectorDialogVisible()"
+  (visibleChange)="projectSelectorDialogVisible.set($event)">
+  <div class="flex flex-col gap-6">
+    <div class="rounded-xl border border-[color:var(--p-content-border-color)] bg-gradient-to-br from-[color:var(--p-primary-50)] to-[color:var(--p-surface-0)] p-4">
+      <div class="flex items-start gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[color:var(--p-primary-600)] text-white">
+          <i class="pi pi-info-circle text-sm"></i>
+        </div>
+        <div>
+          <p class="text-sm font-semibold text-[color:var(--p-text-color)]">Choose your workspace</p>
+          <p class="mt-1 text-xs leading-relaxed text-[color:var(--p-text-muted-color)]">
+            Select the organization and project where you want to connect the Telegram integration. Messages will be delivered to this project.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <div>
+        <label class="mb-2 block text-sm font-semibold text-[color:var(--p-text-color)]">
+          Organization
+        </label>
+        <p-dropdown
+          [options]="organizations()"
+          [(ngModel)]="selectedOrganization"
+          optionLabel="name"
+          placeholder="Select an organization"
+          [loading]="isLoadingOrganizations()"
+          [showClear]="true"
+          styleClass="w-full"
+          (onChange)="onOrganizationChange($event.value)">
+          <ng-template pTemplate="selectedItem" let-org>
+            <div *ngIf="org" class="flex items-center gap-2">
+              <div class="flex h-6 w-6 items-center justify-center rounded-md bg-[color:var(--p-primary-100)] text-xs font-semibold text-[color:var(--p-primary-700)]">
+                {{ org.name.charAt(0).toUpperCase() }}
+              </div>
+              <span class="text-sm">{{ org.name }}</span>
+            </div>
+          </ng-template>
+          <ng-template pTemplate="item" let-org>
+            <div class="flex items-center gap-2 py-1">
+              <div class="flex h-6 w-6 items-center justify-center rounded-md bg-[color:var(--p-primary-100)] text-xs font-semibold text-[color:var(--p-primary-700)]">
+                {{ org.name.charAt(0).toUpperCase() }}
+              </div>
+              <div>
+                <p class="text-sm font-medium text-[color:var(--p-text-color)]">{{ org.name }}</p>
+                <p *ngIf="org.description" class="text-xs text-[color:var(--p-text-muted-color)]">{{ org.description }}</p>
+              </div>
+            </div>
+          </ng-template>
+        </p-dropdown>
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-semibold text-[color:var(--p-text-color)]">
+          Project
+        </label>
+        <p-dropdown
+          [options]="projects()"
+          [(ngModel)]="selectedProject"
+          optionLabel="name"
+          placeholder="Select a project"
+          [loading]="isLoadingProjects()"
+          [disabled]="!selectedOrganization()"
+          [showClear]="true"
+          styleClass="w-full"
+          (onChange)="onProjectChange($event.value)">
+          <ng-template pTemplate="selectedItem" let-project>
+            <div *ngIf="project" class="flex items-center gap-2">
+              <div class="flex h-6 w-6 items-center justify-center rounded-md bg-[color:var(--p-green-100)] text-xs font-semibold text-[color:var(--p-green-700)]">
+                {{ project.name.charAt(0).toUpperCase() }}
+              </div>
+              <span class="text-sm">{{ project.name }}</span>
+            </div>
+          </ng-template>
+          <ng-template pTemplate="item" let-project>
+            <div class="flex items-center gap-2 py-1">
+              <div class="flex h-6 w-6 items-center justify-center rounded-md bg-[color:var(--p-green-100)] text-xs font-semibold text-[color:var(--p-green-700)]">
+                {{ project.name.charAt(0).toUpperCase() }}
+              </div>
+              <div>
+                <p class="text-sm font-medium text-[color:var(--p-text-color)]">{{ project.name }}</p>
+                <p *ngIf="project.description" class="text-xs text-[color:var(--p-text-muted-color)]">{{ project.description }}</p>
+              </div>
+            </div>
+          </ng-template>
+        </p-dropdown>
+        <small class="mt-1 block text-xs text-[color:var(--p-text-muted-color)]">
+          {{ selectedOrganization() ? 'Choose a project from the selected organization' : 'Select an organization first' }}
+        </small>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-2 border-t border-[color:var(--p-content-border-color)] pt-4">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        size="small"
+        [text]="true"
+        (onClick)="projectSelectorDialogVisible.set(false)">
+      </p-button>
+      <p-button
+        label="Continue"
+        severity="primary"
+        size="small"
+        icon="pi pi-arrow-right"
+        iconPos="right"
+        [disabled]="!selectedProject()"
+        (onClick)="confirmProjectSelection()">
+      </p-button>
+    </div>
+  </div>
 </p-dialog>

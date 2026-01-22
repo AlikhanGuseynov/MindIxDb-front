@@ -1,34 +1,42 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
+import { DropdownModule } from 'primeng/dropdown';
 import { catchError, EMPTY, finalize, Subject, switchMap, take, takeUntil, tap, timer } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IntegrationsApiService } from '@api/integrations/integrations-api.service';
 import { IntegrationConnectionResDto } from '@api/integrations/models/integration-connection.res.dto';
+import { UserIntegrationResDto } from '@api/integrations/models/user-integration.res.dto';
 import { IntegrationProvider } from '@api/integrations/models/integration-provider.enum';
 import { IntegrationConnectionStatus } from '@api/integrations/models/integration-connection-status.enum';
 import { StartIntegrationConnectResDto } from '@api/integrations/models/start-integration-connect.res.dto';
 import { UpdateIntegrationConnectionReqDto } from '@api/integrations/models/update-integration-connection.req.dto';
 import { CustomError } from '@api/integrations/models/custom-error';
 import { NotificationService } from '@shared/service/notification.service';
-import {Tooltip} from 'primeng/tooltip';
+import { Tooltip } from 'primeng/tooltip';
+import { OrganizationService } from '@api/organization/organization.service';
+import { ProjectService } from '@api/project/project.service';
+import { OrganizationRes } from '@api/organization/models/organization.res';
+import { ProjectRes } from '@api/project/models/project.res';
 
 @Component({
   selector: 'app-integrations-tab',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     ReactiveFormsModule,
     DialogModule,
     ButtonModule,
     InputTextModule,
     TableModule,
+    DropdownModule,
     Tooltip
   ],
   templateUrl: './integrations-tab.component.html',
@@ -41,12 +49,22 @@ export class IntegrationsTabComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private formBuilder = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
+  private organizationService = inject(OrganizationService);
+  private projectService = inject(ProjectService);
 
   projectId = '';
 
-  connections = signal<IntegrationConnectionResDto[]>([]);
+  connections = signal<UserIntegrationResDto[]>([]);
   isLoading = signal(false);
   actionErrors = signal<string[]>([]);
+
+  organizations = signal<OrganizationRes[]>([]);
+  projects = signal<ProjectRes[]>([]);
+  selectedOrganization = signal<OrganizationRes | null>(null);
+  selectedProject = signal<ProjectRes | null>(null);
+  isLoadingOrganizations = signal(false);
+  isLoadingProjects = signal(false);
+  projectSelectorDialogVisible = signal(false);
 
   isConnecting = signal(false);
   connectErrors = signal<string[]>([]);
@@ -56,7 +74,7 @@ export class IntegrationsTabComponent implements OnInit {
   renameDialogVisible = signal(false);
   renameErrors = signal<string[]>([]);
   isRenaming = signal(false);
-  selectedConnection = signal<IntegrationConnectionResDto | null>(null);
+  selectedConnection = signal<UserIntegrationResDto | null>(null);
 
   actionLoadingIds = signal<Set<string>>(new Set());
 
@@ -83,21 +101,99 @@ export class IntegrationsTabComponent implements OnInit {
       this.route.snapshot.queryParamMap.get('projectId') ||
       '';
 
-    if (this.projectId) {
-      this.loadConnections();
+    this.loadOrganizations();
+    this.loadConnections();
+  }
+
+  loadOrganizations(): void {
+    this.isLoadingOrganizations.set(true);
+    this.organizationService
+      .list()
+      .pipe(
+        tap((orgs) => {
+          this.organizations.set(orgs);
+          if (this.projectId) {
+            this.autoSelectProjectFromRoute();
+          }
+        }),
+        finalize(() => this.isLoadingOrganizations.set(false)),
+        catchError(() => {
+          this.notificationService.showError('Failed to load organizations');
+          return EMPTY;
+        })
+      )
+      .subscribe();
+  }
+
+  autoSelectProjectFromRoute(): void {
+    const orgs = this.organizations();
+    for (const org of orgs) {
+      this.projectService
+        .getByOrganization(org.id)
+        .pipe(
+          tap((projects) => {
+            const project = projects.find((p) => p.id === this.projectId);
+            if (project) {
+              this.selectedOrganization.set(org);
+              this.projects.set(projects);
+              this.selectedProject.set(project);
+            }
+          }),
+          catchError(() => EMPTY)
+        )
+        .subscribe();
     }
   }
 
-  loadConnections(): void {
-    if (!this.projectId) {
+  onOrganizationChange(org: OrganizationRes | null): void {
+    this.selectedOrganization.set(org);
+    this.selectedProject.set(null);
+    this.projects.set([]);
+
+    if (!org) {
       return;
     }
 
+    this.isLoadingProjects.set(true);
+    this.projectService
+      .getByOrganization(org.id)
+      .pipe(
+        tap((projects) => this.projects.set(projects)),
+        finalize(() => this.isLoadingProjects.set(false)),
+        catchError(() => {
+          this.notificationService.showError('Failed to load projects');
+          return EMPTY;
+        })
+      )
+      .subscribe();
+  }
+
+  onProjectChange(project: ProjectRes | null): void {
+    this.selectedProject.set(project);
+  }
+
+  openProjectSelector(): void {
+    this.projectSelectorDialogVisible.set(true);
+  }
+
+  confirmProjectSelection(): void {
+    const project = this.selectedProject();
+    if (!project) {
+      this.notificationService.showError('Please select a project');
+      return;
+    }
+
+    this.projectId = project.id;
+    this.projectSelectorDialogVisible.set(false);
+    this.startTelegramConnect();
+  }
+
+  loadConnections(): void {
     this.isLoading.set(true);
     this.actionErrors.set([]);
 
     this.integrationsApi
-      .listConnections(this.projectId)
+      .listUserIntegrations()
       .pipe(
         tap((connections) => this.connections.set(connections)),
         finalize(() => this.isLoading.set(false)),
@@ -107,6 +203,15 @@ export class IntegrationsTabComponent implements OnInit {
         })
       )
       .subscribe();
+  }
+
+  initiateConnection(): void {
+    if (!this.projectId) {
+      this.openProjectSelector();
+      return;
+    }
+
+    this.startTelegramConnect();
   }
 
   startTelegramConnect(): void {
@@ -167,15 +272,15 @@ export class IntegrationsTabComponent implements OnInit {
     window.open(link, '_blank');
   }
 
-  testConnection(connection: IntegrationConnectionResDto): void {
-    if (!this.projectId || this.isActionDisabled(connection)) {
+  testConnection(connection: UserIntegrationResDto): void {
+    if (this.isActionDisabled(connection)) {
       return;
     }
 
     this.setActionLoading(connection.id, true);
 
     this.integrationsApi
-      .testConnection(this.projectId, connection.id)
+      .testConnection(connection.projectId, connection.id)
       .pipe(
         take(1),
         tap(() => {
@@ -191,7 +296,7 @@ export class IntegrationsTabComponent implements OnInit {
       .subscribe();
   }
 
-  openRenameDialog(connection: IntegrationConnectionResDto): void {
+  openRenameDialog(connection: UserIntegrationResDto): void {
     this.selectedConnection.set(connection);
     this.renameErrors.set([]);
     this.renameForm.reset({ displayName: connection.displayName });
@@ -221,7 +326,7 @@ export class IntegrationsTabComponent implements OnInit {
     this.setActionLoading(connection.id, true);
 
     this.integrationsApi
-      .updateConnection(this.projectId, connection.id, payload)
+      .updateConnection(connection.projectId, connection.id, payload)
       .pipe(
         take(1),
         tap(() => {
@@ -241,8 +346,8 @@ export class IntegrationsTabComponent implements OnInit {
       .subscribe();
   }
 
-  toggleConnection(connection: IntegrationConnectionResDto): void {
-    if (!this.projectId || this.isActionDisabled(connection)) {
+  toggleConnection(connection: UserIntegrationResDto): void {
+    if (this.isActionDisabled(connection)) {
       return;
     }
 
@@ -252,7 +357,7 @@ export class IntegrationsTabComponent implements OnInit {
     this.setActionLoading(connection.id, true);
 
     this.integrationsApi
-      .updateConnection(this.projectId, connection.id, payload)
+      .updateConnection(connection.projectId, connection.id, payload)
       .pipe(
         take(1),
         tap(() => {
@@ -268,15 +373,15 @@ export class IntegrationsTabComponent implements OnInit {
       .subscribe();
   }
 
-  disconnect(connection: IntegrationConnectionResDto): void {
-    if (!this.projectId || this.isActionDisabled(connection)) {
+  disconnect(connection: UserIntegrationResDto): void {
+    if (this.isActionDisabled(connection)) {
       return;
     }
 
     this.setActionLoading(connection.id, true);
 
     this.integrationsApi
-      .disconnectConnection(this.projectId, connection.id)
+      .disconnectConnection(connection.projectId, connection.id)
       .pipe(
         take(1),
         tap(() => {
@@ -292,7 +397,7 @@ export class IntegrationsTabComponent implements OnInit {
       .subscribe();
   }
 
-  isActionDisabled(connection: IntegrationConnectionResDto): boolean {
+  isActionDisabled(connection: UserIntegrationResDto): boolean {
     return (
       connection.status === IntegrationConnectionStatus.PendingTest ||
       this.actionLoadingIds().has(connection.id)
@@ -350,26 +455,22 @@ export class IntegrationsTabComponent implements OnInit {
     return status === IntegrationConnectionStatus.PendingTest;
   }
 
-  enableLabel(connection: IntegrationConnectionResDto): string {
+  enableLabel(connection: UserIntegrationResDto): string {
     return connection.status === IntegrationConnectionStatus.Disabled ? 'Enable' : 'Disable';
   }
 
-  showTestFailedError(connection: IntegrationConnectionResDto): string {
+  showTestFailedError(connection: UserIntegrationResDto): string {
     if (connection.status !== IntegrationConnectionStatus.TestFailed) {
       return '-';
     }
     return connection.lastError || '-';
   }
 
-  trackByConnectionId(_index: number, connection: IntegrationConnectionResDto): string {
+  trackByConnectionId(_index: number, connection: UserIntegrationResDto): string {
     return connection.id;
   }
 
   private startPolling(session: StartIntegrationConnectResDto): void {
-    if (!this.projectId) {
-      return;
-    }
-
     this.pollingStop$.next();
     const expiresAt = new Date(session.expiresAt).getTime();
 
@@ -377,7 +478,7 @@ export class IntegrationsTabComponent implements OnInit {
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         takeUntil(this.pollingStop$),
-        switchMap(() => this.integrationsApi.listConnections(this.projectId)),
+        switchMap(() => this.integrationsApi.listUserIntegrations()),
         tap((connections) => {
           this.connections.set(connections);
           if (this.shouldStopPolling(connections, expiresAt)) {
@@ -395,7 +496,7 @@ export class IntegrationsTabComponent implements OnInit {
   }
 
   private shouldStopPolling(
-    connections: IntegrationConnectionResDto[],
+    connections: UserIntegrationResDto[],
     expiresAt: number
   ): boolean {
     if (Date.now() >= expiresAt) {
@@ -403,7 +504,7 @@ export class IntegrationsTabComponent implements OnInit {
     }
 
     const telegramConnection = connections.find(
-      (connection) => connection.provider === IntegrationProvider.Telegram
+      (connection) => connection.provider === IntegrationProvider.Telegram && connection.projectId === this.projectId
     );
 
     if (!telegramConnection) {
