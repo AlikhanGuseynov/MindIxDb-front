@@ -123,6 +123,10 @@ export class SubscriptionFormPageComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(scheduleType => this.updateScheduleValidators(Number(scheduleType)));
 
+    // Check for prefill data from router state
+    const navigation = this.router.getCurrentNavigation();
+    const prefillData = navigation?.extras?.state?.['prefill'] as { sqlText?: string; name?: string } | undefined;
+
     this.route.paramMap
       .pipe(
         tap(params => {
@@ -172,6 +176,14 @@ export class SubscriptionFormPageComponent implements OnInit {
                   isEnabled: true,
                   dedupEnabled: true
                 });
+
+                // Apply prefill data if available (only on create, not edit)
+                if (prefillData) {
+                  this.form.patchValue({
+                    sqlText: prefillData.sqlText || '',
+                    name: prefillData.name || ''
+                  });
+                }
               }
               this.updateScheduleValidators(Number(this.form.get('scheduleType')?.value));
             }),

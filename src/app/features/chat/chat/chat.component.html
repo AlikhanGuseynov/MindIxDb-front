@@ -21,13 +21,20 @@
                 </span>
             </div>
           </div>
-
           <div *ngIf="message.query">
             <div
               class="bg-gray-900 text-green-200 font-mono text-sm p-4 rounded-xl mb-4 overflow-auto query-message">
-              <button (click)="copy(message.query)" class="copy">
-                <i class="fa-regular fa-copy"></i>
-              </button>
+              <div class="query-actions">
+                <button
+                  (click)="scheduleToTelegram(message)"
+                  class="query-action-btn"
+                  title="Schedule to Telegram">
+                  <i class="pi pi-calendar-plus"></i>
+                </button>
+                <button (click)="copy(message.query)" class="query-action-btn" title="Copy SQL">
+                  <i class="fa-regular fa-copy"></i>
+                </button>
+              </div>
               <pre><code>{{ message.query }}</code></pre>
             </div>
           </div>

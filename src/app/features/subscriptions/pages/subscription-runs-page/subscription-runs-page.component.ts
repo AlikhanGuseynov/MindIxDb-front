@@ -4,7 +4,7 @@ import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {ButtonModule} from 'primeng/button';
 import {TableModule} from 'primeng/table';
 import {TagModule} from 'primeng/tag';
-import {PaginatorModule} from 'primeng/paginator';
+import {PaginatorModule, PaginatorState} from 'primeng/paginator';
 import {MessageService} from 'primeng/api';
 import {catchError, finalize, map, of, switchMap, tap} from 'rxjs';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
@@ -91,9 +91,9 @@ export class SubscriptionRunsPageComponent implements OnInit {
       );
   }
 
-  onPageChange(event: {page: number; rows: number}): void {
-    this.page.set(event.page + 1);
-    this.limit.set(event.rows);
+  onPageChange(event: PaginatorState): void {
+    this.page.set(event.page! + 1);
+    this.limit.set(event.rows!);
     this.loadRuns().pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 

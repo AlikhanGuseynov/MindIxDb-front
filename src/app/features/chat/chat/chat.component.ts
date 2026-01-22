@@ -12,7 +12,7 @@ import {Subscription, take, tap} from 'rxjs';
 import {FormsModule} from '@angular/forms';
 import {SignalrService} from '@shared/service/signalr.service';
 import {DatePipe, NgForOf, NgIf} from '@angular/common';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {ChatService} from '@api/chat/chat.service';
 import {PaginationParams} from '@shared/models/pagination.params';
 import {PaginationRes} from '@shared/models/pagination.res';
@@ -57,6 +57,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     private chatService: ChatService,
     private signalrService: SignalrService,
     private _router: ActivatedRoute,
+    private router: Router,
     private notificationService: NotificationService,
   ) {
     this.chatId = this._router.snapshot.params['chatId'];
@@ -221,6 +222,23 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
 
   getAiAnswer(aiAnswer: string) {
     return JSON.parse(aiAnswer ? aiAnswer : '{}');
+  }
+
+  scheduleToTelegram(message: MessageRes): void {
+    if (!message.query || !this.projectId) {
+      return;
+    }
+
+    const defaultName = `Scheduled from chat – ${new Date(message.createdAt).toLocaleString()}`;
+
+    this.router.navigate(['/projects', this.projectId, 'subscriptions', 'new'], {
+      state: {
+        prefill: {
+          sqlText: message.query,
+          name: defaultName
+        }
+      }
+    });
   }
 
   private scrollToBottom(smooth: boolean = true): void {
