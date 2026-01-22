@@ -32,11 +32,11 @@
     </ul>
   </div>
 
-  <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-4">
+  <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] overflow-x-auto">
     <p-table
       [value]="connections()"
       [loading]="isLoading()"
-      [tableStyle]="{ 'min-width': '64rem' }"
+      [tableStyle]="{ 'min-width': '25rem' }"
       styleClass="p-datatable-sm">
       <ng-template pTemplate="header">
         <tr class="text-xs uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]">
