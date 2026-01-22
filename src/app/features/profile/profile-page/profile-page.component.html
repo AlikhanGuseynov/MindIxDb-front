@@ -1,4 +1,4 @@
-<div class="w-full profile-page" [ngClass]="embedded ? 'px-0 py-0' : 'px-6 py-6'">
+<div class="w-full profile-page" [class]="embedded ? 'px-0 py-0' : 'px-6 py-6'">
   <div class="mb-6" *ngIf="!embedded">
     <p class="text-xs font-semibold uppercase tracking-[0.3em] text-[color:var(--p-primary-600)]">Profile</p>
     <h1 class="text-2xl font-semibold text-[color:var(--p-text-color)]">Your account</h1>
@@ -6,8 +6,8 @@
   </div>
 
   <ng-container *ngIf="(isLoading$ | async); else profileContent">
-    <div class="grid gap-6 lg:grid-cols-[280px,1fr]">
-      <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-6">
+    <div class="grid gap-6 lg:grid-cols-[280px_1fr]">
+      <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-6 flex items-center justify-center">
         <div class="flex flex-col items-center gap-4">
           <p-skeleton shape="circle" size="96px"></p-skeleton>
           <p-skeleton width="70%" height="1.25rem"></p-skeleton>
@@ -34,8 +34,8 @@
   </ng-container>
 
   <ng-template #profileContent>
-    <div class="grid gap-6 lg:grid-cols-[280px,1fr]" *ngIf="profile$ | async as profile">
-      <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-6">
+    <div class="grid gap-6 lg:grid-cols-[280px_1fr]" *ngIf="profile$ | async as profile">
+      <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-6 flex items-center justify-center">
         <div class="flex flex-col items-center gap-4">
           <p-avatar
             [image]="profile.avatarUrl || undefined"
@@ -76,7 +76,7 @@
 
       <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-6">
         <form [formGroup]="form" class="space-y-6">
-          <div class="grid gap-4 md:grid-cols-2">
+          <div class="grid gap-4 md:grid-cols-4">
             <div class="space-y-2">
               <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="name">First name</label>
               <input
@@ -97,7 +97,7 @@
                 class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)]"
               />
             </div>
-            <div class="space-y-2 md:col-span-2">
+            <div class="space-y-2">
               <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="email">Email</label>
               <input
                 pInputText
@@ -157,7 +157,7 @@
                 class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)]"
               />
             </div>
-            <div class="space-y-2 md:col-span-2">
+            <div class="space-y-2 md:col-span-4">
               <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="bio">Bio</label>
               <textarea
                 pInputTextarea
@@ -178,7 +178,6 @@
             ></p-button>
             <p-button
               label="Save"
-              styleClass="p-button-outlined p-button-secondary"
               [loading]="(isSaving$ | async) ?? false"
               [disabled]="form.invalid || form.pristine || ((isSaving$ | async) ?? false)"
               (onClick)="save()"
