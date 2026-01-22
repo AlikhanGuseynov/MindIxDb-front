@@ -8,16 +8,16 @@
           <p class="text-sm text-[color:var(--p-text-muted-color)]">Tune how your account appears and behaves.</p>
         </div>
         <nav class="space-y-1 rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-2">
-          <button
-            *ngFor="let tab of tabs"
-            pButton
-            type="button"
-            style="justify-content: flex-start;"
-            class="w-full gap-3 rounded-lg px-3 py-2 p-button-text p-button-secondary"
-            [class.bg-[color:var(--p-highlight-background)]]="tab.label === activeTab.label"
-            [class.text-[color:var(--p-highlight-color)]]="tab.label === activeTab.label"
-            (click)="setActiveTab(tab)"
-          >
+            <button
+              *ngFor="let tab of tabs"
+              pButton
+              type="button"
+              style="justify-content: flex-start;"
+              class="w-full gap-3 rounded-lg px-3 py-2 p-button-text p-button-secondary"
+              [class.bg-[color:var(--p-highlight-background)]]="tab.key === activeTab.key"
+              [class.text-[color:var(--p-highlight-color)]]="tab.key === activeTab.key"
+              (click)="setActiveTab(tab)"
+            >
             <i class="pi" [ngClass]="tab.icon"></i>
             <span class="font-medium">{{ tab.label }}</span>
           </button>
@@ -40,9 +40,10 @@
           </div>
 
           <div class="p-6">
-            <app-profile-page *ngIf="activeTab.label === 'Profile'" [embedded]="true"></app-profile-page>
+            <app-profile-page *ngIf="activeTab.key === 'profile'" [embedded]="true"></app-profile-page>
+            <app-integrations-tab *ngIf="activeTab.key === 'integrations'"></app-integrations-tab>
             <div
-              *ngIf="activeTab.label !== 'Profile'"
+              *ngIf="activeTab.key !== 'profile' && activeTab.key !== 'integrations'"
               class="rounded-2xl border border-dashed border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-8 text-center"
             >
               <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[color:var(--p-content-border-color)] text-[color:var(--p-primary-600)]">

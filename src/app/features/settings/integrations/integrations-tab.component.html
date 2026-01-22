@@ -1,0 +1,269 @@
+<div class="flex flex-col gap-6">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h3 class="text-base font-semibold text-[color:var(--p-text-color)]">Integrations</h3>
+      <p class="text-sm text-[color:var(--p-text-muted-color)]">
+        Connect Telegram to receive updates and test messages from the project.
+      </p>
+    </div>
+    <p-button
+      icon="pi pi-send"
+      label="Connect Telegram"
+      severity="primary"
+      size="small"
+      [loading]="isConnecting()"
+      [disabled]="!projectId"
+      (onClick)="startTelegramConnect()">
+    </p-button>
+  </div>
+
+  <div
+    *ngIf="!projectId"
+    class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-4 text-sm text-[color:var(--p-text-muted-color)]">
+    Select a project to manage integrations.
+  </div>
+
+  <div
+    *ngIf="actionErrors().length"
+    class="rounded-2xl border border-[color:var(--p-red-200)] bg-[color:var(--p-red-50)] p-4 text-sm text-[color:var(--p-red-700)]">
+    <p class="font-semibold">We couldn't complete the action:</p>
+    <ul class="mt-2 list-disc pl-4">
+      <li *ngFor="let error of actionErrors()">{{ error }}</li>
+    </ul>
+  </div>
+
+  <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-4">
+    <p-table
+      [value]="connections()"
+      [loading]="isLoading()"
+      [tableStyle]="{ 'min-width': '64rem' }"
+      styleClass="p-datatable-sm">
+      <ng-template pTemplate="header">
+        <tr class="text-xs uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]">
+          <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Provider</th>
+          <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Display name</th>
+          <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Status</th>
+          <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Last tested</th>
+          <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Last error</th>
+          <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Actions</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-connection let-rowIndex="rowIndex">
+        <tr
+          class="border-t border-[color:var(--p-content-border-color)] hover:bg-[color:var(--p-highlight-background)]"
+          [attr.data-row]="rowIndex">
+          <td>
+            <div class="flex items-center gap-3">
+              <span
+                class="flex h-10 w-10 items-center justify-center rounded-xl border border-[color:var(--p-content-border-color)] text-[color:var(--p-primary-600)]">
+                <i class="pi pi-send"></i>
+              </span>
+              <div>
+                <p class="text-sm font-semibold text-[color:var(--p-text-color)]">{{ providerLabel(connection.provider) }}</p>
+                <p class="text-xs text-[color:var(--p-text-muted-color)]">Messaging bot</p>
+              </div>
+            </div>
+          </td>
+          <td class="text-sm text-[color:var(--p-text-color)]">
+            {{ connection.displayName }}
+          </td>
+          <td>
+            <span
+              class="inline-flex items-center gap-2 rounded-full px-2 py-1 text-xs font-semibold"
+              [class]="statusClass(connection.status)">
+              <i *ngIf="isPendingTest(connection.status)" class="pi pi-spin pi-spinner text-xs"></i>
+              {{ statusLabel(connection.status) }}
+            </span>
+          </td>
+          <td class="text-sm text-[color:var(--p-text-muted-color)]">
+            <span *ngIf="connection.lastTestedAt; else noTest">
+              {{ connection.lastTestedAt | date: 'dd.MM.yyyy HH:mm' }}
+            </span>
+            <ng-template #noTest>-</ng-template>
+          </td>
+          <td class="text-sm text-[color:var(--p-text-muted-color)]">
+            {{ showTestFailedError(connection) }}
+          </td>
+          <td>
+            <div class="flex flex-wrap gap-2">
+              <p-button
+                label="Test again"
+                severity="secondary"
+                size="small"
+                [text]="true"
+                [disabled]="isActionDisabled(connection)"
+                (onClick)="testConnection(connection)">
+              </p-button>
+              <p-button
+                label="Rename"
+                severity="secondary"
+                size="small"
+                [text]="true"
+                [disabled]="isActionDisabled(connection)"
+                (onClick)="openRenameDialog(connection)">
+              </p-button>
+              <p-button
+                [label]="enableLabel(connection)"
+                severity="secondary"
+                size="small"
+                [text]="true"
+                [disabled]="isActionDisabled(connection)"
+                (onClick)="toggleConnection(connection)">
+              </p-button>
+              <p-button
+                label="Disconnect"
+                severity="danger"
+                size="small"
+                [text]="true"
+                [disabled]="isActionDisabled(connection)"
+                (onClick)="disconnect(connection)">
+              </p-button>
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="6">
+            <div class="py-6 text-center text-sm text-[color:var(--p-text-muted-color)]">
+              No integrations connected yet.
+            </div>
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div class="grid gap-4 md:grid-cols-2">
+    <div class="rounded-2xl border border-dashed border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-4">
+      <div class="flex items-center gap-3">
+        <span
+          class="flex h-10 w-10 items-center justify-center rounded-xl border border-[color:var(--p-content-border-color)] text-[color:var(--p-text-muted-color)]">
+          <i class="pi pi-hashtag"></i>
+        </span>
+        <div>
+          <p class="text-sm font-semibold text-[color:var(--p-text-color)]">Slack</p>
+          <p class="text-xs text-[color:var(--p-text-muted-color)]">Coming soon</p>
+        </div>
+      </div>
+    </div>
+    <div class="rounded-2xl border border-dashed border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-4">
+      <div class="flex items-center gap-3">
+        <span
+          class="flex h-10 w-10 items-center justify-center rounded-xl border border-[color:var(--p-content-border-color)] text-[color:var(--p-text-muted-color)]">
+          <i class="pi pi-microsoft"></i>
+        </span>
+        <div>
+          <p class="text-sm font-semibold text-[color:var(--p-text-color)]">Microsoft Teams</p>
+          <p class="text-xs text-[color:var(--p-text-muted-color)]">Coming soon</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p-dialog
+  header="Connect Telegram"
+  [modal]="true"
+  [style]="{ width: '32rem', maxWidth: '90vw' }"
+  [visible]="connectDialogVisible()"
+  (visibleChange)="setConnectDialogVisible($event)">
+  <div class="flex flex-col gap-4" *ngIf="connectSession(); else connectLoading">
+    <div>
+      <p class="text-sm text-[color:var(--p-text-muted-color)]">Open the bot and send:</p>
+      <div class="mt-2 flex items-center gap-2">
+        <code
+          class="rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-3 py-2 font-mono text-sm text-[color:var(--p-text-color)]">
+          /start {{ connectSession()?.code }}
+        </code>
+        <p-button
+          icon="pi pi-copy"
+          severity="secondary"
+          size="small"
+          [text]="true"
+          (onClick)="copyConnectCode()">
+        </p-button>
+      </div>
+    </div>
+
+    <p class="text-xs text-[color:var(--p-text-muted-color)]">
+      Expires at {{ connectSession()?.expiresAt | date: 'dd.MM.yyyy HH:mm' }}
+    </p>
+
+    <div
+      *ngIf="connectErrors().length"
+      class="rounded-lg border border-[color:var(--p-red-200)] bg-[color:var(--p-red-50)] p-3 text-xs text-[color:var(--p-red-700)]">
+      <p class="font-semibold">We couldn't start the connection:</p>
+      <ul class="mt-2 list-disc pl-4">
+        <li *ngFor="let error of connectErrors()">{{ error }}</li>
+      </ul>
+    </div>
+
+    <div class="flex items-center justify-between">
+      <p class="text-xs text-[color:var(--p-text-muted-color)]">Waiting for the test message.</p>
+      <p-button
+        *ngIf="telegramBotLink()"
+        label="Open Telegram bot"
+        icon="pi pi-external-link"
+        severity="secondary"
+        size="small"
+        [outlined]="true"
+        (onClick)="openTelegramBot()">
+      </p-button>
+    </div>
+  </div>
+  <ng-template #connectLoading>
+    <div class="text-sm text-[color:var(--p-text-muted-color)]">Preparing connection...</div>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  header="Rename integration"
+  [modal]="true"
+  [style]="{ width: '28rem', maxWidth: '90vw' }"
+  [visible]="renameDialogVisible()"
+  (visibleChange)="setRenameDialogVisible($event)">
+  <form class="flex flex-col gap-4" [formGroup]="renameForm" (ngSubmit)="saveRename()">
+    <div>
+      <label class="block text-sm font-semibold text-[color:var(--p-text-color)]" for="displayName">Display name</label>
+      <input
+        id="displayName"
+        pInputText
+        formControlName="displayName"
+        class="w-full"
+        placeholder="Enter a display name" />
+      <small
+        *ngIf="renameForm.controls.displayName.touched && renameForm.controls.displayName.invalid"
+        class="text-xs text-[color:var(--p-red-600)]">
+        Display name is required and must be under 120 characters.
+      </small>
+    </div>
+
+    <div
+      *ngIf="renameErrors().length"
+      class="rounded-lg border border-[color:var(--p-red-200)] bg-[color:var(--p-red-50)] p-3 text-xs text-[color:var(--p-red-700)]">
+      <p class="font-semibold">We couldn't rename the integration:</p>
+      <ul class="mt-2 list-disc pl-4">
+        <li *ngFor="let error of renameErrors()">{{ error }}</li>
+      </ul>
+    </div>
+
+    <div class="flex justify-end gap-2">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        size="small"
+        [text]="true"
+        type="button"
+        (onClick)="setRenameDialogVisible(false)">
+      </p-button>
+      <p-button
+        label="Save"
+        severity="primary"
+        size="small"
+        type="submit"
+        [loading]="isRenaming()">
+      </p-button>
+    </div>
+  </form>
+</p-dialog>
