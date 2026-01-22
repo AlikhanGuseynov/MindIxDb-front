@@ -469,6 +469,6 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
 
   goBack(): void {
     const orgId = this.route.snapshot.paramMap.get('orgId');
-    this.router.navigate(['/organization', orgId, 'project', this.projectId, 'boards']);
+    this.router.navigate(['/organization', orgId, 'project', this.projectId]);
   }
 }

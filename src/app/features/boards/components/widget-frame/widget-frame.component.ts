@@ -4,6 +4,7 @@ import {WidgetRegistryService} from '../../services/widget-registry.service';
 import {CommonModule} from '@angular/common';
 import {MenuModule} from 'primeng/menu';
 import {MenuItem} from 'primeng/api';
+import {BoardWidgetType} from '@api/board-widgets/models/board-widget-type.enum';
 
 @Component({
   selector: 'app-widget-frame',
@@ -70,9 +71,11 @@ export class WidgetFrameComponent implements AfterViewInit {
 
     this.widgetContainer.clear();
     const componentRef = this.widgetContainer.createComponent(config.component);
+    console.log(this.widget())
     componentRef.setInput('widget', this.widget());
-    componentRef.setInput('tableData', this.widget().dataJson);
-    console.log(this.editMode(), this.widget())
+    if (this.widget().type !== BoardWidgetType.Text) {
+      componentRef.setInput('tableData', this.widget().dataJson);
+    }
     componentRef.setInput('editMode', true);
   }
 }

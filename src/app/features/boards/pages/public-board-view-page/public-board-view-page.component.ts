@@ -21,6 +21,7 @@ import 'gridstack/dist/gridstack.min.css';
 import {WidgetFrameComponent} from '../../components/widget-frame/widget-frame.component';
 import {WidgetRegistryService} from '../../services/widget-registry.service';
 import {initializeWidgetRegistry} from '../../services/widget-registry.initializer';
+import {BoardWidgetType} from '@api/board-widgets/models/board-widget-type.enum';
 
 @Component({
   selector: 'app-public-board-view-page',

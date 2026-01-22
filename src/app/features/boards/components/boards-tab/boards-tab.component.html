@@ -1,0 +1,133 @@
+<div class="w-full">
+  <div class="flex items-center justify-between mb-6">
+    <h2 class="text-xl font-semibold text-[color:var(--p-text-color)]">Boards</h2>
+    <p-button
+      icon="pi pi-plus"
+      label="New Board"
+      severity="secondary"
+      size="small"
+      [outlined]="true"
+      (onClick)="showCreateDialog = true">
+    </p-button>
+  </div>
+
+  @if (loading()) {
+    <div class="flex items-center justify-center py-12">
+      <i class="pi pi-spin pi-spinner text-[color:var(--p-primary-500)] text-2xl"></i>
+    </div>
+  } @else if (boards().length === 0) {
+    <div class="text-center py-16">
+      <i class="pi pi-table text-6xl text-[color:var(--p-primary-300)] mb-4"></i>
+      <h3 class="text-xl font-semibold text-[color:var(--p-text-color)] mb-2">No boards yet</h3>
+      <p class="text-[color:var(--p-text-muted-color)] mb-6">Create your first board to organize charts and tables</p>
+      <p-button
+        icon="pi pi-plus"
+        label="Create Board"
+        severity="primary"
+        size="small"
+        (onClick)="showCreateDialog = true">
+      </p-button>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      @for (board of boards(); track board.id) {
+        <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-6 hover:border-[color:var(--p-primary-300)] transition-colors cursor-pointer"
+             (click)="openBoard(board.id!)">
+          <div class="flex items-start justify-between mb-2">
+            <h3 class="text-base font-semibold text-[color:var(--p-text-color)] flex-1">{{ board.name }}</h3>
+            <p-button
+              icon="pi pi-ellipsis-v"
+              severity="secondary"
+              size="small"
+              [text]="true"
+              (onClick)="openMenu($event, board); $event.stopPropagation()">
+            </p-button>
+          </div>
+          <div class="text-xs text-[color:var(--p-text-muted-color)] flex items-center gap-4">
+            <span>{{ formatDate(board.updatedAt) }}</span>
+            @if (board.isPublic) {
+              <span class="flex items-center gap-1">
+                <i class="pi pi-link text-[color:var(--p-primary-500)]"></i>
+                Public
+              </span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <p-menu #menu [model]="menuItems" [popup]="true"></p-menu>
+
+  <p-dialog
+    header="Create Board"
+    [(visible)]="showCreateDialog"
+    [modal]="true"
+    [style]="{width: '450px'}"
+    [draggable]="false">
+    <div class="flex flex-col gap-4">
+      <div>
+        <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-2">Board Name</label>
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="newBoardName"
+          placeholder="Enter board name"
+          class="w-full"
+          (keyup.enter)="createBoard()" />
+      </div>
+    </div>
+    <ng-template pTemplate="footer">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        size="small"
+        [text]="true"
+        (onClick)="showCreateDialog = false">
+      </p-button>
+      <p-button
+        label="Create"
+        severity="primary"
+        size="small"
+        [disabled]="!newBoardName || creating()"
+        (onClick)="createBoard()">
+      </p-button>
+    </ng-template>
+  </p-dialog>
+
+  <p-dialog
+    header="Rename Board"
+    [(visible)]="showRenameDialog"
+    [modal]="true"
+    [style]="{width: '450px'}"
+    [draggable]="false">
+    <div class="flex flex-col gap-4">
+      <div>
+        <label class="block text-sm font-semibold text-[color:var(--p-text-color)] mb-2">Board Name</label>
+        <input
+          pInputText
+          type="text"
+          [(ngModel)]="editBoardName"
+          placeholder="Enter board name"
+          class="w-full"
+          (keyup.enter)="renameBoard()" />
+      </div>
+    </div>
+    <ng-template pTemplate="footer">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        size="small"
+        [text]="true"
+        (onClick)="showRenameDialog = false">
+      </p-button>
+      <p-button
+        label="Save"
+        severity="primary"
+        size="small"
+        [disabled]="!editBoardName"
+        (onClick)="renameBoard()">
+      </p-button>
+    </ng-template>
+  </p-dialog>
+</div>
