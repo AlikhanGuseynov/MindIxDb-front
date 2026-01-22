@@ -1,13 +1,13 @@
-<section class="w-full bg-[color:var(--p-surface-0)]">
+<section class="w-full">
   <div class="mx-auto w-full px-6 py-6">
     <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
       <aside class="w-full lg:w-[260px] lg:shrink-0 space-y-4">
-        <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-5">
+        <div class="rounded-2xl shadow-sm  bg-[color:var(--p-surface-0)] p-5">
           <p class="text-xs font-semibold uppercase tracking-[0.3em] text-[color:var(--p-primary-600)]">Settings</p>
           <h1 class="mt-2 text-lg font-semibold text-[color:var(--p-text-color)]">Workspace</h1>
           <p class="text-sm text-[color:var(--p-text-muted-color)]">Tune how your account appears and behaves.</p>
         </div>
-        <nav class="space-y-1 rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-2">
+        <nav class="space-y-1 shadow-sm rounded-2xl  bg-[color:var(--p-surface-0)] p-2">
             <button
               *ngFor="let tab of tabs"
               pButton
@@ -18,22 +18,21 @@
               [class.text-[color:var(--p-highlight-color)]]="tab.key === activeTab.key"
               (click)="setActiveTab(tab)"
             >
-            <i class="pi" [ngClass]="tab.icon"></i>
+            <i class="pi" [class]="tab.icon"></i>
             <span class="font-medium">{{ tab.label }}</span>
           </button>
         </nav>
       </aside>
 
       <div class="flex-1">
-        <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)]">
-          <div class="border-b border-[color:var(--p-content-border-color)] px-6 py-4">
+        <div class="rounded-2xl shadow-sm bg-[color:var(--p-surface-0)]">
+          <div class="border-b border-gray-300 px-6 py-4">
             <div class="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p class="text-xs font-semibold uppercase tracking-[0.3em] text-[color:var(--p-text-muted-color)]">Section</p>
                 <h2 class="mt-1 text-base font-semibold text-[color:var(--p-text-color)]">{{ activeTab.label }}</h2>
                 <p class="text-sm text-[color:var(--p-text-muted-color)]">{{ activeTab.description }}</p>
               </div>
-              <span class="rounded-full border border-[color:var(--p-content-border-color)] px-3 py-1 text-xs text-[color:var(--p-text-muted-color)]">
+              <span class="rounded-full  px-3 py-1 text-xs text-[color:var(--p-text-muted-color)]">
                 Preferences
               </span>
             </div>
@@ -44,9 +43,9 @@
             <app-integrations-tab *ngIf="activeTab.key === 'integrations'"></app-integrations-tab>
             <div
               *ngIf="activeTab.key !== 'profile' && activeTab.key !== 'integrations'"
-              class="rounded-2xl border border-dashed border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-8 text-center"
+              class="rounded-2xl border-dashed  bg-[color:var(--p-surface-0)] p-8 text-center"
             >
-              <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[color:var(--p-content-border-color)] text-[color:var(--p-primary-600)]">
+              <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl border  text-[color:var(--p-primary-600)]">
                 <i class="pi pi-sliders-h"></i>
               </div>
               <h3 class="text-sm font-semibold text-[color:var(--p-text-color)]">{{ activeTab.label }} settings</h3>
