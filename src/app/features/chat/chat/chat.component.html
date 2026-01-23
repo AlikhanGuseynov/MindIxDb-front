@@ -132,10 +132,13 @@ x
   </div>
 </div>
 
-<app-create-subscription-dialog
-  [(visible)]="showSubscriptionDialog"
-  [projectId]="projectId"
-  [messageId]="selectedMessageId()"
-  [defaultName]="selectedMessageName()"
-  (subscriptionCreated)="onSubscriptionCreated()">
-</app-create-subscription-dialog>
+
+@if (projectId) {
+  <app-create-subscription-dialog
+    [(visible)]="showSubscriptionDialog"
+    [projectId]="projectId"
+    [messageId]="selectedMessageId()"
+    [defaultName]="selectedMessageName()"
+    (subscriptionCreated)="onSubscriptionCreated()">
+  </app-create-subscription-dialog>
+}

@@ -66,8 +66,6 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     private notificationService: NotificationService,
   ) {
     this.chatId = this._router.snapshot.params['chatId'];
-    console.log(this.chatId)
-    // Retrieve chat info including projectId from API
     this.chatService.getChatById(this.chatId)
       .pipe(
         take(1),
