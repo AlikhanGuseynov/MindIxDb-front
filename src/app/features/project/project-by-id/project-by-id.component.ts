@@ -35,6 +35,7 @@ import {ChatService} from '@api/chat/chat.service';
 import {ProjectScriptsPageComponent} from '../../scripts/pages/project-scripts-page/project-scripts-page.component';
 import {CreateProjectReq} from '@api/project/models/create-project.req';
 import {BoardsTabComponent} from '../../boards/components/boards-tab/boards-tab.component';
+import {SubscriptionsListPageComponent} from '../../subscriptions/pages/subscriptions-list-page/subscriptions-list-page.component';
 
 @Component({
   selector: 'app-project-by-id',
@@ -60,7 +61,8 @@ import {BoardsTabComponent} from '../../boards/components/boards-tab/boards-tab.
     Select,
     RouterLink,
     ProjectScriptsPageComponent,
-    BoardsTabComponent
+    BoardsTabComponent,
+    SubscriptionsListPageComponent
   ],
   templateUrl: './project-by-id.component.html',
   styleUrl: './project-by-id.component.scss',
@@ -92,6 +94,7 @@ export class ProjectByIdComponent implements OnInit {
     {label: 'Скрипты', value: 'scripts'},
     {label: 'AI-чаты', value: 'chats'},
     {label: 'Борды', value: 'boards'},
+    {label: 'Подписки', value: 'subscriptions'},
     {label: 'Участники', value: 'members'},
   ];
   value: string = 'data-base';

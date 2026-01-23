@@ -53,6 +53,14 @@
       severity="primary"
       size="small">
     </p-button>
+    <p-button
+      *ngIf="value === 'subscriptions'"
+      icon="pi pi-plus"
+      label="Create subscription"
+      severity="primary"
+      size="small"
+      [routerLink]="['/projects', project().id, 'subscriptions', 'new']">
+    </p-button>
   </div>
 
   <div [ngSwitch]="value" class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-4 md:p-5">
@@ -181,6 +189,10 @@
 
     <div *ngSwitchCase="'boards'" class="animate__animated animate__fadeIn">
       <app-boards-tab></app-boards-tab>
+    </div>
+
+    <div *ngSwitchCase="'subscriptions'" class="animate__animated animate__fadeIn">
+      <app-subscriptions-list-page></app-subscriptions-list-page>
     </div>
 
     <div class="animate__animated animate__fadeIn">

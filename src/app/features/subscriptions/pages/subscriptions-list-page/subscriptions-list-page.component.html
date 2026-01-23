@@ -1,136 +1,118 @@
-<div class="bg-white min-h-screen">
-  <div class="px-8 py-6 space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-2xl font-semibold text-gray-900">Subscriptions</h1>
-        <p class="text-sm text-gray-700">Manage scheduled query deliveries and run history.</p>
+<div class="w-full space-y-4">
+  @if (accessDenied()) {
+    <div class="rounded-xl border border-[color:var(--p-red-200)] bg-[color:var(--p-red-50)] p-4 text-sm text-[color:var(--p-red-700)]">
+      <div class="flex items-center gap-2 mb-2">
+        <i class="pi pi-lock text-[color:var(--p-red-500)]"></i>
+        <span class="font-semibold">Access denied</span>
       </div>
+      <p>You do not have access to this project. Please contact your administrator.</p>
+    </div>
+  }
+
+  @if (errors().length) {
+    <div class="rounded-xl border border-[color:var(--p-red-200)] bg-[color:var(--p-red-50)] p-4 text-sm text-[color:var(--p-red-700)]">
+      <p class="font-semibold mb-2">We couldn't load subscriptions:</p>
+      <ul class="list-disc pl-5 space-y-1">
+        @for (error of errors(); track error) {
+          <li>{{ error }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="flex items-center justify-center py-16">
+      <i class="pi pi-spin pi-spinner text-[color:var(--p-primary-500)] text-2xl"></i>
+    </div>
+  } @else if (subscriptions().length === 0) {
+    <div class="text-center py-16">
+      <i class="pi pi-bell text-6xl text-[color:var(--p-primary-300)] mb-4"></i>
+      <h3 class="text-xl font-semibold text-[color:var(--p-text-color)] mb-2">No subscriptions yet</h3>
+      <p class="text-[color:var(--p-text-muted-color)] mb-6">Create your first subscription to schedule query runs.</p>
       <button
         pButton
         type="button"
-        icon="pi pi-plus"
         label="Create subscription"
+        icon="pi pi-plus"
         class="p-button-outlined p-button-secondary"
-        [routerLink]="['/projects', projectId(), 'subscriptions', 'new']"
-        [disabled]="accessDenied()">
+        [routerLink]="['/projects', projectId(), 'subscriptions', 'new']">
       </button>
     </div>
-
-    @if (accessDenied()) {
-      <div class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
-        <div class="flex items-center gap-2 mb-2">
-          <i class="pi pi-lock text-rose-500"></i>
-          <span class="font-semibold">Access denied</span>
-        </div>
-        <p>You do not have access to this project. Please contact your administrator.</p>
-      </div>
-    }
-
-    @if (errors().length) {
-      <div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-        <p class="font-semibold mb-2">We couldn't load subscriptions:</p>
-        <ul class="list-disc pl-5 space-y-1">
-          @for (error of errors(); track error) {
-            <li>{{ error }}</li>
-          }
-        </ul>
-      </div>
-    }
-
-    @if (loading()) {
-      <div class="flex items-center justify-center py-16">
-        <i class="pi pi-spin pi-spinner text-blue-500 text-2xl"></i>
-      </div>
-    } @else if (subscriptions().length === 0) {
-      <div class="rounded-2xl border border-gray-300 bg-white p-10 text-center">
-        <i class="pi pi-bell text-5xl text-gray-300 mb-4"></i>
-        <h3 class="text-lg font-semibold text-gray-900 mb-2">No subscriptions yet</h3>
-        <p class="text-sm text-gray-700 mb-4">Create your first subscription to schedule query runs.</p>
-        <button
-          pButton
-          type="button"
-          label="Create subscription"
-          icon="pi pi-plus"
-          class="p-button-outlined p-button-secondary"
-          [routerLink]="['/projects', projectId(), 'subscriptions', 'new']">
-        </button>
-      </div>
-    } @else {
-      <div class="rounded-2xl border border-gray-300 bg-white p-4 md:p-6">
-        <p-table [value]="subscriptions()" styleClass="p-datatable-sm">
-          <ng-template pTemplate="header">
-            <tr class="text-xs uppercase tracking-[0.2em] text-gray-700">
-              <th class="text-sm font-semibold text-gray-700">Name</th>
-              <th class="text-sm font-semibold text-gray-700">Schedule</th>
-              <th class="text-sm font-semibold text-gray-700">Destination</th>
-              <th class="text-sm font-semibold text-gray-700">Enabled</th>
-              <th class="text-sm font-semibold text-gray-700">Last run</th>
-              <th class="text-sm font-semibold text-gray-700">Next run</th>
-              <th class="text-sm font-semibold text-gray-700 text-right">Actions</th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-subscription>
-            <tr class="border-t border-gray-100 hover:bg-blue-50/40">
-              <td class="text-sm text-gray-900 font-semibold">
-                {{ subscription.name }}
-              </td>
-              <td class="text-sm text-gray-700">
-                {{ getScheduleSummary(subscription) }}
-              </td>
-              <td class="text-sm text-gray-700">
-                <div class="flex items-center gap-2">
-                  <span>{{ getTelegramLabel(subscription) }}</span>
-                  @if (isTelegramDisconnected(subscription)) {
-                    <p-tag severity="danger" value="Disconnected"></p-tag>
-                  }
-                </div>
-              </td>
-              <td class="text-sm text-gray-700">
-                <p-tag
-                  [severity]="subscription.isEnabled ? 'success' : 'danger'"
-                  [value]="subscription.isEnabled ? 'Enabled' : 'Disabled'">
-                </p-tag>
-              </td>
-              <td class="text-sm text-gray-700">
-                <div class="flex flex-col gap-1">
-                  <p-tag
-                    [severity]="getStatusSeverity(subscription.lastRunStatus)"
-                    [value]="getStatusLabel(subscription.lastRunStatus)"
-                    [pTooltip]="subscription.lastRunStatus === 2 ? subscription.lastRunError || '' : ''"
-                    tooltipPosition="top">
-                  </p-tag>
-                  <span class="text-xs text-gray-500">
-                    @if (subscription.lastRunAtUtc) {
-                      {{ subscription.lastRunAtUtc | date: 'dd.MM.yyyy HH:mm' }}
-                    } @else {
-                      —
-                    }
-                  </span>
-                </div>
-              </td>
-              <td class="text-sm text-gray-700">
-                @if (subscription.isEnabled && subscription.nextRunAtUtc) {
-                  {{ subscription.nextRunAtUtc | date: 'dd.MM.yyyy HH:mm' }}
-                } @else {
-                  —
+  } @else {
+    <div class="overflow-x-auto">
+      <p-table [value]="subscriptions()" [tableStyle]="{'min-width': '50rem'}" styleClass="p-datatable-sm">
+        <ng-template pTemplate="header">
+          <tr class="text-xs uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]">
+            <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Name</th>
+            <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Schedule</th>
+            <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Destination</th>
+            <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Enabled</th>
+            <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Last run</th>
+            <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Next run</th>
+            <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-right">Actions</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-subscription>
+          <tr class="border-t border-[color:var(--p-content-border-color)] hover:bg-[color:var(--p-highlight-background)]">
+            <td class="text-sm text-[color:var(--p-text-color)] font-semibold">
+              {{ subscription.name }}
+            </td>
+            <td class="text-sm text-[color:var(--p-text-color)]">
+              {{ getScheduleSummary(subscription) }}
+            </td>
+            <td class="text-sm text-[color:var(--p-text-color)]">
+              <div class="flex items-center gap-2">
+                <span>{{ getTelegramLabel(subscription) }}</span>
+                @if (isTelegramDisconnected(subscription)) {
+                  <p-tag severity="danger" value="Disconnected"></p-tag>
                 }
-              </td>
-              <td class="text-right">
-                <button
-                  pButton
-                  type="button"
-                  icon="pi pi-ellipsis-v"
-                  class="p-button-text p-button-secondary p-button-sm"
-                  (click)="openMenu($event, subscription)">
-                </button>
-              </td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </div>
-    }
+              </div>
+            </td>
+            <td class="text-sm text-[color:var(--p-text-color)]">
+              <p-tag
+                [severity]="subscription.isEnabled ? 'success' : 'danger'"
+                [value]="subscription.isEnabled ? 'Enabled' : 'Disabled'">
+              </p-tag>
+            </td>
+            <td class="text-sm text-[color:var(--p-text-color)]">
+              <div class="flex flex-col gap-1">
+                <p-tag
+                  [severity]="getStatusSeverity(subscription.lastRunStatus)"
+                  [value]="getStatusLabel(subscription.lastRunStatus)"
+                  [pTooltip]="subscription.lastRunStatus === 2 ? subscription.lastRunError || '' : ''"
+                  tooltipPosition="top">
+                </p-tag>
+                <span class="text-xs text-[color:var(--p-text-muted-color)]">
+                  @if (subscription.lastRunAtUtc) {
+                    {{ subscription.lastRunAtUtc | date: 'dd.MM.yyyy HH:mm' }}
+                  } @else {
+                    —
+                  }
+                </span>
+              </div>
+            </td>
+            <td class="text-sm text-[color:var(--p-text-color)]">
+              @if (subscription.isEnabled && subscription.nextRunAtUtc) {
+                {{ subscription.nextRunAtUtc | date: 'dd.MM.yyyy HH:mm' }}
+              } @else {
+                —
+              }
+            </td>
+            <td class="text-right">
+              <button
+                pButton
+                type="button"
+                icon="pi pi-ellipsis-v"
+                class="p-button-text p-button-secondary p-button-sm"
+                (click)="openMenu($event, subscription)">
+              </button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
 
-    <p-menu #menu [model]="menuItems" [popup]="true"></p-menu>
-    <p-confirmDialog></p-confirmDialog>
-  </div>
+  <p-menu #menu [model]="menuItems" [popup]="true"></p-menu>
+  <p-confirmDialog></p-confirmDialog>
 </div>
