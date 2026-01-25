@@ -9,7 +9,7 @@
         <ng-container *ngFor="let member of project().members | slice : 0: 5">
           <p-avatar
             [image]="member.avatarUrl"
-            [label]="member.name[0].toUpperCase()"
+            [label]="member.avatarUrl? undefined : member.name[0].toUpperCase()"
             [pTooltip]="member.name + ' ' + member.surname"
             shape="circle"
             tooltipPosition="top"
@@ -392,11 +392,12 @@
           <p-button
             (onClick)="testConnection()"
             [loading]="testConnectionLoading()"
-            class="mr-3"
             label="Test connection"
+            class="mr-3"
+            styleClass="p-button-outlined"
             severity="warn"
             size="small"
-            variant="text">
+          >
           </p-button>
           @if (this.testConnectionResult() !== null) {
             @if (this.testConnectionResult()) {
