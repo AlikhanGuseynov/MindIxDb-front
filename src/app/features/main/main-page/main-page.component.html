@@ -11,97 +11,71 @@
     <section class="mt-8 p-6">
 
       <div class="mt-6 flex flex-col gap-3">
-        <div class="relative">
+        <div
+          class="relative border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] rounded-lg shadow-subtle">
           <textarea
-            pInputText
             [(ngModel)]="askText"
-            class="w-full resize-none rounded-lg border h-30 border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+            class="w-full h-33 resize-none border-none! px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+            pInputText
             placeholder="Ask anything about your data..."
             type="text"
           ></textarea>
-          <div class="flex align-center justify-between">
-            <div class="flex align-center">
-              <div>
-                <label class="text-xs font-semibold text-[color:var(--p-text-muted-color)]" for="organizationSelect">Organization</label>
-                <p-dropdown
-                  [(ngModel)]="selectedOrganizationId"
-                  (ngModelChange)="onOrganizationChange($event)"
-                  [options]="organizationOptions"
-                  [showClear]="true"
-                  [ngClass]="{'p-invalid': showValidation && !selectedOrganizationId}"
-                  id="organizationSelect"
-                  optionLabel="label"
-                  optionValue="value"
-                  size="small"
-                  placeholder="Select organization"
-                  styleClass="w-full"
-                ></p-dropdown>
-                <p
-                  *ngIf="showValidation && !selectedOrganizationId"
-                  class="mt-1 text-xs text-red-600"
-                >
-                  Select an organization to continue.
-                </p>
-              </div>
-              <div>
-                <label class="text-xs font-semibold text-[color:var(--p-text-muted-color)]" for="projectSelect">Project</label>
-                <p-dropdown
-                  [(ngModel)]="selectedProjectId"
-                  (ngModelChange)="onProjectChange($event)"
-                  [options]="projectOptions"
-                  [showClear]="true"
-                  [ngClass]="{'p-invalid': showValidation && !selectedProjectId}"
-                  id="projectSelect"
-                  optionLabel="label"
-                  optionValue="value"
-                  placeholder="Select project"
-                  styleClass="w-full"
-                ></p-dropdown>
-                <p
-                  *ngIf="showValidation && !selectedProjectId"
-                  class="mt-1 text-xs text-red-600"
-                >
-                  Select a project to continue.
-                </p>
-              </div>
-              <div>
-                <label class="text-xs font-semibold text-[color:var(--p-text-muted-color)]" for="databaseSelect">Database</label>
-                <p-dropdown
-                  [(ngModel)]="selectedDatabaseId"
-                  (ngModelChange)="onDatabaseChange($event)"
-                  [options]="databaseOptions"
-                  [showClear]="true"
-                  [ngClass]="{'p-invalid': showValidation && !selectedDatabaseId}"
-                  id="databaseSelect"
-                  optionLabel="label"
-                  optionValue="value"
-                  placeholder="Select database"
-                  styleClass="w-full"
-                ></p-dropdown>
-                <p
-                  *ngIf="showValidation && !selectedDatabaseId"
-                  class="mt-1 text-xs text-red-600"
-                >
-                  Select a database to continue.
-                </p>
-              </div>
+          <div class="flex align-center justify-between p-2">
+            <div class="flex align-center gap-2">
+              <p-dropdown
+                (ngModelChange)="onOrganizationChange($event)"
+                [(ngModel)]="selectedOrganizationId"
+                [ngClass]="{'p-invalid': showValidation && !selectedOrganizationId}"
+                [options]="organizationOptions"
+                [showClear]="true"
+                id="organizationSelect"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select organization"
+                size="small"
+                styleClass="w-full"
+              ></p-dropdown>
+              <p-dropdown
+                (ngModelChange)="onProjectChange($event)"
+                [(ngModel)]="selectedProjectId"
+                [ngClass]="{'p-invalid': showValidation && !selectedProjectId}"
+                [options]="projectOptions"
+                [showClear]="true"
+                id="projectSelect"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select project"
+                styleClass="w-full"
+              ></p-dropdown>
+              <p-dropdown
+                (ngModelChange)="onDatabaseChange($event)"
+                [(ngModel)]="selectedDatabaseId"
+                [ngClass]="{'p-invalid': showValidation && !selectedDatabaseId}"
+                [options]="databaseOptions"
+                [showClear]="true"
+                id="databaseSelect"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select database"
+                styleClass="w-full"
+              ></p-dropdown>
             </div>
             <p-button
-              icon="pi pi-arrow-up-right"
+              (onClick)="send()"
               [disabled]="!canSend"
               [loading]="isCreatingChat"
               [rounded]="true"
-              (onClick)="send()"
+              icon="pi pi-arrow-up-right"
             ></p-button>
           </div>
         </div>
 
         <div class="flex flex-wrap gap-2">
           <p-button
+            (onClick)="applyQuickAction(action)"
             *ngFor="let action of quickActions"
             size="small"
             styleClass="p-button-outlined p-button-secondary"
-            (onClick)="applyQuickAction(action)"
           >
             {{ action }}
           </p-button>
@@ -113,15 +87,15 @@
       <p-tabView [(activeIndex)]="activeTabIndex">
         <p-tabPanel *ngFor="let tab of tabs" [header]="tab">
           <div
-            class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
             [ngClass]="{'opacity-60 pointer-events-none': !contextReady || isCreatingChat}"
+            class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
           >
             <button
-              *ngFor="let template of getTemplatesForTab(tab)"
-              type="button"
-              class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-5 text-left transition-colors hover:border-[color:var(--p-primary-300)]"
-              [disabled]="!contextReady || isCreatingChat"
               (click)="selectTemplate(template)"
+              *ngFor="let template of getTemplatesForTab(tab)"
+              [disabled]="!contextReady || isCreatingChat"
+              class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-5 text-left transition-colors hover:border-[color:var(--p-primary-300)]"
+              type="button"
             >
               <p class="text-xs uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]">
                 {{ template.category }}
