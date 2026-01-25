@@ -43,9 +43,9 @@
                 <ng-container *ngFor="let member of org.members | slice : 0: 5">
                   <p-avatar
                     [image]="member.avatarUrl"
-                    [label]="member.name[0].toUpperCase()"
                     [pTooltip]="member.name + ' ' + member.surname"
                     tooltipPosition="top"
+                    showDelay="1000"
                     shape="circle"
                   />
                 </ng-container>
