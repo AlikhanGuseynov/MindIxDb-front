@@ -1,20 +1,19 @@
 import {ChangeDetectionStrategy, Component, OnInit, signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {FormBuilder, FormsModule, NgForm, ReactiveFormsModule} from '@angular/forms';
+import {FormsModule, NgForm, ReactiveFormsModule} from '@angular/forms';
 
 // PrimeNG Imports
-import {CardModule} from 'primeng/card';
-import {ButtonModule} from 'primeng/button';
-import {TableModule} from 'primeng/table';
-import {DialogModule} from 'primeng/dialog';
-import {DropdownModule} from 'primeng/dropdown';
-import {AccordionModule} from 'primeng/accordion';
-import {TabViewModule} from 'primeng/tabview';
-import {AvatarModule} from 'primeng/avatar';
-import {AvatarGroupModule} from 'primeng/avatargroup';
-import {InputTextModule} from 'primeng/inputtext';
-import {TagModule} from 'primeng/tag';
-import {DividerModule} from 'primeng/divider';
+import {Card} from 'primeng/card';
+import {Button} from 'primeng/button';
+import {Dialog} from 'primeng/dialog';
+import {Menu} from 'primeng/menu';
+import {Avatar} from 'primeng/avatar';
+import {AvatarGroup} from 'primeng/avatargroup';
+import {InputText} from 'primeng/inputtext';
+import {Textarea} from 'primeng/textarea';
+import {Tooltip} from 'primeng/tooltip';
+import {MenuItem, MessageService} from 'primeng/api';
+import {SlicePipe} from '@angular/common';
 import {OrganizationService} from '@api/organization/organization.service';
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {finalize, take, tap} from 'rxjs';
@@ -22,39 +21,29 @@ import {OrganizationRes} from '@api/organization/models/organization.res';
 import {OrganizationByIdHeaderComponent} from '../organization-by-id-header/organization-by-id-header.component';
 import {ProjectService} from '@api/project/project.service';
 import {ProjectRes, ProjectResMembers} from '@api/project/models/project.res';
-import {Textarea} from 'primeng/textarea';
 import {CreateProjectReq} from '@api/project/models/create-project.req';
-import {Tooltip} from 'primeng/tooltip';
-import {ConfirmationService, MessageService} from 'primeng/api';
-import {ConfirmDialog} from 'primeng/confirmdialog';
-import {ProfileRes} from '@api/profile/models/profile.res';
 
 @Component({
   selector: 'app-organization-by-id',
   standalone: true,
+  styleUrl: './organization-by-id.component.scss',
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    CardModule,
-    ButtonModule,
-    TableModule,
-    DialogModule,
-    DropdownModule,
-    AccordionModule,
-    TabViewModule,
-    AvatarModule,
-    AvatarGroupModule,
-    InputTextModule,
-    TagModule,
-    DividerModule,
-    OrganizationByIdHeaderComponent,
+    Card,
+    Button,
+    Dialog,
+    Avatar,
+    AvatarGroup,
+    InputText,
     Textarea,
     Tooltip,
-    ConfirmDialog,
-    RouterLink
+    Menu,
+    OrganizationByIdHeaderComponent,
+    RouterLink,
+    SlicePipe
   ],
-  providers: [ConfirmationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './organization-by-id.component.html',
 })
@@ -67,11 +56,9 @@ export class OrganizationByIdComponent implements OnInit {
   createProjectParams = new CreateProjectReq()
 
   constructor(
-    private fb: FormBuilder,
     private organizationService: OrganizationService,
     private projectService: ProjectService,
     private _route: ActivatedRoute,
-    private confirmationService: ConfirmationService,
     private messageService: MessageService
   ) {
   }
@@ -131,7 +118,7 @@ export class OrganizationByIdComponent implements OnInit {
 
   }
 
-  initials(profile: ProfileRes): string {
+  initials(profile: ProjectResMembers): string {
     const name = profile.name?.trim() || '';
     const surname = profile.surname?.trim() || '';
     const initials = `${name.charAt(0)}${surname.charAt(0)}`.toUpperCase();
@@ -146,6 +133,34 @@ export class OrganizationByIdComponent implements OnInit {
 
   trackByMemberId(index: number, member: ProjectResMembers): string {
     return member.userId;
+  }
+
+  trackByProjectId(index: number, project: ProjectRes): string {
+    return project.id;
+  }
+
+  getProjectOptions(project: ProjectRes): MenuItem[] {
+    return [
+      {
+        label: 'Delete project',
+        icon: 'pi pi-trash',
+        command: () => {
+          this.deleteProject(project.id);
+        }
+      },
+      {
+        label: 'Edit project',
+        icon: 'pi pi-pencil',
+        command: () => {
+          // TODO: implement edit functionality
+        }
+      }
+    ];
+  }
+
+  clickOnMenu(event: Event): void {
+    event.stopPropagation();
+    event.preventDefault();
   }
 
   deleteProject(projectId: string): void {
@@ -166,25 +181,5 @@ export class OrganizationByIdComponent implements OnInit {
         })
       )
       .subscribe()
-  }
-
-  confirmDelete(event: Event, projectId: string) {
-    this.confirmationService.confirm({
-      target: event.target as EventTarget,
-      message: 'Do you want to delete this record?',
-      header: 'Danger Zone',
-      icon: 'pi pi-info-circle',
-      rejectLabel: 'Cancel',
-      rejectButtonProps: {
-        label: 'Cancel',
-        severity: 'secondary',
-        outlined: true,
-      },
-      acceptButtonProps: {
-        label: 'Delete',
-        severity: 'danger',
-      },
-      accept: () => this.deleteProject(projectId),
-    });
   }
 }

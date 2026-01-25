@@ -44,89 +44,54 @@
       </div>
     </div>
 
-    <div *ngIf="projects().length > 0" class="px-6 py-5 overflow-x-auto">
-      <p-table
-        [paginator]="false"
-        [tableStyle]="{'min-width': '800px'}"
-        [value]="projects()"
-        size="small"
-        styleClass="p-datatable-sm">
-
-        <ng-template pTemplate="header">
-          <tr class="text-xs text-[color:var(--p-text-muted-color)] bg-[color:var(--p-surface-50)]">
-            <th class="text-left py-3 px-3 font-semibold">Name</th>
-            <th class="text-left py-3 px-3 font-semibold">Members</th>
-            <th class="text-left py-3 px-3 font-semibold">Statistics</th>
-            <th class="text-right py-3 px-3 font-semibold">Actions</th>
-          </tr>
-        </ng-template>
-
-        <ng-template let-project pTemplate="body">
-          <tr class="border-b border-[color:var(--p-content-border-color)] hover:bg-[color:var(--p-highlight-background)]">
-            <td class="py-3 px-3">
-              <div class="font-semibold text-[color:var(--p-text-color)] text-sm md:text-base">{{ project.name }}</div>
-            </td>
-            <td class="py-3 px-3">
-              <p-avatarGroup styleClass="flex -space-x-1">
-                <p-avatar
-                  *ngFor="let member of project.members.slice(0, 3); trackBy: trackByMemberId"
-                  [label]="member.avatarUrl? undefined : initials(member)"
-                  [image]="member.avatarUrl || undefined"
-                  [showDelay]="1000"
-                  [pTooltip]="member.name + ' ' + member.surname"
-                  [style]="{'background-color': getAvatarColor(member.name), 'color': 'white'}"
-                  shape="circle"
-                  styleClass="border-2 border-white"
-                  tooltipPosition="top">
-                </p-avatar>
-                <p-avatar
-                  *ngIf="project.members.length > 3"
-                  [label]="'+' + (project.members.length - 3)"
-                  shape="circle"
-                  styleClass="bg-gray-400 text-white border-2 border-white">
-                </p-avatar>
-              </p-avatarGroup>
-            </td>
-            <td class="py-3 px-3">
-              <div class="flex flex-col lg:flex-row lg:gap-4 gap-2 text-xs text-[color:var(--p-text-muted-color)]">
-                <div class="flex items-center gap-1">
-                  <i class="pi pi-database text-[color:var(--p-primary-600)]"></i>
-                  <span>{{ project.dbType }}</span>
+    <div *ngIf="projects().length > 0" class="px-6 py-5">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <ng-container *ngFor="let project of projects(); trackBy: trackByProjectId">
+          <a [routerLink]="'/organization/' + organization().id + '/project/' + project.id" class="block group">
+            <p-card class="h-full transition-all duration-300 hover:shadow-lg">
+              <ng-container pTemplate="header">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-lg font-semibold text-[color:var(--p-text-color)] truncate group-hover:text-[color:var(--p-primary-600)] transition-colors" title="{{ project.name }}">
+                      {{ project.name }}
+                    </div>
+                    <div class="mt-2 flex items-center gap-1">
+                      <i class="pi pi-database text-xs text-[color:var(--p-primary-600)]"></i>
+<!--                      <span class="text-xs text-[color:var(&#45;&#45;p-text-muted-color)]">{{ project.dbType }}</span>-->
+                    </div>
+                  </div>
+                  <div class="flex items-start" (click)="clickOnMenu($event)">
+                    <p-menu #menu [model]="getProjectOptions(project)" [popup]="true" />
+                    <p-button
+                      (click)="menu.toggle($event)"
+                      [text]="true"
+                      icon="pi pi-ellipsis-v"
+                      size="small"
+                    />
+                  </div>
                 </div>
-                <div class="flex items-center gap-1">
-                  <i class="pi pi-comments text-[color:var(--p-primary-600)]"></i>
-                  <span>{{ project.chatCount }}</span>
-                </div>
-                <div class="flex items-center gap-1">
-                  <i class="pi pi-file-code text-[color:var(--p-primary-600)]"></i>
-                  <span>{{ project.scriptCount }}</span>
-                </div>
+              </ng-container>
+              <div class="mt-4 flex items-center justify-between">
+                <p-avatar-group>
+                  <ng-container *ngFor="let member of project.members | slice : 0: 5; trackBy: trackByMemberId">
+                    <p-avatar
+                      [label]="member.avatarUrl ? undefined : initials(member)"
+                      [image]="member.avatarUrl || undefined"
+                      [pTooltip]="member.name + ' ' + member.surname"
+                      [style]="{'background-color': getAvatarColor(member.name), 'color': 'white'}"
+                      tooltipPosition="top"
+                      showDelay="1000"
+                      shape="circle"
+                    />
+                  </ng-container>
+                  <p-avatar *ngIf="project.members.length > 5" [label]="'+' + (project.members.length - 5)" shape="circle" />
+                </p-avatar-group>
+                <span class="text-xs text-[color:var(--p-text-muted-color)]">{{ project.members.length }} members</span>
               </div>
-            </td>
-            <td class="py-3 px-3 text-right">
-              <div class="flex items-center justify-start gap-2">
-                <p-button
-                  [routerLink]="'/organization/' + organization().id + '/project/' + project.id"
-                  icon="pi pi-eye"
-                  size="small"
-                  styleClass="p-button-text p-button-rounded p-button-secondary">
-                </p-button>
-                <p-button
-                  icon="pi pi-pencil"
-                  size="small"
-                  styleClass="p-button-text p-button-rounded p-button-secondary">
-                </p-button>
-                <p-button
-                  (click)="confirmDelete($event, project.id)"
-                  icon="pi pi-trash"
-                  size="small"
-                  styleClass="p-button-text p-button-rounded p-button-danger">
-                </p-button>
-              </div>
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
+            </p-card>
+          </a>
+        </ng-container>
+      </div>
     </div>
 
   </div>
@@ -191,6 +156,3 @@
     </div>
   </form>
 </p-dialog>
-<div>
-  <p-confirmdialog />
-</div>
