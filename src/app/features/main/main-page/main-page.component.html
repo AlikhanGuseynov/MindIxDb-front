@@ -9,77 +9,9 @@
     </div>
 
     <section class="mt-8 p-6">
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div>
-          <label class="text-xs font-semibold text-[color:var(--p-text-muted-color)]" for="organizationSelect">Organization</label>
-          <p-dropdown
-            [(ngModel)]="selectedOrganizationId"
-            (ngModelChange)="onOrganizationChange($event)"
-            [options]="organizationOptions"
-            [showClear]="true"
-            [ngClass]="{'p-invalid': showValidation && !selectedOrganizationId}"
-            id="organizationSelect"
-            optionLabel="label"
-            optionValue="value"
-            size="small"
-            placeholder="Select organization"
-            styleClass="w-full"
-          ></p-dropdown>
-          <p
-            *ngIf="showValidation && !selectedOrganizationId"
-            class="mt-1 text-xs text-red-600"
-          >
-            Select an organization to continue.
-          </p>
-        </div>
-
-        <div>
-          <label class="text-xs font-semibold text-[color:var(--p-text-muted-color)]" for="projectSelect">Project</label>
-          <p-dropdown
-            [(ngModel)]="selectedProjectId"
-            (ngModelChange)="onProjectChange($event)"
-            [options]="projectOptions"
-            [showClear]="true"
-            [ngClass]="{'p-invalid': showValidation && !selectedProjectId}"
-            id="projectSelect"
-            optionLabel="label"
-            optionValue="value"
-            placeholder="Select project"
-            styleClass="w-full"
-          ></p-dropdown>
-          <p
-            *ngIf="showValidation && !selectedProjectId"
-            class="mt-1 text-xs text-red-600"
-          >
-            Select a project to continue.
-          </p>
-        </div>
-
-        <div>
-          <label class="text-xs font-semibold text-[color:var(--p-text-muted-color)]" for="databaseSelect">Database</label>
-          <p-dropdown
-            [(ngModel)]="selectedDatabaseId"
-            (ngModelChange)="onDatabaseChange($event)"
-            [options]="databaseOptions"
-            [showClear]="true"
-            [ngClass]="{'p-invalid': showValidation && !selectedDatabaseId}"
-            id="databaseSelect"
-            optionLabel="label"
-            optionValue="value"
-            placeholder="Select database"
-            styleClass="w-full"
-          ></p-dropdown>
-          <p
-            *ngIf="showValidation && !selectedDatabaseId"
-            class="mt-1 text-xs text-red-600"
-          >
-            Select a database to continue.
-          </p>
-        </div>
-      </div>
 
       <div class="mt-6 flex flex-col gap-3">
-        <div class="flex items-center gap-3 relative">
+        <div class="relative">
           <textarea
             pInputText
             [(ngModel)]="askText"
@@ -87,14 +19,81 @@
             placeholder="Ask anything about your data..."
             type="text"
           ></textarea>
-          <p-button
-            icon="pi pi-arrow-up-right"
-            class="absolute right-2 bottom-2"
-            [disabled]="!canSend"
-            [loading]="isCreatingChat"
-            [rounded]="true"
-            (onClick)="send()"
-          ></p-button>
+          <div class="flex align-center justify-between">
+            <div class="flex align-center">
+              <div>
+                <label class="text-xs font-semibold text-[color:var(--p-text-muted-color)]" for="organizationSelect">Organization</label>
+                <p-dropdown
+                  [(ngModel)]="selectedOrganizationId"
+                  (ngModelChange)="onOrganizationChange($event)"
+                  [options]="organizationOptions"
+                  [showClear]="true"
+                  [ngClass]="{'p-invalid': showValidation && !selectedOrganizationId}"
+                  id="organizationSelect"
+                  optionLabel="label"
+                  optionValue="value"
+                  size="small"
+                  placeholder="Select organization"
+                  styleClass="w-full"
+                ></p-dropdown>
+                <p
+                  *ngIf="showValidation && !selectedOrganizationId"
+                  class="mt-1 text-xs text-red-600"
+                >
+                  Select an organization to continue.
+                </p>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[color:var(--p-text-muted-color)]" for="projectSelect">Project</label>
+                <p-dropdown
+                  [(ngModel)]="selectedProjectId"
+                  (ngModelChange)="onProjectChange($event)"
+                  [options]="projectOptions"
+                  [showClear]="true"
+                  [ngClass]="{'p-invalid': showValidation && !selectedProjectId}"
+                  id="projectSelect"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select project"
+                  styleClass="w-full"
+                ></p-dropdown>
+                <p
+                  *ngIf="showValidation && !selectedProjectId"
+                  class="mt-1 text-xs text-red-600"
+                >
+                  Select a project to continue.
+                </p>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[color:var(--p-text-muted-color)]" for="databaseSelect">Database</label>
+                <p-dropdown
+                  [(ngModel)]="selectedDatabaseId"
+                  (ngModelChange)="onDatabaseChange($event)"
+                  [options]="databaseOptions"
+                  [showClear]="true"
+                  [ngClass]="{'p-invalid': showValidation && !selectedDatabaseId}"
+                  id="databaseSelect"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select database"
+                  styleClass="w-full"
+                ></p-dropdown>
+                <p
+                  *ngIf="showValidation && !selectedDatabaseId"
+                  class="mt-1 text-xs text-red-600"
+                >
+                  Select a database to continue.
+                </p>
+              </div>
+            </div>
+            <p-button
+              icon="pi pi-arrow-up-right"
+              [disabled]="!canSend"
+              [loading]="isCreatingChat"
+              [rounded]="true"
+              (onClick)="send()"
+            ></p-button>
+          </div>
         </div>
 
         <div class="flex flex-wrap gap-2">
