@@ -87,7 +87,7 @@
                   <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Database name</th>
                   <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Table count</th>
                   <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Linked scripts</th>
-                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Subscribe to reports</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Subscriptions to reports</th>
                   <th width="320px" class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center"></th>
                 </tr>
               </ng-template>
@@ -99,6 +99,9 @@
                   </td>
                   <td class="text-center text-sm">
                     {{ database.savedScriptsCount ?? 0 }}
+                  </td>
+                  <td class="text-center text-sm">
+                    {{ database.subscriptionsCount ?? 0 }}
                   </td>
                   <td class="text-center">
                     <div class="flex gap-2 justify-end flex-wrap">
