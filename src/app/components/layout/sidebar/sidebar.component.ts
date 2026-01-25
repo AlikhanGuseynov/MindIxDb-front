@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component, HostListener, OnInit} from '@angular/core';
 import {RouterLink, RouterLinkActive} from '@angular/router';
-import {NgClass, NgForOf, NgIf} from '@angular/common';
+import {AsyncPipe, NgClass, NgForOf, NgIf} from '@angular/common';
 import {SafeHtmlPipe} from 'primeng/menu';
 import {AvatarModule} from 'primeng/avatar';
 import {ButtonModule} from 'primeng/button';
@@ -8,6 +8,7 @@ import {DividerModule} from 'primeng/divider';
 import {MenuModule} from 'primeng/menu';
 import {MenuItem} from 'primeng/api';
 import {AuthService} from '@api/auth/auth.service';
+import {AppStoreService} from '@shared/service/app-store.service';
 
 interface NavigationItem {
   label: string;
@@ -30,7 +31,8 @@ const SIDEBAR_COLLAPSED_KEY = 'sidebarCollapsed';
     AvatarModule,
     ButtonModule,
     DividerModule,
-    MenuModule
+    MenuModule,
+    AsyncPipe
   ],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
@@ -84,7 +86,10 @@ export class SidebarComponent implements OnInit {
 
   private readonly mobileBreakpoint = 1024;
 
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private appStoreService: AppStoreService,
+  ) {}
 
   ngOnInit(): void {
     this.syncSidebarState();
@@ -94,6 +99,10 @@ export class SidebarComponent implements OnInit {
   @HostListener('window:resize')
   onResize(): void {
     this.syncViewportState();
+  }
+
+  get profile$() {
+    return this.appStoreService.select('profile')
   }
 
   toggleCollapsed(): void {

@@ -85,11 +85,20 @@
       <div
         [ngClass]="{'justify-center': !isMobile && isCollapsed}"
         class="flex items-center justify-center gap-3"
+        *ngIf="profile$ | async as profile"
       >
-        <p-avatar label="A" shape="circle" size="normal" styleClass="bg-blue-600 text-white"></p-avatar>
+        <p-avatar
+          [label]="profile.avatarUrl?  '' : ((profile.name?.charAt(0) + '' + profile.surname?.charAt(0)) || '')"
+          shape="circle"
+          size="normal"
+          [image]="profile.avatarUrl || undefined"
+          styleClass="bg-blue-600 text-white"
+        ></p-avatar>
         <div *ngIf="isMobile || !isCollapsed" class="min-w-0 flex-1">
-          <p class="text-sm font-semibold text-gray-900 truncate">Alixan</p>
-          <p class="text-xs text-gray-700 truncate">alixan&#64;company.com</p>
+          <p class="text-sm font-semibold text-gray-900 truncate">
+            {{ profile.name }} {{profile.surname}}
+          </p>
+          <p class="text-xs text-gray-700 truncate">{{ profile.email }}</p>
         </div>
         <ng-container *ngIf="isMobile || !isCollapsed">
           <p-menu
