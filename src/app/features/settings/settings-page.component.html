@@ -13,9 +13,9 @@
               pButton
               type="button"
               style="justify-content: flex-start;"
-              class="w-full gap-3 rounded-lg px-3 py-2 p-button-text p-button-secondary"
-              [class.bg-[color:var(--p-highlight-background)]]="tab.key === activeTab.key"
-              [class.text-[color:var(--p-highlight-color)]]="tab.key === activeTab.key"
+              class="w-full gap-3 rounded-lg px-3 py-2 p-button-text p-button-secondary font-medium"
+              [class.bg-blue-50!]="tab.key === activeTab.key"
+              [class.text-blue-500!]="tab.key === activeTab.key"
               (click)="setActiveTab(tab)"
             >
             <i class="pi" [class]="tab.icon"></i>
