@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-[color:var(--p-surface-0)] text-[color:var(--p-text-color)]">
+<div class="min-h-screen text-[color:var(--p-text-color)]">
   <div class="mx-auto max-w-5xl px-6 py-10">
     <div class="text-center">
       <p class="text-xs font-semibold uppercase tracking-[0.25em] text-[color:var(--p-text-muted-color)]">MindixDB</p>
@@ -8,7 +8,7 @@
       </p>
     </div>
 
-    <section class="mt-8 rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-6">
+    <section class="mt-8 p-6">
       <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div>
           <label class="text-xs font-semibold text-[color:var(--p-text-muted-color)]" for="organizationSelect">Organization</label>
@@ -21,6 +21,7 @@
             id="organizationSelect"
             optionLabel="label"
             optionValue="value"
+            size="small"
             placeholder="Select organization"
             styleClass="w-full"
           ></p-dropdown>
@@ -78,19 +79,20 @@
       </div>
 
       <div class="mt-6 flex flex-col gap-3">
-        <div class="flex items-center gap-3">
-          <input
+        <div class="flex items-center gap-3 relative">
+          <textarea
             pInputText
             [(ngModel)]="askText"
-            class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+            class="w-full resize-none rounded-lg border h-30 border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
             placeholder="Ask anything about your data..."
             type="text"
-          />
+          ></textarea>
           <p-button
             icon="pi pi-arrow-up-right"
+            class="absolute right-2 bottom-2"
             [disabled]="!canSend"
             [loading]="isCreatingChat"
-            styleClass="p-button-outlined p-button-secondary"
+            [rounded]="true"
             (onClick)="send()"
           ></p-button>
         </div>
