@@ -2,7 +2,7 @@
   <div class="mb-6" *ngIf="!embedded">
     <p class="text-xs font-semibold uppercase tracking-[0.3em] text-[color:var(--p-primary-600)]">Profile</p>
     <h1 class="text-2xl font-semibold text-[color:var(--p-text-color)]">Your account</h1>
-    <p class="text-sm text-[color:var(--p-text-muted-color)]">Manage personal details and preferences.</p>
+    <p class="text-sm text-[color:var(--p-text-muted-color)]">Manage personal details.</p>
   </div>
 
   <ng-container *ngIf="(isLoading$ | async); else profileContent">

@@ -9,6 +9,7 @@ import {MenuModule} from 'primeng/menu';
 import {MenuItem} from 'primeng/api';
 import {AuthService} from '@api/auth/auth.service';
 import {AppStoreService} from '@shared/service/app-store.service';
+import {ProfileRes} from '@api/profile/models/profile.res';
 
 interface NavigationItem {
   label: string;
@@ -122,6 +123,13 @@ export class SidebarComponent implements OnInit {
     if (this.isMobile) {
       this.closeMobile();
     }
+  }
+
+  initials(profile: ProfileRes): string {
+    const name = profile.name?.trim() || '';
+    const surname = profile.surname?.trim() || '';
+    const initials = `${name.charAt(0)}${surname.charAt(0)}`.toUpperCase();
+    return initials || 'U';
   }
 
   logout(): void {

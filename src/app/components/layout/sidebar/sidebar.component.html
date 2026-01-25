@@ -88,7 +88,7 @@
         *ngIf="profile$ | async as profile"
       >
         <p-avatar
-          [label]="profile.avatarUrl?  '' : ((profile.name?.charAt(0) + '' + profile.surname?.charAt(0)) || '')"
+          [label]="profile.avatarUrl ? '' : initials(profile)"
           shape="circle"
           size="normal"
           [image]="profile.avatarUrl || undefined"

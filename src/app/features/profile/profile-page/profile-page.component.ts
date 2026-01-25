@@ -13,6 +13,7 @@ import { ProfileFacade, ProfileFormValue } from '../profile.facade';
 import { ProfileRes } from '@api/profile/models/profile.res';
 import { NotificationService } from '@shared/service/notification.service';
 import {filter, finalize, take, tap} from 'rxjs';
+import {AppStoreService} from '@shared/service/app-store.service';
 
 interface SelectOption {
   label: string;
@@ -40,6 +41,7 @@ interface SelectOption {
 export class ProfilePageComponent implements OnInit {
   private formBuilder = inject(FormBuilder);
   private profileFacade = inject(ProfileFacade);
+  private appStoreService = inject(AppStoreService);
   @Input() embedded = false;
   profile$ = this.profileFacade.profile$;
   isLoading$ = this.profileFacade.isLoading$;
@@ -83,6 +85,7 @@ export class ProfilePageComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((profile) => {
+        this.appStoreService.setUser(profile)
         this.resetForm(profile);
       });
   }
