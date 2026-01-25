@@ -102,29 +102,29 @@
                   <td class="text-center">
                     <div class="flex gap-2 justify-left flex-wrap">
                       <p-button
-                        icon="pi pi-eye"
                         severity="secondary"
                         size="small"
-                        [text]="true"
-                        tooltipPosition="top"
-                        [routerLink]="'data-base/' + database.id"
-                        pTooltip="View schema">
-                      </p-button>
-                      <p-button
-                        icon="pi pi-comments"
-                        severity="secondary"
-                        size="small"
+                        label="Open chat"
                         [text]="true"
                         (click)="initChat(database.id)"
                         tooltipPosition="top"
                         pTooltip="Open chat and analysis">
                       </p-button>
                       <p-button
-                        icon="pi pi-trash"
+                        severity="secondary"
+                        size="small"
+                        [text]="true"
+                        tooltipPosition="top"
+                        label="View schema"
+                        [routerLink]="'data-base/' + database.id"
+                        pTooltip="View schema">
+                      </p-button>
+                      <p-button
                         severity="danger"
                         size="small"
                         [text]="true"
                         tooltipPosition="top"
+                        label="Delete"
                         pTooltip="Delete"
                         (onClick)="confirmDeleteTable(database.id)">
                       </p-button>
