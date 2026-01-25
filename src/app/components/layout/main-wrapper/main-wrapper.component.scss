@@ -18,4 +18,5 @@
 .router-outlet-wrapper {
   height: calc(100vh - 53px);
   overflow-y: auto;
+  background-image: linear-gradient(to right top, #ffffff, #fefeff, #fcfdff, #f9fcff, #f6fcff);
 }
