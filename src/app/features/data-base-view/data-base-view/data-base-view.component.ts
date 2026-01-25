@@ -34,6 +34,7 @@ import {UpdateDraftTableReq} from '@api/data-base/models/update-draft-table.req'
 import {HeaderService} from '@shared/service/header.service';
 import {AddColumnReferenceReq} from '@api/data-base/models/add-column-reference.req';
 import {ChangeHistoryRes} from '@api/data-base/models/сhange-history.res';
+import {PublishSchemaReq} from '@api/data-base/models/publish-schema.req';
 
 interface WorkflowNode {
   id: string;
@@ -601,8 +602,23 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private publishSchema(): void {
-    this.showToast('info', 'Publish', 'Публикация схемы...');
-    // TODO: Реализовать логику публикации
+    const req: PublishSchemaReq = {
+      comment: null
+    };
+
+    this.dataBaseService.publishSchema(this.projectId, this.dataBaseId, req)
+      .pipe(
+        take(1),
+        tap(() => {
+          this.showToast('success', 'Публикация', 'Схема успешно опубликована');
+          this.exitEditMode();
+        }),
+        catchError(() => {
+          this.showToast('error', 'Публикация', 'Не удалось опубликовать схему');
+          return EMPTY;
+        })
+      )
+      .subscribe();
   }
 
   private saveDraft(): void {

@@ -14,6 +14,7 @@ import {ToastModule} from 'primeng/toast';
 import {ConfirmDialogModule} from 'primeng/confirmdialog';
 import {SkeletonModule} from 'primeng/skeleton';
 import {ConfirmationService, MessageService} from 'primeng/api';
+import {Paginator} from 'primeng/paginator';
 
 import {ProjectChat, ProjectScript} from '../models/project.model';
 import {Textarea} from 'primeng/textarea';
@@ -37,6 +38,7 @@ import {CreateProjectReq} from '@api/project/models/create-project.req';
 import {BoardsTabComponent} from '../../boards/components/boards-tab/boards-tab.component';
 import {SubscriptionsListPageComponent} from '../../subscriptions/pages/subscriptions-list-page/subscriptions-list-page.component';
 import {DataBaseListItemRes} from '@api/data-base/models/data-base-list-item.res';
+import {ChatRes} from '@api/chat/models/chat.res';
 
 @Component({
   selector: 'app-project-by-id',
@@ -63,7 +65,8 @@ import {DataBaseListItemRes} from '@api/data-base/models/data-base-list-item.res
     RouterLink,
     ProjectScriptsPageComponent,
     BoardsTabComponent,
-    SubscriptionsListPageComponent
+    SubscriptionsListPageComponent,
+    Paginator
   ],
   templateUrl: './project-by-id.component.html',
   styleUrl: './project-by-id.component.scss',
@@ -74,7 +77,11 @@ export class ProjectByIdComponent implements OnInit {
   project = signal<ProjectRes>(new ProjectRes());
   tables = signal<TableSchema[]>([]);
   scripts = signal<ProjectScript[]>([]);
-  chats = signal<ProjectChat[]>([]);
+  chats = signal<ChatRes[]>([]);
+  chatsPage = signal(1);
+  chatsLimit = signal(10);
+  chatsTotal = signal(0);
+  chatsLoading = signal(false);
   showScriptDialog = signal(false);
   newScript = signal({
     name: '',
@@ -299,7 +306,8 @@ export class ProjectByIdComponent implements OnInit {
       .pipe(
         take(1),
         tap((res: ProjectRes) => {
-          this.project.set(res)
+          this.project.set(res);
+          this.loadChats();
         })
       )
       .subscribe()
@@ -347,5 +355,75 @@ export class ProjectByIdComponent implements OnInit {
         })
       )
       .subscribe()
+  }
+
+  loadChats() {
+    const organizationId = this.project().organizationId;
+    const projectId = this.project().id;
+
+    if (!organizationId) {
+      return;
+    }
+
+    this.chatsLoading.set(true);
+    this.chatService.getByOrganization(organizationId, {
+      page: this.chatsPage(),
+      limit: this.chatsLimit(),
+      projectId: projectId
+    })
+      .pipe(
+        take(1),
+        tap((chats: ChatRes[]) => {
+          this.chats.set(chats);
+          // API не возвращает total, поэтому используем длину массива
+          this.chatsTotal.set(chats.length);
+        }),
+        finalize(() => this.chatsLoading.set(false))
+      )
+      .subscribe({
+        error: () => {
+          this.messageService().add({
+            severity: 'error',
+            summary: 'Ошибка',
+            detail: 'Не удалось загрузить список чатов'
+          });
+        }
+      });
+  }
+
+  onChatPageChange(event: any) {
+    this.chatsPage.set(event.page + 1);
+    this.chatsLimit.set(event.rows);
+    this.loadChats();
+  }
+
+  navigateToChat(chatId: string) {
+    this._router.navigate(['/chat', chatId]);
+  }
+
+  getAccessTypeBadgeClass(accessType: number): string {
+    switch (accessType) {
+      case 0:
+        return 'bg-red-100 text-red-800';
+      case 1:
+        return 'bg-yellow-100 text-yellow-800';
+      case 2:
+        return 'bg-green-100 text-green-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  }
+
+  getAccessTypeLabel(accessType: number): string {
+    switch (accessType) {
+      case 0:
+        return 'Private';
+      case 1:
+        return 'Shared';
+      case 2:
+        return 'Public';
+      default:
+        return 'Unknown';
+    }
   }
 }
