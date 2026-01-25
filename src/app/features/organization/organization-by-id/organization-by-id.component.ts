@@ -50,10 +50,13 @@ import {CreateProjectReq} from '@api/project/models/create-project.req';
 export class OrganizationByIdComponent implements OnInit {
 
   showCreateDialog = signal<boolean>(false);
+  showDeleteDialog = signal<boolean>(false);
   isCreating = signal<boolean>(false);
+  isDeleting = signal<boolean>(false);
   organization = signal<OrganizationRes>(new OrganizationRes())
   projects = signal<ProjectRes[]>([])
   createProjectParams = new CreateProjectReq()
+  selectedProjectForDelete: ProjectRes | null = null
 
   constructor(
     private organizationService: OrganizationService,
@@ -145,7 +148,7 @@ export class OrganizationByIdComponent implements OnInit {
         label: 'Delete project',
         icon: 'pi pi-trash',
         command: () => {
-          this.deleteProject(project.id);
+          this.openDeleteDialog(project);
         }
       },
       {
@@ -156,6 +159,23 @@ export class OrganizationByIdComponent implements OnInit {
         }
       }
     ];
+  }
+
+  openDeleteDialog(project: ProjectRes): void {
+    this.selectedProjectForDelete = project;
+    this.showDeleteDialog.set(true);
+  }
+
+  cancelDelete(): void {
+    this.showDeleteDialog.set(false);
+    this.selectedProjectForDelete = null;
+  }
+
+  confirmDeleteProject(): void {
+    if (!this.selectedProjectForDelete) return;
+
+    this.isDeleting.set(true);
+    this.deleteProject(this.selectedProjectForDelete.id);
   }
 
   clickOnMenu(event: Event): void {
@@ -178,6 +198,12 @@ export class OrganizationByIdComponent implements OnInit {
             detail: 'Project was deleted.',
             life: 3000
           })
+
+          this.showDeleteDialog.set(false);
+          this.selectedProjectForDelete = null;
+        }),
+        finalize(() => {
+          this.isDeleting.set(false);
         })
       )
       .subscribe()
