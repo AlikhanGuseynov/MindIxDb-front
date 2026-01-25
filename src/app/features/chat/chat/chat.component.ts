@@ -4,6 +4,7 @@ import {
   Component,
   ElementRef,
   OnDestroy,
+  OnInit,
   signal,
   ViewChild,
   WritableSignal
@@ -24,6 +25,10 @@ import {MessagePartRes} from '@api/chat/models/message-part.res';
 import {MessagePartType} from '@api/chat/models/message-part.type';
 import {ChatChartComponent} from '@shared/components/shared/chat-chart/chat-chart.component';
 import {CreateSubscriptionDialogComponent} from '@shared/components/shared/create-subscription-dialog/create-subscription-dialog.component';
+import {ChatDraftService} from '@shared/service/chat-draft.service';
+import {CurrentContextService} from '@shared/service/current-context.service';
+import {OrganizationRes} from '@api/organization/models/organization.res';
+import {ProjectRes} from '@api/project/models/project.res';
 
 
 @Component({
@@ -41,7 +46,7 @@ import {CreateSubscriptionDialogComponent} from '@shared/components/shared/creat
   styleUrl: './chat.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ChatComponent implements OnDestroy, AfterViewChecked {
+export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   @ViewChild('messagesList') messagesList!: ElementRef;
 
   newMessage = '';
@@ -64,6 +69,8 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
     private signalrService: SignalrService,
     private _router: ActivatedRoute,
     private notificationService: NotificationService,
+    private chatDraftService: ChatDraftService,
+    private contextService: CurrentContextService,
   ) {
     this.chatId = this._router.snapshot.params['chatId'];
     this.chatService.getChatById(this.chatId)
@@ -72,6 +79,12 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
         tap((chatInfo) => {
           this.projectId = chatInfo.projectId;
           this.orgId = chatInfo.organizationId;
+          const orgContext = new OrganizationRes();
+          orgContext.id = chatInfo.organizationId;
+          const projectContext = new ProjectRes();
+          projectContext.id = chatInfo.projectId;
+          this.contextService.setOrganization(orgContext);
+          this.contextService.setProject(projectContext);
         })
       )
       .subscribe();
@@ -81,6 +94,10 @@ export class ChatComponent implements OnDestroy, AfterViewChecked {
   }
 
   ngOnInit(): void {
+    const draft = this.chatDraftService.consumeDraft();
+    if (draft) {
+      this.newMessage = draft;
+    }
   }
 
 

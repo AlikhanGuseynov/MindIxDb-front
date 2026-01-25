@@ -34,6 +34,11 @@ export const routes: Routes = [
         data: {title: 'Dashboard'}
       },
       {
+        path: 'main',
+        loadComponent: () => import('./features/main/main-page/main-page.component').then(com => com.MainPageComponent),
+        data: {title: 'Main'}
+      },
+      {
         path: 'organization',
         loadComponent: () => import('./features/organization/organization-list/organization-list.component').then(com => com.OrganizationListComponent),
         data: {title: 'Organizations'}
