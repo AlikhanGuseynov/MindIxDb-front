@@ -172,12 +172,14 @@
           <div class="flex flex-wrap justify-end gap-3">
             <p-button
               label="Cancel"
+              size="small"
               styleClass="p-button-text p-button-secondary"
               [disabled]="form.pristine || ((isSaving$ | async) ?? false)"
               (onClick)="cancel()"
             ></p-button>
             <p-button
               label="Save"
+              size="small"
               [loading]="(isSaving$ | async) ?? false"
               [disabled]="form.invalid || form.pristine || ((isSaving$ | async) ?? false)"
               (onClick)="save()"
