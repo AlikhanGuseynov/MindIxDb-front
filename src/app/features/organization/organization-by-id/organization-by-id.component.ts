@@ -183,6 +183,12 @@ export class OrganizationByIdComponent implements OnInit {
     event.preventDefault();
   }
 
+  toggleMenu(event: Event, menu: any): void {
+    event.stopPropagation();
+    event.preventDefault();
+    menu.toggle(event);
+  }
+
   deleteProject(projectId: string): void {
     this.projectService.delete(projectId)
       .pipe(
