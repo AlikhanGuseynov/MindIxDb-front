@@ -54,7 +54,6 @@
         <ng-template pTemplate="header">
           <tr class="text-xs text-[color:var(--p-text-muted-color)] bg-[color:var(--p-surface-50)]">
             <th class="text-left py-3 px-3 font-semibold">Name</th>
-            <th class="text-left py-3 px-3 font-semibold">Status</th>
             <th class="text-left py-3 px-3 font-semibold">Members</th>
             <th class="text-left py-3 px-3 font-semibold">Statistics</th>
             <th class="text-right py-3 px-3 font-semibold">Actions</th>
@@ -67,28 +66,23 @@
               <div class="font-semibold text-[color:var(--p-text-color)] text-sm md:text-base">{{ project.name }}</div>
             </td>
             <td class="py-3 px-3">
-              <p-tag
-                [severity]="getStatusSeverity(project.status)"
-                [value]="getStatusLabel(project.status)"
-                styleClass="font-medium">
-              </p-tag>
-            </td>
-            <td class="py-3 px-3">
               <p-avatarGroup styleClass="flex -space-x-1">
                 <p-avatar
                   *ngFor="let member of project.members.slice(0, 3); trackBy: trackByMemberId"
-                  [label]="getInitials(member.name)"
+                  [label]="member.avatarUrl? undefined : initials(member)"
+                  [image]="member.avatarUrl || undefined"
+                  [showDelay]="1000"
                   [pTooltip]="member.name + ' ' + member.surname"
                   [style]="{'background-color': getAvatarColor(member.name), 'color': 'white'}"
                   shape="circle"
-                  styleClass="border-2 border-white text-xs"
+                  styleClass="border-2 border-white"
                   tooltipPosition="top">
                 </p-avatar>
                 <p-avatar
                   *ngIf="project.members.length > 3"
                   [label]="'+' + (project.members.length - 3)"
                   shape="circle"
-                  styleClass="bg-gray-400 text-white border-2 border-white text-xs">
+                  styleClass="bg-gray-400 text-white border-2 border-white">
                 </p-avatar>
               </p-avatarGroup>
             </td>
@@ -134,84 +128,6 @@
       </p-table>
     </div>
 
-    <div *ngIf="projects().length > 0" class="px-6 py-5">
-      <h3 class="text-base font-semibold text-[color:var(--p-text-color)] mb-4">Project settings</h3>
-
-      <p-accordion styleClass="w-full">
-        <p-accordionTab
-          *ngFor="let project of projects()"
-          [header]="project.name || ''">
-
-          <div class="bg-[color:var(--p-surface-0)] p-4 md:p-6 rounded-xl border border-[color:var(--p-content-border-color)]">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-              <div class="bg-[color:var(--p-surface-0)] p-4 rounded-lg border border-[color:var(--p-content-border-color)]">
-                <h4 class="font-semibold text-[color:var(--p-text-color)] mb-3 flex items-center gap-2 text-sm md:text-base">
-                  <i class="pi pi-database text-[color:var(--p-primary-600)]"></i>
-                  Database
-                </h4>
-                <div class="space-y-2 text-xs md:text-sm">
-                  <div class="flex justify-between">
-                    <span class="text-[color:var(--p-text-muted-color)]">Type:</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="text-[color:var(--p-text-muted-color)]">Status:</span>
-                    <p-tag severity="success" styleClass="text-xs" value="Connected"></p-tag>
-                  </div>
-                </div>
-              </div>
-
-              <div class="bg-[color:var(--p-surface-0)] p-4 rounded-lg border border-[color:var(--p-content-border-color)]">
-                <h4 class="font-semibold text-[color:var(--p-text-color)] mb-3 flex items-center gap-2 text-sm md:text-base">
-                  <i class="pi pi-comments text-[color:var(--p-primary-600)]"></i>
-                  Chats
-                </h4>
-                <div class="space-y-2 text-xs md:text-sm">
-                  <div class="flex justify-between">
-                    <span class="text-[color:var(--p-text-muted-color)]">Active:</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="text-[color:var(--p-text-muted-color)]">Limit:</span>
-                    <span class="font-medium text-[color:var(--p-primary-700)]">Unlimited</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="bg-[color:var(--p-surface-0)] p-4 rounded-lg border border-[color:var(--p-content-border-color)]">
-                <h4 class="font-semibold text-[color:var(--p-text-color)] mb-3 flex items-center gap-2 text-sm md:text-base">
-                  <i class="pi pi-file-code text-[color:var(--p-primary-600)]"></i>
-                  Scripts
-                </h4>
-                <div class="space-y-2 text-xs md:text-sm">
-                  <div class="flex justify-between">
-                    <span class="text-[color:var(--p-text-muted-color)]">Total:</span>
-                  </div>
-                  <div class="flex justify-between">
-                    <span class="text-[color:var(--p-text-muted-color)]">Running:</span>
-                    <span class="font-medium text-[color:var(--p-primary-700)]">2</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <p-divider styleClass="my-4"></p-divider>
-            <div class="flex flex-col sm:flex-row gap-3">
-              <p-button
-                icon="pi pi-cog"
-                label="Configure"
-                size="small"
-                styleClass="p-button-outlined p-button-secondary w-full sm:w-auto">
-              </p-button>
-              <p-button
-                icon="pi pi-chart-line"
-                label="Statistics"
-                size="small"
-                styleClass="p-button-outlined p-button-secondary w-full sm:w-auto">
-              </p-button>
-            </div>
-          </div>
-        </p-accordionTab>
-      </p-accordion>
-    </div>
   </div>
 </div>
 

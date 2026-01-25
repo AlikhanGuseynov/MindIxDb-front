@@ -27,6 +27,7 @@ import {CreateProjectReq} from '@api/project/models/create-project.req';
 import {Tooltip} from 'primeng/tooltip';
 import {ConfirmationService, MessageService} from 'primeng/api';
 import {ConfirmDialog} from 'primeng/confirmdialog';
+import {ProfileRes} from '@api/profile/models/profile.res';
 
 @Component({
   selector: 'app-organization-by-id',
@@ -111,10 +112,6 @@ export class OrganizationByIdComponent implements OnInit {
     this.showCreateDialog.set(true);
   }
 
-  hideCreateProjectDialog(): void {
-    this.showCreateDialog.set(false);
-  }
-
   createProject(form: NgForm): void {
     if (form.invalid) return;
     this.isCreating.set(true);
@@ -134,41 +131,17 @@ export class OrganizationByIdComponent implements OnInit {
 
   }
 
-  getStatusLabel(status: string): string {
-    const statusMap: Record<string, string> = {
-      'active': 'Активный',
-      'inactive': 'Неактивный',
-      'draft': 'Черновик'
-    };
-    return statusMap[status] || status;
-  }
-
-  getStatusSeverity(status: string): string {
-    const severityMap: Record<string, string> = {
-      'active': 'success',
-      'inactive': 'danger',
-      'draft': 'warning'
-    };
-    return severityMap[status] || 'info';
-  }
-
-  getInitials(name: string): string {
-    return name
-      .split(' ')
-      .map(part => part.charAt(0))
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
+  initials(profile: ProfileRes): string {
+    const name = profile.name?.trim() || '';
+    const surname = profile.surname?.trim() || '';
+    const initials = `${name.charAt(0)}${surname.charAt(0)}`.toUpperCase();
+    return initials || 'U';
   }
 
   getAvatarColor(name: string): string {
     const colors = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#06B6D4'];
     const hash = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
     return colors[hash % colors.length];
-  }
-
-  trackByProjectId(project: ProjectRes): string {
-    return project.id;
   }
 
   trackByMemberId(index: number, member: ProjectResMembers): string {
