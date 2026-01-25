@@ -36,6 +36,7 @@ import {ProjectScriptsPageComponent} from '../../scripts/pages/project-scripts-p
 import {CreateProjectReq} from '@api/project/models/create-project.req';
 import {BoardsTabComponent} from '../../boards/components/boards-tab/boards-tab.component';
 import {SubscriptionsListPageComponent} from '../../subscriptions/pages/subscriptions-list-page/subscriptions-list-page.component';
+import {DataBaseListItemRes} from '@api/data-base/models/data-base-list-item.res';
 
 @Component({
   selector: 'app-project-by-id',
@@ -114,7 +115,7 @@ export class ProjectByIdComponent implements OnInit {
   connectionLoading = signal<boolean>(false)
   testConnectionResult = signal<boolean | null>(null)
   @ViewChild('createDatabaseForm') createDatabaseForm!: NgForm;
-  dataBaseList = signal<DatabaseRes[]>([])
+  dataBaseList = signal<DataBaseListItemRes[]>([])
   // private projectServiceSome = signal(new ProjectServiceSome());
   private messageService = signal(new MessageService());
   private confirmationService = signal(new ConfirmationService());
@@ -308,7 +309,7 @@ export class ProjectByIdComponent implements OnInit {
     this.dataBaseService.list(projectId)
       .pipe(
         take(1),
-        tap((res: DatabaseRes[]) => {
+        tap((res: DataBaseListItemRes[]) => {
           this.dataBaseList.set(res)
         })
       )

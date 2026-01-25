@@ -87,7 +87,8 @@
                   <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)]">Database name</th>
                   <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Table count</th>
                   <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Linked scripts</th>
-                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Actions</th>
+                  <th class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center">Subscribe to reports</th>
+                  <th width="320px" class="text-sm font-semibold text-[color:var(--p-text-muted-color)] text-center"></th>
                 </tr>
               </ng-template>
               <ng-template pTemplate="body" let-database>
@@ -100,20 +101,18 @@
                     {{ database.savedScriptsCount ?? 0 }}
                   </td>
                   <td class="text-center">
-                    <div class="flex gap-2 justify-left flex-wrap">
+                    <div class="flex gap-2 justify-end flex-wrap">
                       <p-button
-                        severity="secondary"
                         size="small"
                         label="Open chat"
-                        [text]="true"
                         (click)="initChat(database.id)"
                         tooltipPosition="top"
+                        styleClass="p-button"
                         pTooltip="Open chat and analysis">
                       </p-button>
                       <p-button
                         severity="secondary"
                         size="small"
-                        [text]="true"
                         tooltipPosition="top"
                         label="View schema"
                         [routerLink]="'data-base/' + database.id"
@@ -122,7 +121,6 @@
                       <p-button
                         severity="danger"
                         size="small"
-                        [text]="true"
                         tooltipPosition="top"
                         label="Delete"
                         pTooltip="Delete"

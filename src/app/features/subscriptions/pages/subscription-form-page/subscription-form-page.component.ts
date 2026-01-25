@@ -37,6 +37,7 @@ import {
   minutesToHhmm,
   parseBackendErrors
 } from '../../subscriptions.utils';
+import {DataBaseListItemRes} from '@api/data-base/models/data-base-list-item.res';
 
 interface SelectOption<T> {
   label: string;
@@ -77,7 +78,7 @@ export class SubscriptionFormPageComponent implements OnInit {
   subscriptionId = signal<string | null>(null);
 
   telegramConnections = signal<TelegramConnectionResDto[]>([]);
-  databases = signal<DatabaseRes[]>([]);
+  databases = signal<DataBaseListItemRes[]>([]);
 
   backendErrors = signal<CustomError[]>([]);
   fieldErrors = signal<Record<string, string>>({});
@@ -146,7 +147,7 @@ export class SubscriptionFormPageComponent implements OnInit {
           }
           const subscriptionId = this.subscriptionId();
           const databaseRequest$ = this.dataBaseService.list(projectId)
-            .pipe(catchError(() => of([] as DatabaseRes[])));
+            .pipe(catchError(() => of([] as DataBaseListItemRes[])));
           const telegramRequest$ = this.subscriptionsApi.listTelegramConnections(projectId);
           const subscriptionRequest$ = subscriptionId
             ? this.subscriptionsApi.getById(projectId, subscriptionId)

@@ -21,6 +21,7 @@ import {UpdateDraftTableReq} from '@api/data-base/models/update-draft-table.req'
 import {UpdateDraftColumnReq} from '@api/data-base/models/update-draft-column.req';
 import {AddColumnReferenceReq} from '@api/data-base/models/add-column-reference.req';
 import {ChangeHistoryRes} from '@api/data-base/models/сhange-history.res';
+import {DataBaseListItemRes} from '@api/data-base/models/data-base-list-item.res';
 
 @Injectable({
   providedIn: 'root'
@@ -33,12 +34,8 @@ export class DataBaseService {
   ) {
   }
 
-  list(projectId: string): Observable<DatabaseRes[]> {
-    return this._http.get<DatabaseRes[]>(this.getBaseUrl(projectId));
-  }
-
-  getAll(projectId: string): Observable<DatabaseRes[]> {
-    return this.list(projectId);
+  list(projectId: string): Observable<DataBaseListItemRes[]> {
+    return this._http.get<DataBaseListItemRes[]>(this.getBaseUrl(projectId));
   }
 
   getById(projectId: string, databaseId: string): Observable<DatabaseRes> {

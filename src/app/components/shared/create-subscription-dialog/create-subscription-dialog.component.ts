@@ -20,7 +20,6 @@ import {catchError, finalize, forkJoin, of, tap} from 'rxjs';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {SubscriptionsApi} from '@api/subscriptions/subscriptions.api';
 import {DataBaseService} from '@api/data-base/data-base.service';
-import {DatabaseRes} from '@api/data-base/models/database.res';
 import {
   CreateSubscriptionFromMessageReqDto,
   SubscriptionScheduleType,
@@ -33,6 +32,7 @@ import {
   hhmmToMinutes
 } from '../../../features/subscriptions/subscriptions.utils';
 import {MessageService} from 'primeng/api';
+import {DataBaseListItemRes} from '@api/data-base/models/data-base-list-item.res';
 
 interface SelectOption<T> {
   label: string;
@@ -72,7 +72,7 @@ export class CreateSubscriptionDialogComponent implements OnInit {
 
   loading = signal(false);
   saving = signal(false);
-  databases = signal<DatabaseRes[]>([]);
+  databases = signal<DataBaseListItemRes[]>([]);
   telegramConnections = signal<TelegramConnectionResDto[]>([]);
 
   scheduleOptions = SCHEDULE_TYPE_OPTIONS;
@@ -113,7 +113,7 @@ export class CreateSubscriptionDialogComponent implements OnInit {
     this.loading.set(true);
 
     const databaseRequest$ = this.dataBaseService.list(this.projectId)
-      .pipe(catchError(() => of([] as DatabaseRes[])));
+      .pipe(catchError(() => of([] as DataBaseListItemRes[])));
     const telegramRequest$ = this.subscriptionsApi.listTelegramConnections(this.projectId);
 
     forkJoin({
