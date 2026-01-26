@@ -20,7 +20,6 @@ export class HeaderComponent {
   private headerService = inject(HeaderService);
   private router = inject(Router);
 
-  // Signals Ð¸Ð· ÑÐµÑ€Ð²Ð¸ÑÐ°
   title = this.headerService.title;
   subtitle = this.headerService.subtitle;
   actions = this.headerService.actions;
