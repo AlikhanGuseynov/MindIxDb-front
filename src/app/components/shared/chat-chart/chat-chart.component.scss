@@ -1,6 +1,7 @@
-/* chat-chart-part.component.scss */
-.chart-part {
-  width: 1000px;
+.chart {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 240px;
 }
 
 .chart-header {
@@ -23,4 +24,10 @@
 
 .chart-empty {
   opacity: 0.7;
+}
+
+.chart-wrapper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+  gap: 12px;
 }

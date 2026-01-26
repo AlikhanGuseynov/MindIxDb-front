@@ -1,18 +1,25 @@
-<div class="chart-part" *ngIf="option as opt; else empty">
+<div *ngIf="option as opt; else empty" class="chart-part">
   <div class="chart-header">
     <div class="chart-title">{{ data.title }}</div>
   </div>
-  <div echarts [options]="opt" class="chart"></div>
+  <div class="chart-wrapper">
+    <div
+      [autoResize]="true"
+      [options]="opt"
+      class="chart"
+      echarts
+    ></div>
+  </div>
 </div>
 <div class="actions">
   @for (action of actions; track action.action) {
     <p-button
-      size="small"
+      (click)="afterClickToButton(action)"
       [icon]="'pi ' +  action.icon"
-      severity="secondary"
       [rounded]="true"
       [text]="true"
-      (click)="afterClickToButton(action)"
+      severity="secondary"
+      size="small"
     />
   }
 </div>
