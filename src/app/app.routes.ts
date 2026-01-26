@@ -29,12 +29,12 @@ export const routes: Routes = [
     component: MainWrapperComponent,
     children: [
       {
-        path: '',
+        path: 'dashboard',
         loadComponent: () => import('./features/dashboard/dashboard/dashboard.component').then(com => com.DashboardComponent),
         data: {title: 'Dashboard'}
       },
       {
-        path: 'main',
+        path: '',
         loadComponent: () => import('./features/main/main-page/main-page.component').then(com => com.MainPageComponent),
         data: {title: 'Main'}
       },

@@ -74,7 +74,7 @@
         >
           <div
             class="flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-blue-500 group-hover:text-blue-700">
-            <span [innerHTML]="item.icon | safeHtml"></span>
+            <i [class]="item.icon"></i>
           </div>
           <span *ngIf="isMobile || !isCollapsed" class="text-sm font-medium">{{ item.label }}</span>
         </a>
