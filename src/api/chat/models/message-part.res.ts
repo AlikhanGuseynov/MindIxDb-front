@@ -27,6 +27,7 @@ export type MessagePartRes =
 });
 
 export interface MessagePartResChartPayload {
+  stepId: string;
   title: string;
   spec: {
     library: 'echarts';
@@ -38,7 +39,7 @@ export interface MessagePartResChartPayload {
     encoding: {
       x: string;
       y: string[];
-      series?: string;
+      series?: string | null;
     };
     options?: Record<string, unknown>;
   };

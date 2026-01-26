@@ -43,7 +43,6 @@ export class ChatChartComponent implements OnChanges {
       this.option = null;
       return;
     }
-
     this.option = this.buildEchartsOption(this.data.spec);
   }
 
@@ -57,6 +56,7 @@ export class ChatChartComponent implements OnChanges {
       const nameKey = encoding.x;
       const valueKey = encoding.y[0];
       return {
+        ...this.safeOptions(options),
         title: { text: this.data.title },
         tooltip: { trigger: 'item' },
         legend: { show: true },
@@ -66,7 +66,6 @@ export class ChatChartComponent implements OnChanges {
             data: rowsAsObjects.map(r => ({ name: r[nameKey], value: r[valueKey] })),
           },
         ],
-        ...this.safeOptions(options),
       };
     }
 
@@ -79,13 +78,13 @@ export class ChatChartComponent implements OnChanges {
     }));
 
     return {
+      ...this.safeOptions(options),
       title: { text: this.data.title },
       tooltip: { trigger: 'axis' },
       legend: { show: true },
       xAxis: { type: 'category', data: rowsAsObjects.map(r => r[encoding.x]) },
       yAxis: { type: 'value' },
       series,
-      ...this.safeOptions(options),
     };
   }
 

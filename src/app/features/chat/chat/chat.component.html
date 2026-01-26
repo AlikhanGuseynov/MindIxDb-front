@@ -63,6 +63,11 @@
                 </div>
               }
               @case (messagePartType.Chart) {
+                <pre>
+                  <code>
+                    {{item.payloadJson | json}}
+                  </code>
+                </pre>
                 <div class="mt-3 message-bubble message-bubble-table w-100">
                   <app-chat-chart
                     [data]="item.payloadJson"
