@@ -70,7 +70,7 @@
                     [orgId]="orgId"
                     [projectId]="projectId"
                     [actions]="widgetActions"
-
+                    (onActionClick)="onActionClick($event, message)"
                     style="width: 500px;"
                   ></app-chat-chart>
                   <div class="message-meta">
@@ -130,4 +130,15 @@
     [messageId]="selectedMessageId()"
     [projectId]="projectId">
   </app-create-subscription-dialog>
+}
+
+@if (showBoardDialog() && orgId) {
+  <app-send-to-board-dialog
+    [visible]="showBoardDialog()"
+    [messageId]="boardMessageId()"
+    [resultKind]="boardResultKind()"
+    [orgId]="orgId"
+    (onClose)="showBoardDialog.set(false)"
+    (onSuccess)="onBoardSuccess($event)">
+  </app-send-to-board-dialog>
 }

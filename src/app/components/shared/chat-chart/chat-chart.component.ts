@@ -3,7 +3,6 @@ import { EChartsOption } from 'echarts';
 import {MessagePartResChartPayload} from '@api/chat/models/message-part.res';
 import {NgxEchartsDirective} from 'ngx-echarts';
 import {NgIf} from '@angular/common';
-import {SendToBoardButtonComponent} from '../../../features/boards/components/send-to-board-button/send-to-board-button.component';
 import {WidgetActionRes} from '@shared/models/widget-action.res';
 import {WidgetActionParams} from '@shared/models/widget-action.params';
 import {Button} from 'primeng/button';
@@ -13,7 +12,6 @@ import {Button} from 'primeng/button';
   imports: [
     NgxEchartsDirective,
     NgIf,
-    SendToBoardButtonComponent,
     Button
   ],
   templateUrl: './chat-chart.component.html',

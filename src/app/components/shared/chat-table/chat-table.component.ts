@@ -1,8 +1,5 @@
 import {ChangeDetectionStrategy, Component, EventEmitter, Input, Output} from '@angular/core';
 import {MessagePartResTablePayload} from '@api/chat/models/message-part.res';
-import {
-  SendToBoardButtonComponent
-} from '../../../features/boards/components/send-to-board-button/send-to-board-button.component';
 import {WidgetActionRes} from '@shared/models/widget-action.res';
 import {WidgetActionParams} from '@shared/models/widget-action.params';
 import {Button} from 'primeng/button';
@@ -10,7 +7,6 @@ import {Button} from 'primeng/button';
 @Component({
   selector: 'app-chat-table',
   imports: [
-    SendToBoardButtonComponent,
     Button
   ],
   templateUrl: './chat-table.component.html',

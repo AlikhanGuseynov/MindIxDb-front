@@ -1,13 +1,6 @@
 <div class="table-container">
   <div class="table-header">
     <div class="table-title">{{ data?.title }}</div>
-    @if (orgId) {
-      <app-send-to-board-button
-        [messageId]="messageId"
-        [resultKind]="'table'"
-        [orgId]="orgId">
-      </app-send-to-board-button>
-    }
   </div>
 
   <table class="table">

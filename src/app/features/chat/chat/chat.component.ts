@@ -33,6 +33,7 @@ import {OrganizationRes} from '@api/organization/models/organization.res';
 import {ProjectRes} from '@api/project/models/project.res';
 import {WidgetActionParams} from '@shared/models/widget-action.params';
 import {WidgetActionRes} from '@shared/models/widget-action.res';
+import {SendToBoardDialogComponent} from '../../boards/components/send-to-board-dialog/send-to-board-dialog.component';
 
 
 @Component({
@@ -42,6 +43,7 @@ import {WidgetActionRes} from '@shared/models/widget-action.res';
     ChatTableComponent,
     ChatChartComponent,
     CreateSubscriptionDialogComponent,
+    SendToBoardDialogComponent,
     DatePipe,
     NgIf,
     NgForOf,
@@ -64,16 +66,19 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   widgetActions: WidgetActionParams[] = [
     {
       icon: 'pi-th-large',
-      action: 'schedule'
+      action: 'board'
     },
     {
       icon: 'pi-sitemap',
-      action: 'board'
+      action: 'schedule'
     }
   ];
   showSubscriptionDialog = signal(false);
   selectedMessageId = signal('');
   selectedMessageName = signal('');
+  showBoardDialog = signal(false);
+  boardMessageId = signal('');
+  boardResultKind = signal<'table' | 'chart'>('table');
   private subscription = new Subscription();
   private shouldScrollToBottom = false;
 
@@ -273,11 +278,26 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   protected onActionClick($event: WidgetActionRes, message: MessageRes) {
     switch ($event.action) {
       case 'board':
+        this.sendToBoard($event);
         break;
       case 'schedule':
         this.scheduleToTelegram(message);
         break;
     }
+  }
+
+  sendToBoard($event: WidgetActionRes): void {
+    if (!$event.messageId || !this.orgId) {
+      return;
+    }
+    const resultKind: 'table' | 'chart' = 'spec' in $event.data ? 'chart' : 'table';
+    this.boardMessageId.set($event.messageId);
+    this.boardResultKind.set(resultKind);
+    this.showBoardDialog.set(true);
+  }
+
+  onBoardSuccess(event: {boardId: string; boardName: string}): void {
+    this.showBoardDialog.set(false);
   }
 
   private scrollToBottom(smooth: boolean = true): void {
