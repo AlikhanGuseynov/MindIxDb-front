@@ -29,6 +29,7 @@ import {ChatDraftService} from '@shared/service/chat-draft.service';
 import {CurrentContextService} from '@shared/service/current-context.service';
 import {OrganizationRes} from '@api/organization/models/organization.res';
 import {ProjectRes} from '@api/project/models/project.res';
+import {Button} from 'primeng/button';
 
 
 @Component({
@@ -40,7 +41,8 @@ import {ProjectRes} from '@api/project/models/project.res';
     CreateSubscriptionDialogComponent,
     DatePipe,
     NgIf,
-    NgForOf
+    NgForOf,
+    Button
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
