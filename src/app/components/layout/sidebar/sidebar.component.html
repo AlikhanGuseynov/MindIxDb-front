@@ -66,7 +66,6 @@
           (click)="handleNavClick()"
           *ngFor="let item of navigationItems"
           [attr.title]="!isMobile && isCollapsed ? item.label : null"
-          [class.w-12]="isCollapsed"
           [routerLinkActiveOptions]="{exact: true}"
           [routerLink]="item.route"
           class="group flex items-center gap-3 rounded-lg px-3 py-2 text-gray-600 transition-colors duration-150 hover:bg-blue-50 hover:text-blue-900"
