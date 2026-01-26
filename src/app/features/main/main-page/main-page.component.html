@@ -11,9 +11,9 @@
     <section class="mt-8 p-6">
 
       <div class="mt-6 flex flex-col gap-3">
-        <div
-          id="chat-wrapper"
-          class="relative rounded-2xl border border-gray-200 bg-white p-2 shadow-sm transition-all duration-300 ease-in-out hover:border-blue-300 focus-within:border-blue-400 focus-within:shadow-md">
+        <div class=" rounded-2xl">
+          <div
+            class="up-to-shadow rounded-2xl border border-gray-200 bg-white p-2 shadow-sm transition-all duration-300 ease-in-out hover:border-blue-300 focus-within:border-blue-400 focus-within:shadow-md">
           <textarea
             [(ngModel)]="askText"
             class="w-full h-33 resize-none border-none! px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
@@ -21,53 +21,54 @@
             placeholder="Ask anything about your data..."
             type="text"
           ></textarea>
-          <div class="flex align-center justify-between p-2">
-            <div class="flex align-center gap-2">
-              <p-dropdown
-                (ngModelChange)="onOrganizationChange($event)"
-                [(ngModel)]="selectedOrganizationId"
-                [ngClass]="{'p-invalid': showValidation && !selectedOrganizationId}"
-                [options]="organizationOptions"
-                [showClear]="true"
-                id="organizationSelect"
-                optionLabel="label"
-                optionValue="value"
-                placeholder="Select organization"
-                size="small"
-                styleClass="w-full"
-              ></p-dropdown>
-              <p-dropdown
-                (ngModelChange)="onProjectChange($event)"
-                [(ngModel)]="selectedProjectId"
-                [ngClass]="{'p-invalid': showValidation && !selectedProjectId}"
-                [options]="projectOptions"
-                [showClear]="true"
-                id="projectSelect"
-                optionLabel="label"
-                optionValue="value"
-                placeholder="Select project"
-                styleClass="w-full"
-              ></p-dropdown>
-              <p-dropdown
-                (ngModelChange)="onDatabaseChange($event)"
-                [(ngModel)]="selectedDatabaseId"
-                [ngClass]="{'p-invalid': showValidation && !selectedDatabaseId}"
-                [options]="databaseOptions"
-                [showClear]="true"
-                id="databaseSelect"
-                optionLabel="label"
-                optionValue="value"
-                placeholder="Select database"
-                styleClass="w-full"
-              ></p-dropdown>
+            <div class="flex align-center justify-between p-2">
+              <div class="flex align-center gap-2">
+                <p-dropdown
+                  (ngModelChange)="onOrganizationChange($event)"
+                  [(ngModel)]="selectedOrganizationId"
+                  [ngClass]="{'p-invalid': showValidation && !selectedOrganizationId}"
+                  [options]="organizationOptions"
+                  [showClear]="true"
+                  id="organizationSelect"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select organization"
+                  size="small"
+                  styleClass="w-full"
+                ></p-dropdown>
+                <p-dropdown
+                  (ngModelChange)="onProjectChange($event)"
+                  [(ngModel)]="selectedProjectId"
+                  [ngClass]="{'p-invalid': showValidation && !selectedProjectId}"
+                  [options]="projectOptions"
+                  [showClear]="true"
+                  id="projectSelect"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select project"
+                  styleClass="w-full"
+                ></p-dropdown>
+                <p-dropdown
+                  (ngModelChange)="onDatabaseChange($event)"
+                  [(ngModel)]="selectedDatabaseId"
+                  [ngClass]="{'p-invalid': showValidation && !selectedDatabaseId}"
+                  [options]="databaseOptions"
+                  [showClear]="true"
+                  id="databaseSelect"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Select database"
+                  styleClass="w-full"
+                ></p-dropdown>
+              </div>
+              <p-button
+                (onClick)="send()"
+                [disabled]="!canSend"
+                [loading]="isCreatingChat"
+                [rounded]="true"
+                icon="pi pi-arrow-up-right"
+              ></p-button>
             </div>
-            <p-button
-              (onClick)="send()"
-              [disabled]="!canSend"
-              [loading]="isCreatingChat"
-              [rounded]="true"
-              icon="pi pi-arrow-up-right"
-            ></p-button>
           </div>
         </div>
 

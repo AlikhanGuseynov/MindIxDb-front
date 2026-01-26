@@ -3,3 +3,56 @@
   --tw-shadow-colored: 0px 2px 8px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
+
+.up-to-shadow {
+  z-index: 5;
+  position: relative;
+}
+
+.shadow {
+  position: relative;
+  border-radius: var(--radius-2xl);
+}
+
+.shadow:before,
+.shadow:after {
+  border-radius: var(--radius-2xl);
+  content: "";
+  position: absolute;
+  top: -0px;
+  left: -0px;
+  background: linear-gradient(
+      45deg,
+      var(--p-tabs-tab-active-border-color),
+      var(--p-content-border-color),
+      var(--p-tabs-tab-active-border-color),
+      var(--p-content-border-color),
+      var(--p-tabs-tab-active-border-color),
+      var(--p-content-border-color),
+      var(--p-tabs-tab-active-border-color),
+      var(--p-content-border-color)
+  );
+  background-size: 400%;
+  width: calc(100% + 1px);
+  height: calc(100% + 1px);
+  z-index: 0;
+  animation: animate 20s linear infinite;
+}
+
+.shadow:after {
+  filter: blur(20px);
+}
+
+@keyframes animate {
+  0% {
+    background-position: 0 0;
+  }
+
+  50% {
+    background-position: 300% 0;
+  }
+
+  100% {
+    background-position: 0 0;
+  }
+}
