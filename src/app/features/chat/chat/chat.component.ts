@@ -24,12 +24,15 @@ import {ChatTableComponent} from '@shared/components/shared/chat-table/chat-tabl
 import {MessagePartRes} from '@api/chat/models/message-part.res';
 import {MessagePartType} from '@api/chat/models/message-part.type';
 import {ChatChartComponent} from '@shared/components/shared/chat-chart/chat-chart.component';
-import {CreateSubscriptionDialogComponent} from '@shared/components/shared/create-subscription-dialog/create-subscription-dialog.component';
+import {
+  CreateSubscriptionDialogComponent
+} from '@shared/components/shared/create-subscription-dialog/create-subscription-dialog.component';
 import {ChatDraftService} from '@shared/service/chat-draft.service';
 import {CurrentContextService} from '@shared/service/current-context.service';
 import {OrganizationRes} from '@api/organization/models/organization.res';
 import {ProjectRes} from '@api/project/models/project.res';
-import {Button} from 'primeng/button';
+import {WidgetActionParams} from '@shared/models/widget-action.params';
+import {WidgetActionRes} from '@shared/models/widget-action.res';
 
 
 @Component({
@@ -42,7 +45,6 @@ import {Button} from 'primeng/button';
     DatePipe,
     NgIf,
     NgForOf,
-    Button
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
@@ -59,12 +61,21 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   messages: WritableSignal<PaginationRes<MessageRes>> = signal(new PaginationRes<MessageRes>)
   messageStatusEnum = MessageStatusEnum;
   messagePartType = MessagePartType;
-  private subscription = new Subscription();
-  private shouldScrollToBottom = false;
-
+  widgetActions: WidgetActionParams[] = [
+    {
+      icon: 'pi-th-large',
+      action: 'schedule'
+    },
+    {
+      icon: 'pi-sitemap',
+      action: 'board'
+    }
+  ];
   showSubscriptionDialog = signal(false);
   selectedMessageId = signal('');
   selectedMessageName = signal('');
+  private subscription = new Subscription();
+  private shouldScrollToBottom = false;
 
   constructor(
     private chatService: ChatService,
@@ -233,10 +244,6 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     this.signalrService.sendMessage(this.chatId, this.newMessage)
   }
 
-  trackByMessageId(index: number, message: MessageRes): string {
-    return message.id;
-  }
-
   copy(text: string) {
     navigator.clipboard.writeText(text)
     this.notificationService.showSuccess('');
@@ -261,6 +268,16 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   onSubscriptionCreated(): void {
     this.notificationService.showSuccess('Subscription created successfully');
     this.showSubscriptionDialog.set(false);
+  }
+
+  protected onActionClick($event: WidgetActionRes, message: MessageRes) {
+    switch ($event.action) {
+      case 'board':
+        break;
+      case 'schedule':
+        this.scheduleToTelegram(message);
+        break;
+    }
   }
 
   private scrollToBottom(smooth: boolean = true): void {

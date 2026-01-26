@@ -38,3 +38,15 @@
     </tbody>
   </table>
 </div>
+<div class="actions">
+  @for (action of actions; track action.action) {
+    <p-button
+      size="small"
+      [icon]="'pi ' +  action.icon"
+      severity="secondary"
+      [rounded]="true"
+      [text]="true"
+      (click)="afterClickToButton(action)"
+    />
+  }
+</div>

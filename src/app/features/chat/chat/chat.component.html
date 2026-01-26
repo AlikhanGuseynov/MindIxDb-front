@@ -49,6 +49,8 @@
                     [messageId]="item.messageId"
                     [orgId]="orgId"
                     [projectId]="projectId"
+                    [actions]="widgetActions"
+                    (onActionClick)="onActionClick($event, message)"
                     style="width: 100%;"
                   ></app-chat-table>
                   <div class="message-meta">
@@ -58,24 +60,6 @@
                     </span>
                     }
                   </div>
-
-                  <p-button
-                    size="small"
-                    icon="pi pi-th-large"
-                    severity="secondary"
-                    [rounded]="true"
-                    [text]="true"
-                    (click)="scheduleToTelegram(message)"
-                  />
-                  <p-button
-                    size="small"
-                    icon="pi pi-sitemap"
-                    severity="secondary"
-                    [rounded]="true"
-                    [text]="true"
-                    (click)="scheduleToTelegram(message)"
-                  />
-
                 </div>
               }
               @case (messagePartType.Chart) {
@@ -85,6 +69,8 @@
                     [messageId]="item.messageId"
                     [orgId]="orgId"
                     [projectId]="projectId"
+                    [actions]="widgetActions"
+
                     style="width: 500px;"
                   ></app-chat-chart>
                   <div class="message-meta">

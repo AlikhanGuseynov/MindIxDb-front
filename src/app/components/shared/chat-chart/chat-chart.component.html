@@ -9,11 +9,20 @@
       </app-send-to-board-button>
     }
   </div>
-
-  <!-- ngx-echarts -->
   <div echarts [options]="opt" class="chart"></div>
 </div>
-
+<div class="actions">
+  @for (action of actions; track action.action) {
+    <p-button
+      size="small"
+      [icon]="'pi ' +  action.icon"
+      severity="secondary"
+      [rounded]="true"
+      [text]="true"
+      (click)="afterClickToButton(action)"
+    />
+  }
+</div>
 <ng-template #empty>
   <div class="chart-empty">Chart data is empty</div>
 </ng-template>

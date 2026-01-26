@@ -1,16 +1,20 @@
-import {ChangeDetectionStrategy, Component, Input, OnChanges} from '@angular/core';
+import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output} from '@angular/core';
 import { EChartsOption } from 'echarts';
 import {MessagePartResChartPayload} from '@api/chat/models/message-part.res';
 import {NgxEchartsDirective} from 'ngx-echarts';
 import {NgIf} from '@angular/common';
 import {SendToBoardButtonComponent} from '../../../features/boards/components/send-to-board-button/send-to-board-button.component';
+import {WidgetActionRes} from '@shared/models/widget-action.res';
+import {WidgetActionParams} from '@shared/models/widget-action.params';
+import {Button} from 'primeng/button';
 
 @Component({
   selector: 'app-chat-chart',
   imports: [
     NgxEchartsDirective,
     NgIf,
-    SendToBoardButtonComponent
+    SendToBoardButtonComponent,
+    Button
   ],
   templateUrl: './chat-chart.component.html',
   styleUrl: './chat-chart.component.scss',
@@ -21,6 +25,18 @@ export class ChatChartComponent implements OnChanges {
   @Input({ required: true }) messageId!: string;
   @Input({ required: true }) projectId!: string;
   @Input({ required: true }) orgId!: string;
+  @Input() actions: WidgetActionParams[] = [];
+  @Output() onActionClick = new EventEmitter<WidgetActionRes>();
+
+  protected afterClickToButton($event: WidgetActionParams) {
+    this.onActionClick.emit({
+      action: $event.action,
+      data: this.data,
+      messageId: this.messageId,
+      projectId: this.projectId,
+      orgId: this.orgId,
+    })
+  }
 
   option: EChartsOption | null = null;
 
@@ -87,4 +103,6 @@ export class ChatChartComponent implements OnChanges {
     // Чтобы случайно не перезатереть обязательные поля, держим options как "добавочные"
     return options ? { ...options } : {};
   }
+
+
 }
