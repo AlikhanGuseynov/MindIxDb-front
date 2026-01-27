@@ -14,7 +14,7 @@ import {Button} from 'primeng/button';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ChatTableComponent {
-  @Input({required: true}) data!: MessagePartResTablePayload;
+  @Input({required: true}) data!: MessagePartResTablePayload | undefined;
   @Input({required: true}) messageId!: string;
   @Input({required: true}) projectId!: string;
   @Input({required: true}) orgId!: string;
@@ -24,6 +24,7 @@ export class ChatTableComponent {
   protected afterClickToButton($event: WidgetActionParams) {
     this.onActionClick.emit({
       action: $event.action,
+      // @ts-ignore
       data: this.data,
       messageId: this.messageId,
       projectId: this.projectId,

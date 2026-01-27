@@ -47,7 +47,6 @@ import {SendToBoardDialogComponent} from '../../boards/components/send-to-board-
     DatePipe,
     NgIf,
     NgForOf,
-    JsonPipe,
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
