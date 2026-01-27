@@ -5,7 +5,7 @@ import {Router} from '@angular/router';
 import {DropdownModule} from 'primeng/dropdown';
 import {ButtonModule} from 'primeng/button';
 import {InputTextModule} from 'primeng/inputtext';
-import {TabViewModule} from 'primeng/tabview';
+import {CarouselModule} from 'primeng/carousel';
 import {OrganizationService} from '@api/organization/organization.service';
 import {ProjectService} from '@api/project/project.service';
 import {DataBaseService} from '@api/data-base/data-base.service';
@@ -40,7 +40,7 @@ interface SelectOption {
     DropdownModule,
     ButtonModule,
     InputTextModule,
-    TabViewModule,
+    CarouselModule,
     NgClass
   ],
   templateUrl: './main-page.component.html',
@@ -59,9 +59,6 @@ export class MainPageComponent implements OnInit {
   askText = '';
   showValidation = false;
   isCreatingChat = false;
-  activeTabIndex = 0;
-
-  readonly tabs = ['All', 'Analysis', 'Monitoring', 'Exploration', 'Reporting'] as const;
   readonly quickActions = [
     'Explore schema',
     'Analyze metrics',
@@ -135,14 +132,6 @@ export class MainPageComponent implements OnInit {
         value: database.id
       }));
   }
-
-  getTemplatesForTab(tab: string): TemplatePrompt[] {
-    if (tab === 'All') {
-      return this.templates;
-    }
-    return this.templates.filter(template => template.category === tab);
-  }
-
 
   get contextReady(): boolean {
     return Boolean(this.selectedOrganizationId && this.selectedProjectId && this.selectedDatabaseId);

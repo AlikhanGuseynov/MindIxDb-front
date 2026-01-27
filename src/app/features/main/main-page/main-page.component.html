@@ -85,29 +85,36 @@
     </section>
 
     <section class="mt-8">
-      <p-tabView [(activeIndex)]="activeTabIndex">
-        <p-tabPanel *ngFor="let tab of tabs" [header]="tab">
-          <div
-            [ngClass]="{'opacity-60 pointer-events-none': !contextReady || isCreatingChat}"
-            class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
-          >
-            <button
-              (click)="selectTemplate(template)"
-              *ngFor="let template of getTemplatesForTab(tab)"
-              [disabled]="!contextReady || isCreatingChat"
-              class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-5 text-left transition-colors hover:border-[color:var(--p-primary-300)]"
-              type="button"
-            >
-              <p class="text-xs uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]">
-                {{ template.category }}
-              </p>
-              <p class="mt-3 text-sm font-semibold text-[color:var(--p-text-color)]">
-                {{ template.prompt }}
-              </p>
-            </button>
-          </div>
-        </p-tabPanel>
-      </p-tabView>
+      <div [ngClass]="{'opacity-60 pointer-events-none': !contextReady || isCreatingChat}">
+        <p-carousel
+          [value]="templates"
+          [numVisible]="3"
+          [numScroll]="3"
+          [circular]="false"
+          [responsiveOptions]="[
+            {breakpoint: '1024px', numVisible: 2, numScroll: 2},
+            {breakpoint: '768px', numVisible: 1, numScroll: 1}
+          ]"
+        >
+          <ng-template let-template pTemplate="item">
+            <div class="px-2">
+              <button
+                (click)="selectTemplate(template)"
+                [disabled]="!contextReady || isCreatingChat"
+                class="w-full rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-5 text-left transition-colors hover:border-[color:var(--p-primary-300)]"
+                type="button"
+              >
+                <p class="text-xs uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]">
+                  {{ template.category }}
+                </p>
+                <p class="mt-3 text-sm font-semibold text-[color:var(--p-text-color)]">
+                  {{ template.prompt }}
+                </p>
+              </button>
+            </div>
+          </ng-template>
+        </p-carousel>
+      </div>
       <p class="mt-3 text-xs text-[color:var(--p-text-muted-color)]">
         Templates unlock once a context is selected.
       </p>
