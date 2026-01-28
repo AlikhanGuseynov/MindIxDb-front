@@ -12,11 +12,10 @@
   flex-wrap: nowrap;
   justify-content: space-between;
   height: 100vh;
-  background: var(--color-gray-50);
 }
 
 .router-outlet-wrapper {
   height: 100vh;
   overflow-y: auto;
-  background-image: linear-gradient(to right top, #ffffff, #fefeff, #fcfdff, #f9fcff, #f6fcff);
+  //background-image: linear-gradient(to right top, #ffffff, #fefeff, #fcfdff, #f9fcff, #f6fcff);
 }
