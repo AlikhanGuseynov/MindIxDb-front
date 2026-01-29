@@ -3,3 +3,18 @@
     object-fit: cover;
   }
 }
+
+.logo-container {
+  .logo-icon {
+    display: none;
+  }
+
+  &:hover {
+    .logo-img {
+      display: none;
+    }
+    .logo-icon {
+      display: block;
+    }
+  }
+}

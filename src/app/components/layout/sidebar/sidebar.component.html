@@ -31,8 +31,17 @@
       class="flex items-center gap-1"
     >
       <div
-        class="flex h-10 w-10 min-w-10 items-center justify-center rounded-lg border border-gray-300 bg-white text-blue-700">
-        <span class="text-base font-semibold">M</span>
+        (click)="!isMobile && isCollapsed && toggleCollapsed()"
+        [ngClass]="{'cursor-pointer hover:bg-blue-50 hover:border-blue-300': !isMobile && isCollapsed}"
+        class="logo-container flex h-10 w-10 min-w-10 items-center justify-center rounded-lg border border-gray-300 bg-white transition-colors duration-150">
+        <img
+          src="assets/images/brand/fav.png"
+          alt="MindixDB"
+          [ngClass]="{'logo-img': !isMobile && isCollapsed}"
+          class="h-6 w-6 object-contain">
+        <i
+          *ngIf="!isMobile && isCollapsed"
+          class="pi pi-angle-right text-blue-600 logo-icon"></i>
       </div>
       <div *ngIf="isMobile || !isCollapsed" class="min-w-0 ml-2">
         <p class="text-xs text-gray-700">MindixDB</p>
