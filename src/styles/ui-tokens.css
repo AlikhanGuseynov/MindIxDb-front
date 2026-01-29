@@ -1,0 +1,29 @@
+:root {
+  --primary-color: #2563eb;
+  --primary-color-text: #ffffff;
+
+  --surface-ground: #ffffff;
+  --surface-card: #ffffff;
+  --surface-overlay: #ffffff;
+  --surface-border: #d1d5db;
+
+  --text-color: #111827;
+  --text-color-secondary: #374151;
+
+  --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.2);
+
+  /* PrimeNG token mappings */
+  --p-primary-color: var(--primary-color);
+  --p-primary-contrast-color: var(--primary-color-text);
+  --p-surface-0: var(--surface-card);
+  --p-surface-50: #f9fafb;
+  --p-surface-100: #f3f4f6;
+  --p-surface-200: #e5e7eb;
+  --p-surface-300: var(--surface-border);
+  --p-content-border-color: var(--surface-border);
+  --p-text-color: var(--text-color);
+  --p-text-muted-color: var(--text-color-secondary);
+  --p-highlight-background: #eff6ff;
+  --p-highlight-color: #1e3a8a;
+  --p-focus-ring: var(--focus-ring);
+}

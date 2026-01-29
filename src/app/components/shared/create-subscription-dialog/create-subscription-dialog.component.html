@@ -12,13 +12,14 @@
     <div class="flex flex-col gap-4">
       <!-- Name -->
       <div class="flex flex-col gap-2">
-        <label for="name" class="font-semibold">Name *</label>
+        <label for="name" class="ui-label">Name *</label>
         <input
           id="name"
           type="text"
           pInputText
           formControlName="name"
           placeholder="Enter subscription name"
+          class="ui-input w-full"
           [class.ng-invalid]="form.get('name')?.invalid && form.get('name')?.touched" />
         <small *ngIf="getControlError('name')" class="text-red-500">
           {{ getControlError('name') }}
@@ -27,7 +28,7 @@
 
       <!-- Telegram Connection -->
       <div class="flex flex-col gap-2">
-        <label for="telegram" class="font-semibold">Telegram Chat *</label>
+        <label for="telegram" class="ui-label">Telegram Chat *</label>
         <p-dropdown
           id="telegram"
           formControlName="telegramConnectionId"
@@ -37,7 +38,7 @@
           optionValue="value"
           optionDisabled="disabled"
           [showClear]="false"
-          [style]="{width: '100%'}">
+          styleClass="w-full">
         </p-dropdown>
         <small *ngIf="getControlError('telegramConnectionId')" class="text-red-500">
           {{ getControlError('telegramConnectionId') }}
@@ -46,7 +47,7 @@
 
       <!-- Schedule Type -->
       <div class="flex flex-col gap-2">
-        <label for="scheduleType" class="font-semibold">Schedule *</label>
+        <label for="scheduleType" class="ui-label">Schedule *</label>
         <p-dropdown
           id="scheduleType"
           formControlName="scheduleType"
@@ -55,13 +56,13 @@
           optionLabel="label"
           optionValue="value"
           [showClear]="false"
-          [style]="{width: '100%'}">
+          styleClass="w-full">
         </p-dropdown>
       </div>
 
       <!-- Interval Minutes (if scheduleType === 1) -->
       <div *ngIf="form.get('scheduleType')?.value === 1" class="flex flex-col gap-2">
-        <label for="intervalMinutes" class="font-semibold">Interval (minutes) *</label>
+        <label for="intervalMinutes" class="ui-label">Interval (minutes) *</label>
         <input
           id="intervalMinutes"
           type="number"
@@ -70,6 +71,7 @@
           placeholder="5-1440"
           min="5"
           max="1440"
+          class="ui-input w-full"
           [class.ng-invalid]="form.get('intervalMinutes')?.invalid && form.get('intervalMinutes')?.touched" />
         <small *ngIf="getControlError('intervalMinutes')" class="text-red-500">
           {{ getControlError('intervalMinutes') }}
@@ -78,12 +80,13 @@
 
       <!-- Time of Day (if scheduleType === 2 or 3) -->
       <div *ngIf="form.get('scheduleType')?.value === 2 || form.get('scheduleType')?.value === 3" class="flex flex-col gap-2">
-        <label for="timeOfDay" class="font-semibold">Time of Day *</label>
+        <label for="timeOfDay" class="ui-label">Time of Day *</label>
         <input
           id="timeOfDay"
           type="time"
           pInputText
           formControlName="timeOfDay"
+          class="ui-input w-full"
           [class.ng-invalid]="form.get('timeOfDay')?.invalid && form.get('timeOfDay')?.touched" />
         <small *ngIf="getControlError('timeOfDay')" class="text-red-500">
           {{ getControlError('timeOfDay') }}
@@ -92,7 +95,7 @@
 
       <!-- Day of Week (if scheduleType === 3) -->
       <div *ngIf="form.get('scheduleType')?.value === 3" class="flex flex-col gap-2">
-        <label for="dayOfWeek" class="font-semibold">Day of Week *</label>
+        <label for="dayOfWeek" class="ui-label">Day of Week *</label>
         <p-dropdown
           id="dayOfWeek"
           formControlName="dayOfWeek"
@@ -101,7 +104,7 @@
           optionLabel="label"
           optionValue="value"
           [showClear]="false"
-          [style]="{width: '100%'}">
+          styleClass="w-full">
         </p-dropdown>
         <small *ngIf="getControlError('dayOfWeek')" class="text-red-500">
           {{ getControlError('dayOfWeek') }}
@@ -110,17 +113,18 @@
 
       <!-- Timezone -->
       <div class="flex flex-col gap-2">
-        <label for="timezone" class="font-semibold">Timezone</label>
+        <label for="timezone" class="ui-label">Timezone</label>
         <input
           id="timezone"
           type="text"
           pInputText
           formControlName="timezone"
-          placeholder="Asia/Baku" />
+          placeholder="Asia/Baku"
+          class="ui-input w-full" />
       </div>
 
       <!-- Options -->
-      <div class="flex gap-6">
+      <div class="flex gap-6 text-sm text-gray-700">
         <div class="flex items-center gap-2">
           <p-inputSwitch formControlName="isEnabled" inputId="isEnabled"></p-inputSwitch>
           <label for="isEnabled">Enabled</label>

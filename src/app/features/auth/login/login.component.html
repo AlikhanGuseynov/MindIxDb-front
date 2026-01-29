@@ -1,17 +1,17 @@
 <div class="w-full max-w-md space-y-8">
   <div class="space-y-2">
-    <p class="text-xs font-semibold uppercase tracking-[0.3em] text-[color:var(--p-primary-600)]">Sign in</p>
-    <h2 class="text-2xl font-semibold text-[color:var(--p-text-color)]">Access your workspace</h2>
-    <p class="text-sm text-[color:var(--p-text-muted-color)]">Enter your credentials to continue.</p>
+    <p class="text-xs font-semibold uppercase tracking-[0.3em] text-blue-600">Sign in</p>
+    <h2 class="text-2xl font-semibold text-gray-900">Access your workspace</h2>
+    <p class="text-sm text-gray-700">Enter your credentials to continue.</p>
   </div>
 
   <form class="space-y-5" (ngSubmit)="login()">
     <div class="space-y-2">
-      <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="email">Email</label>
+      <label class="ui-label uppercase tracking-[0.2em]" for="email">Email</label>
       <input
         pInputText
         [(ngModel)]="data.email"
-        class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+        class="ui-input w-full"
         id="email"
         name="email"
         placeholder="you@company.com"
@@ -21,11 +21,11 @@
     </div>
 
     <div class="space-y-2">
-      <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="password">Password</label>
+      <label class="ui-label uppercase tracking-[0.2em]" for="password">Password</label>
       <input
         pInputText
         [(ngModel)]="data.password"
-        class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+        class="ui-input w-full"
         id="password"
         name="password"
         placeholder="Enter your password"
@@ -35,18 +35,18 @@
     </div>
 
     <div class="flex items-center justify-between text-sm">
-      <label class="flex items-center gap-2 text-[color:var(--p-text-muted-color)]">
-        <input class="h-4 w-4 rounded border-[color:var(--p-content-border-color)] text-[color:var(--p-primary-color)] focus:ring-[color:var(--p-primary-300)]" type="checkbox" />
+      <label class="flex items-center gap-2 text-gray-700">
+        <input class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-200" type="checkbox" />
         Remember me
       </label>
-      <a class="text-[color:var(--p-primary-color)] hover:text-[color:var(--p-primary-600)]" [routerLink]="'/auth/forgot-password'">Forgot password?</a>
+      <a class="text-blue-600 hover:text-blue-700" [routerLink]="'/auth/forgot-password'">Forgot password?</a>
     </div>
 
-    <p-button label="Sign in" type="submit" styleClass="w-full" [loading]="isSubmitting" [disabled]="isSubmitting"></p-button>
+    <p-button label="Sign in" type="submit" styleClass="w-full" [outlined]="true" [loading]="isSubmitting" [disabled]="isSubmitting"></p-button>
   </form>
 
-  <div class="text-center text-sm text-[color:var(--p-text-muted-color)]">
+  <div class="text-center text-sm text-gray-700">
     Don't have an account?
-    <a class="text-[color:var(--p-primary-color)] hover:text-[color:var(--p-primary-600)]" [routerLink]="'/auth/register'">Create one</a>
+    <a class="text-blue-600 hover:text-blue-700" [routerLink]="'/auth/register'">Create one</a>
   </div>
 </div>

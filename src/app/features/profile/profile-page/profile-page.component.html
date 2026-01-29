@@ -1,20 +1,20 @@
 <div class="w-full profile-page" [class]="embedded ? 'px-0 py-0' : 'px-6 py-6'">
   <div class="mb-6" *ngIf="!embedded">
-    <p class="text-xs font-semibold uppercase tracking-[0.3em] text-[color:var(--p-primary-600)]">Profile</p>
-    <h1 class="text-2xl font-semibold text-[color:var(--p-text-color)]">Your account</h1>
-    <p class="text-sm text-[color:var(--p-text-muted-color)]">Manage personal details.</p>
+    <p class="text-xs font-semibold uppercase tracking-[0.3em] text-blue-600">Profile</p>
+    <h1 class="text-2xl font-semibold text-gray-900">Your account</h1>
+    <p class="text-sm text-gray-700">Manage personal details.</p>
   </div>
 
   <ng-container *ngIf="(isLoading$ | async); else profileContent">
     <div class="grid gap-6 lg:grid-cols-[280px_1fr]">
-      <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-6 flex items-center justify-center">
+      <div class="ui-card flex items-center justify-center">
         <div class="flex flex-col items-center gap-4">
           <p-skeleton shape="circle" size="96px"></p-skeleton>
           <p-skeleton width="70%" height="1.25rem"></p-skeleton>
           <p-skeleton width="90%" height="2.5rem"></p-skeleton>
         </div>
       </div>
-      <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-6">
+      <div class="ui-card">
         <div class="grid gap-4 md:grid-cols-2">
           <p-skeleton height="3rem"></p-skeleton>
           <p-skeleton height="3rem"></p-skeleton>
@@ -35,20 +35,20 @@
 
   <ng-template #profileContent>
     <div class="grid gap-6 lg:grid-cols-[280px_1fr]" *ngIf="profile$ | async as profile">
-      <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-6 flex items-center justify-center">
+      <div class="ui-card flex items-center justify-center">
         <div class="flex flex-col items-center gap-4">
           <p-avatar
             [image]="profile.avatarUrl || undefined"
             [label]="profile.avatarUrl ? '' : initials(profile)"
             size="xlarge"
             shape="circle"
-            styleClass="bg-[color:var(--p-primary-500)] text-[color:var(--p-primary-contrast-color)]"
+            styleClass="bg-blue-600 text-white"
           ></p-avatar>
           <div class="text-center">
-            <p class="text-sm font-semibold text-[color:var(--p-text-color)]">
+            <p class="text-sm font-semibold text-gray-900">
               {{ profile.name || 'Your name' }} {{ profile.surname || '' }}
             </p>
-            <p class="text-xs text-[color:var(--p-text-muted-color)]">
+            <p class="text-xs text-gray-700">
               {{ profile.email || 'your@email.com' }}
             </p>
           </div>
@@ -66,7 +66,9 @@
             ></p-fileUpload>
             <p-button
               label="Remove avatar"
-              styleClass="w-full p-button-text p-button-secondary"
+              styleClass="w-full"
+              [text]="true"
+              severity="secondary"
               [disabled]="(isAvatarUploading$ | async) ?? false"
               (onClick)="removeAvatar()"
             ></p-button>
@@ -74,51 +76,51 @@
         </div>
       </div>
 
-      <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-6">
+      <div class="ui-card">
         <form [formGroup]="form" class="space-y-6">
           <div class="grid gap-4 md:grid-cols-4">
             <div class="space-y-2">
-              <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="name">First name</label>
+              <label class="ui-label uppercase tracking-[0.2em]" for="name">First name</label>
               <input
                 pInputText
                 id="name"
                 type="text"
                 formControlName="name"
-                class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)]"
+                class="ui-input w-full"
               />
             </div>
             <div class="space-y-2">
-              <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="surname">Last name</label>
+              <label class="ui-label uppercase tracking-[0.2em]" for="surname">Last name</label>
               <input
                 pInputText
                 id="surname"
                 type="text"
                 formControlName="surname"
-                class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)]"
+                class="ui-input w-full"
               />
             </div>
             <div class="space-y-2">
-              <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="email">Email</label>
+              <label class="ui-label uppercase tracking-[0.2em]" for="email">Email</label>
               <input
                 pInputText
                 id="email"
                 type="email"
                 formControlName="email"
-                class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-muted-color)]"
+                class="ui-input w-full"
               />
             </div>
             <div class="space-y-2">
-              <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="timezone">Timezone</label>
+              <label class="ui-label uppercase tracking-[0.2em]" for="timezone">Timezone</label>
               <input
                 pInputText
                 id="timezone"
                 type="text"
                 formControlName="timezone"
-                class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)]"
+                class="ui-input w-full"
               />
             </div>
             <div class="space-y-2">
-              <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="language">Language</label>
+              <label class="ui-label uppercase tracking-[0.2em]" for="language">Language</label>
               <p-dropdown
                 inputId="language"
                 formControlName="language"
@@ -128,7 +130,7 @@
               ></p-dropdown>
             </div>
             <div class="space-y-2">
-              <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="uiTheme">UI theme</label>
+              <label class="ui-label uppercase tracking-[0.2em]" for="uiTheme">UI theme</label>
               <p-dropdown
                 inputId="uiTheme"
                 formControlName="uiTheme"
@@ -138,33 +140,33 @@
               ></p-dropdown>
             </div>
             <div class="space-y-2">
-              <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="jobTitle">Job title</label>
+              <label class="ui-label uppercase tracking-[0.2em]" for="jobTitle">Job title</label>
               <input
                 pInputText
                 id="jobTitle"
                 type="text"
                 formControlName="jobTitle"
-                class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)]"
+                class="ui-input w-full"
               />
             </div>
             <div class="space-y-2">
-              <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="company">Company</label>
+              <label class="ui-label uppercase tracking-[0.2em]" for="company">Company</label>
               <input
                 pInputText
                 id="company"
                 type="text"
                 formControlName="company"
-                class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)]"
+                class="ui-input w-full"
               />
             </div>
             <div class="space-y-2 md:col-span-4">
-              <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="bio">Bio</label>
+              <label class="ui-label uppercase tracking-[0.2em]" for="bio">Bio</label>
               <textarea
                 pInputTextarea
                 id="bio"
                 rows="4"
                 formControlName="bio"
-                class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)]"
+                class="ui-input w-full"
               ></textarea>
             </div>
           </div>
@@ -173,7 +175,8 @@
             <p-button
               label="Cancel"
               size="small"
-              styleClass="p-button-text p-button-secondary"
+              [text]="true"
+              severity="secondary"
               [disabled]="form.pristine || ((isSaving$ | async) ?? false)"
               (onClick)="cancel()"
             ></p-button>
@@ -183,6 +186,7 @@
               [loading]="(isSaving$ | async) ?? false"
               [disabled]="form.invalid || form.pristine || ((isSaving$ | async) ?? false)"
               (onClick)="save()"
+              [outlined]="true"
             ></p-button>
           </div>
         </form>

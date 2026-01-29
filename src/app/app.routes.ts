@@ -7,8 +7,14 @@ import {ForgotPasswordComponent} from './features/auth/forgot-password/forgot-pa
 import {scriptsRoutes} from './features/scripts/scripts.routes';
 import {boardsRoutes} from './features/boards/boards.routes';
 import {subscriptionsRoutes} from './features/subscriptions/subscriptions.routes';
+import {environment} from '../environments/environments';
 
 export const routes: Routes = [
+  ...(environment.production ? [] : [{
+    path: 'dev/ui-sandbox',
+    loadComponent: () => import('./dev/ui-sandbox/ui-sandbox.component').then(c => c.UiSandboxComponent),
+    data: {title: 'UI Sandbox'}
+  }]),
   {
     path: 'b/:token',
     loadComponent: () => import('./features/boards/pages/public-board-view-page/public-board-view-page.component').then(c => c.PublicBoardViewPageComponent),

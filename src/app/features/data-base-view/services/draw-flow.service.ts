@@ -228,7 +228,7 @@ export class DrawFlowService {
   `).join('');
 
     return `
-    <div class="w-[250px] node-custom-inner rounded-lg border border-gray-300 bg-white shadow-sm text-sm text-gray-800 font-medium overflow-hidden">
+    <div class="w-[250px] node-custom-inner rounded-lg border border-gray-300 bg-white text-sm text-gray-900 font-medium overflow-hidden">
       <div class="flex items-center justify-between px-3 py-2 border-none">
         <span class="truncate font-semibold text-sm"><b>${table.name}</b></span>
         <span class="text-xs text-gray-500">

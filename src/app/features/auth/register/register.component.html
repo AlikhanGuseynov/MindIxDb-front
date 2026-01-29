@@ -1,18 +1,18 @@
 <div class="w-full max-w-md space-y-8">
   <div class="space-y-2">
-    <p class="text-xs font-semibold uppercase tracking-[0.3em] text-[color:var(--p-primary-600)]">Create account</p>
-    <h2 class="text-2xl font-semibold text-[color:var(--p-text-color)]">Join MindixDB</h2>
-    <p class="text-sm text-[color:var(--p-text-muted-color)]">Set up your workspace in a minute.</p>
+    <p class="text-xs font-semibold uppercase tracking-[0.3em] text-blue-600">Create account</p>
+    <h2 class="text-2xl font-semibold text-gray-900">Join MindixDB</h2>
+    <p class="text-sm text-gray-700">Set up your workspace in a minute.</p>
   </div>
 
   <form class="space-y-5" (ngSubmit)="register()">
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div class="space-y-2">
-        <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="name">First name</label>
+        <label class="ui-label uppercase tracking-[0.2em]" for="name">First name</label>
         <input
           pInputText
           [(ngModel)]="data.name"
-          class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+          class="ui-input w-full"
           id="name"
           name="name"
           placeholder="Enter name"
@@ -21,11 +21,11 @@
         />
       </div>
       <div class="space-y-2">
-        <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="surname">Last name</label>
+        <label class="ui-label uppercase tracking-[0.2em]" for="surname">Last name</label>
         <input
           pInputText
           [(ngModel)]="data.surname"
-          class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+          class="ui-input w-full"
           id="surname"
           name="surname"
           placeholder="Enter surname"
@@ -36,11 +36,11 @@
     </div>
 
     <div class="space-y-2">
-      <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="email">Work email</label>
+      <label class="ui-label uppercase tracking-[0.2em]" for="email">Work email</label>
       <input
         pInputText
         [(ngModel)]="data.email"
-        class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+        class="ui-input w-full"
         id="email"
         name="email"
         placeholder="you@company.com"
@@ -50,11 +50,11 @@
     </div>
 
     <div class="space-y-2">
-      <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="password">Password</label>
+      <label class="ui-label uppercase tracking-[0.2em]" for="password">Password</label>
       <input
         pInputText
         [(ngModel)]="data.password"
-        class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+        class="ui-input w-full"
         id="password"
         name="password"
         placeholder="Create a password"
@@ -67,13 +67,14 @@
       label="Create account"
       type="submit"
       styleClass="w-full"
+      [outlined]="true"
       [loading]="isSubmitting"
       [disabled]="isSubmitting"
     ></p-button>
   </form>
 
-  <div class="text-center text-sm text-[color:var(--p-text-muted-color)]">
+  <div class="text-center text-sm text-gray-700">
     Already have an account?
-    <a class="text-[color:var(--p-primary-color)] hover:text-[color:var(--p-primary-600)]" [routerLink]="'/auth/login'">Sign in</a>
+    <a class="text-blue-600 hover:text-blue-700" [routerLink]="'/auth/login'">Sign in</a>
   </div>
 </div>

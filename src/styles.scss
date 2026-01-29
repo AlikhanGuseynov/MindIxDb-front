@@ -1,6 +1,8 @@
 @use "tailwindcss";
 @use "primeicons/primeicons.css";
 @plugin "tailwindcss-primeui";
+@import "./styles/ui-tokens.css";
+@import "./styles/ui-primitives.css";
 
 .p-datatable-mask {
   @apply backdrop-blur-sm bg-surface-0/20 dark:bg-surface-900/20;
@@ -20,25 +22,61 @@ html {
 }
 
 .page {
-  width: calc(100% - 30px);
-  padding: 15px;
-  margin: 15px;
-  //border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  @apply w-full bg-white px-6 py-4;
 }
 
 .card {
-  padding: 1.25rem 1.75rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  @apply rounded-2xl border border-gray-300 bg-white p-6 shadow-none;
 }
 
-.p-card{
+.p-card {
   box-shadow: none !important;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #d1d5db;
 }
 
 .p-avatar img {
   object-fit: cover;
 }
 
+.p-inputtext,
+.p-inputtextarea {
+  @apply rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-500;
+}
+
+.p-dropdown {
+  @apply rounded-lg border border-gray-300 bg-white text-sm;
+}
+
+.p-dropdown .p-dropdown-label {
+  @apply text-gray-900;
+}
+
+.p-inputtext:focus,
+.p-inputtextarea:focus {
+  box-shadow: var(--focus-ring);
+  border-color: #93c5fd;
+}
+
+.p-button:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.p-datatable {
+  @apply border-0;
+}
+
+.p-datatable .p-datatable-header {
+  @apply border-0 bg-white;
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+  @apply border-0 border-b border-gray-300 bg-white text-xs font-semibold text-gray-700;
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  @apply border-0 border-b border-gray-200 text-sm text-gray-900;
+}
+
+.p-datatable .p-datatable-tbody > tr:last-child > td {
+  @apply border-b-0;
+}

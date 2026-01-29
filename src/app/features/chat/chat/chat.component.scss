@@ -50,7 +50,7 @@
 .own-message .message-bubble {
   display: flex;
   align-items: flex-start;
-  background: #eff6ff
+  background: #eff6ff;
 }
 
 .message-content {
@@ -87,11 +87,11 @@
 }
 
 .status-icon.sent {
-  color: #6B7280;
+  color: #6b7280;
 }
 
 .status-icon.delivered {
-  color: #3B82F6;
+  color: #2563eb;
 }
 
 .typing-indicator .message-bubble {
@@ -107,7 +107,7 @@
 .typing-dots span {
   width: 8px;
   height: 8px;
-  background: #9CA3AF;
+  background: #9ca3af;
   border-radius: 50%;
   animation: typingDots 1.4s infinite ease-in-out;
 }
@@ -123,23 +123,23 @@
 .message-input-container {
   padding: 16px 20px;
   background: white;
-  border-top: 1px solid #E5E7EB;
+  border-top: 1px solid #d1d5db;
 }
 
 .input-wrapper {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #F9FAFB;
+  background: #f9fafb;
   border-radius: 25px;
   padding: 8px;
-  border: 1px solid #E5E7EB;
+  border: 1px solid #d1d5db;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .input-wrapper:focus-within {
-  border-color: #3B82F6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #93c5fd;
+  box-shadow: var(--focus-ring);
 }
 
 .message-input {
@@ -153,11 +153,11 @@
 }
 
 .message-input::placeholder {
-  color: #9CA3AF;
+  color: #9ca3af;
 }
 
 .send-button {
-  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  background: #2563eb;
   border: none;
   border-radius: 50%;
   width: 40px;
@@ -172,7 +172,7 @@
 
 .send-button:hover:not(:disabled) {
   transform: scale(1.05);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  box-shadow: none;
 }
 
 .send-button:active {
@@ -259,14 +259,14 @@
 }
 
 .spinner::before {
-  --c: radial-gradient(farthest-side, #474bff 92%, #0000);
+  --c: #2563eb;
   margin: 1.9px;
   background-size: 3.8px 3.8px;
   animation-timing-function: linear;
 }
 
 .spinner::after {
-  --c: radial-gradient(farthest-side, #474bff 92%, #0000);
+  --c: #2563eb;
 }
 
 @keyframes spinner-3hs4a3 {

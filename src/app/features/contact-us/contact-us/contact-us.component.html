@@ -1,18 +1,18 @@
-<div class="contact-us-container">
-  <h2>Contact Us</h2>
-  <form>
-    <div class="form-group">
-      <label for="name">Name</label>
-      <input id="name" type="text" name="name" required />
+<div class="contact-us-container ui-card">
+  <h2 class="text-lg font-semibold text-gray-900">Contact Us</h2>
+  <form class="space-y-4">
+    <div class="flex flex-col gap-2">
+      <label class="ui-label" for="name">Name</label>
+      <input id="name" type="text" name="name" required pInputText class="ui-input w-full" />
     </div>
-    <div class="form-group">
-      <label for="email">Email</label>
-      <input id="email" type="email" name="email" required />
+    <div class="flex flex-col gap-2">
+      <label class="ui-label" for="email">Email</label>
+      <input id="email" type="email" name="email" required pInputText class="ui-input w-full" />
     </div>
-    <div class="form-group">
-      <label for="message">Message</label>
-      <textarea id="message" name="message" rows="5" required></textarea>
+    <div class="flex flex-col gap-2">
+      <label class="ui-label" for="message">Message</label>
+      <textarea id="message" name="message" rows="5" required pTextarea class="ui-input w-full"></textarea>
     </div>
-    <button type="submit">Send</button>
+    <p-button type="submit" label="Send" [outlined]="true" styleClass="w-full"></p-button>
   </form>
 </div>

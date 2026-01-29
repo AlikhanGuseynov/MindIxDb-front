@@ -2,8 +2,6 @@
   position: relative;
   overflow: hidden;
   background-color: #ffffff;
-  background-image: radial-gradient(circle, #dfe5ed 1px, transparent 1px);
-  background-size: 25px 25px;
 }
 
 .drawflow .drawflow-node {
@@ -40,11 +38,8 @@
       &.selected {
         background-color: transparent;
         .node-custom-inner {
-          //border-color: var(--p-primary-400) !important;
-
-          -webkit-box-shadow: 0 0 30px -5px var(--color-blue-300);
-          -moz-box-shadow: 0 0 30px -5px var(--color-blue-300);
-          box-shadow: 0 0 30px -5px var(--color-blue-300);
+          border-color: #93c5fd;
+          box-shadow: none;
         }
       }
 

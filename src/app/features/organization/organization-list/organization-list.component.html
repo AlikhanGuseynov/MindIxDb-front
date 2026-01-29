@@ -1,15 +1,15 @@
-<div class="page org-list-page space-y-6">
+<div class="ui-page org-list-page space-y-6">
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-xl font-semibold text-[color:var(--p-text-color)]">Organizations</h1>
-      <p class="text-sm text-[color:var(--p-text-muted-color)]">Manage your teams and shared resources.</p>
+      <h1 class="text-xl font-semibold text-gray-900">Organizations</h1>
+      <p class="text-sm text-gray-700">Manage your teams and shared resources.</p>
     </div>
     <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
       <p-iconfield class="w-full sm:w-64">
         <p-inputicon styleClass="pi pi-search" />
-        <input pInputText class="w-full" pSize="small" placeholder="Search organizations" type="text" />
+        <input pInputText class="ui-input w-full" pSize="small" placeholder="Search organizations" type="text" />
       </p-iconfield>
-      <p-button (click)="shopCreateModal()" icon="pi pi-plus" label="Add organization" size="small"></p-button>
+      <p-button (click)="shopCreateModal()" icon="pi pi-plus" label="Add organization" size="small" [outlined]="true"></p-button>
     </div>
   </div>
 
@@ -17,14 +17,14 @@
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       <ng-container *ngFor="let org of orgList$ | async">
         <a [routerLink]="'/organization/' + org.id" class="block">
-          <p-card class="h-full">
+          <p-card styleClass="ui-card h-full">
             <ng-container pTemplate="header">
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                  <div class="text-lg font-semibold text-[color:var(--p-text-color)] truncate" title="{{ org.name }}">
+                  <div class="text-lg font-semibold text-gray-900 truncate" title="{{ org.name }}">
                     {{ org.name }}
                   </div>
-                  <p class="mt-1 text-sm text-[color:var(--p-text-muted-color)] line-clamp-2">
+                  <p class="mt-1 text-sm text-gray-700 line-clamp-2">
                     {{ org.description }}
                   </p>
                 </div>
@@ -51,20 +51,20 @@
                 </ng-container>
                 <p-avatar *ngIf="org.members.length > 5" [label]="'+' + (org.members.length - 5)" shape="circle" />
               </p-avatar-group>
-              <span class="text-xs text-[color:var(--p-text-muted-color)]">{{ org.members.length }} members</span>
+              <span class="text-xs text-gray-700">{{ org.members.length }} members</span>
             </div>
           </p-card>
         </a>
       </ng-container>
     </div>
   } @else {
-    <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-8 md:p-12 text-center">
+    <div class="ui-card p-8 md:p-12 text-center">
       <div class="w-full">
-        <div class="w-12 h-12 md:w-16 md:h-16 bg-[color:var(--p-primary-50)] rounded-full flex items-center justify-center mx-auto mb-6">
-          <i class="pi pi-folder-open text-[color:var(--p-primary-600)] text-2xl md:text-3xl"></i>
+        <div class="w-12 h-12 md:w-16 md:h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6">
+          <i class="pi pi-folder-open text-blue-600 text-2xl md:text-3xl"></i>
         </div>
-        <h3 class="text-lg md:text-xl font-semibold text-[color:var(--p-text-color)] mb-3">No organization yet</h3>
-        <p class="text-[color:var(--p-text-muted-color)] mb-6 md:mb-8 leading-relaxed text-sm md:text-base">
+        <h3 class="text-lg md:text-xl font-semibold text-gray-900 mb-3">No organization yet</h3>
+        <p class="text-gray-700 mb-6 md:mb-8 leading-relaxed text-sm md:text-base">
           Create your first organization to start working on projects
         </p>
         <p-button
@@ -72,7 +72,8 @@
           label="Create first project"
           size="small"
           (click)="shopCreateModal()"
-          class="w-full sm:w-auto">
+          class="w-full sm:w-auto"
+          [outlined]="true">
         </p-button>
       </div>
     </div>
@@ -84,7 +85,7 @@
 <p-dialog [(visible)]="visible" [modal]="true" [style]="{ width: '25rem' }" header="Ad organizaition">
   <form #form='ngForm' (submit)="createOrganization(form)">
     <div class="flex flex-col gap-2 mb-3">
-      <label class="text-sm font-semibold text-[color:var(--p-text-color)]" for="name">Organization name</label>
+      <label class="text-sm font-semibold text-gray-900" for="name">Organization name</label>
       <input
         #nameField="ngModel"
         [(ngModel)]="createOrgParams.name"
@@ -95,11 +96,12 @@
         minlength="3"
         name="name"
         pInputText
+        class="ui-input w-full"
         required
       />
     </div>
     <div class="flex flex-col gap-2 mb-6">
-      <label class="text-sm font-semibold text-[color:var(--p-text-color)]" for="description">Organization description</label>
+      <label class="text-sm font-semibold text-gray-900" for="description">Organization description</label>
       <textarea
         #descriptionField="ngModel"
         [(ngModel)]="createOrgParams.description"
@@ -113,11 +115,12 @@
         required
         rows="5"
         style="resize: none"
+        class="ui-input w-full"
       ></textarea>
     </div>
     <div class="flex justify-end gap-2">
-      <p-button (click)="visible = false" label="Cancel" severity="secondary"></p-button>
-      <p-button label="Create" type="submit"></p-button>
+      <p-button (click)="visible = false" label="Cancel" severity="secondary" [text]="true"></p-button>
+      <p-button label="Create" type="submit" [outlined]="true"></p-button>
     </div>
   </form>
 </p-dialog>
@@ -129,14 +132,14 @@
   header="Подтвердите удаление организации"
 >
   <div class="flex flex-col gap-4">
-    <p class="text-sm text-[color:var(--p-text-muted-color)]">
-      Организация: <span class="font-semibold text-[color:var(--p-text-color)]">{{ selectedOrg?.name }}</span>
+    <p class="text-sm text-gray-700">
+      Организация: <span class="font-semibold text-gray-900">{{ selectedOrg?.name }}</span>
     </p>
-    <p class="text-sm text-[color:var(--p-text-muted-color)]">
+    <p class="text-sm text-gray-700">
       Чтобы удалить организацию, введите ее название точно как в списке.
     </p>
     <div class="flex flex-col gap-2">
-      <label class="text-sm font-semibold text-[color:var(--p-text-color)]" for="deleteConfirmName">Название организации</label>
+      <label class="text-sm font-semibold text-gray-900" for="deleteConfirmName">Название организации</label>
       <input
         [(ngModel)]="deleteConfirmName"
         id="deleteConfirmName"
@@ -144,15 +147,17 @@
         pInputText
         type="text"
         autocomplete="off"
+        class="ui-input w-full"
       />
     </div>
     <div class="flex justify-end gap-2">
-      <p-button (click)="closeDeleteModal()" label="Отмена" severity="secondary"></p-button>
+      <p-button (click)="closeDeleteModal()" label="Отмена" severity="secondary" [text]="true"></p-button>
       <p-button
         (click)="confirmDelete()"
         [disabled]="deleteConfirmDisabled"
         [loading]="deleteLoading"
         label="Подтвердить удаление"
+        [outlined]="true"
       ></p-button>
     </div>
   </div>
@@ -161,7 +166,7 @@
 <p-dialog [(visible)]="renameVisible" [modal]="true" [style]="{ width: '28rem' }" header="Сменить название организации">
   <div class="flex flex-col gap-4">
     <div class="flex flex-col gap-2">
-      <label class="text-sm font-semibold text-[color:var(--p-text-color)]" for="renameName">Название организации</label>
+      <label class="text-sm font-semibold text-gray-900" for="renameName">Название организации</label>
       <input
         [(ngModel)]="renameName"
         id="renameName"
@@ -169,16 +174,18 @@
         pInputText
         type="text"
         autocomplete="off"
+        class="ui-input w-full"
       />
     </div>
   </div>
     <div class="flex justify-end gap-2 mt-2">
-      <p-button (click)="closeRenameModal()" label="Отмена" severity="secondary"></p-button>
+      <p-button (click)="closeRenameModal()" label="Отмена" severity="secondary" [text]="true"></p-button>
       <p-button
         (click)="saveRename()"
         [disabled]="renameSaveDisabled"
         [loading]="renameLoading"
         label="Сохранить"
+        [outlined]="true"
       ></p-button>
     </div>
 </p-dialog>

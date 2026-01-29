@@ -1,6 +1,6 @@
-<div *ngIf="option as opt; else empty" class="chart-part">
-  <div class="chart-header">
-    <div class="chart-title">{{ data.title }}</div>
+<div *ngIf="option as opt; else empty" class="ui-card space-y-3">
+  <div class="flex items-center justify-between gap-3">
+    <div class="text-sm font-semibold text-gray-900">{{ data.title }}</div>
   </div>
   <div class="chart-wrapper">
     <div
@@ -11,7 +11,7 @@
     ></div>
   </div>
 </div>
-<div class="actions">
+<div class="actions mt-3 flex items-center gap-2">
   @for (action of actions; track action.action) {
     <p-button
       (click)="afterClickToButton(action)"
@@ -24,5 +24,5 @@
   }
 </div>
 <ng-template #empty>
-  <div class="chart-empty">Chart data is empty</div>
+  <div class="ui-card text-sm text-gray-700">Chart data is empty</div>
 </ng-template>
