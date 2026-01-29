@@ -3,6 +3,7 @@ import {HttpClient} from '@angular/common/http';
 import {AppConfigService} from '@shared/service/app-config.service';
 import {Observable} from 'rxjs';
 import {CreateProjectReq} from '@api/project/models/create-project.req';
+import {UpdateProjectReq} from '@api/project/models/update-project.req';
 import {ProjectRes} from '@api/project/models/project.res';
 
 @Injectable({
@@ -27,8 +28,8 @@ export class ProjectService {
     return this._http.get<ProjectRes>(`${this.baseUrl}/${id}`);
   }
 
-  update(id: string, body: CreateProjectReq): Observable<ProjectRes> {
-    return this._http.put<ProjectRes>(`${this.baseUrl}/${id}`, body);
+  update(id: string, body: UpdateProjectReq): Observable<void> {
+    return this._http.put<void>(`${this.baseUrl}/${id}`, body);
   }
 
   delete(id: string): Observable<void> {

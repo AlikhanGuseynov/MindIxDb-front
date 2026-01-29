@@ -22,6 +22,7 @@ import {OrganizationByIdHeaderComponent} from '../organization-by-id-header/orga
 import {ProjectService} from '@api/project/project.service';
 import {ProjectRes, ProjectResMembers} from '@api/project/models/project.res';
 import {CreateProjectReq} from '@api/project/models/create-project.req';
+import {UpdateProjectReq} from '@api/project/models/update-project.req';
 
 @Component({
   selector: 'app-organization-by-id',
@@ -51,12 +52,16 @@ export class OrganizationByIdComponent implements OnInit {
 
   showCreateDialog = signal<boolean>(false);
   showDeleteDialog = signal<boolean>(false);
+  showEditDialog = signal<boolean>(false);
   isCreating = signal<boolean>(false);
   isDeleting = signal<boolean>(false);
+  isUpdating = signal<boolean>(false);
   organization = signal<OrganizationRes>(new OrganizationRes())
   projects = signal<ProjectRes[]>([])
   createProjectParams = new CreateProjectReq()
+  updateProjectParams = new UpdateProjectReq()
   selectedProjectForDelete: ProjectRes | null = null
+  selectedProjectForEdit: ProjectRes | null = null
 
   constructor(
     private organizationService: OrganizationService,
@@ -155,7 +160,7 @@ export class OrganizationByIdComponent implements OnInit {
         label: 'Edit project',
         icon: 'pi pi-pencil',
         command: () => {
-          // TODO: implement edit functionality
+          this.openEditDialog(project);
         }
       }
     ];
@@ -169,6 +174,52 @@ export class OrganizationByIdComponent implements OnInit {
   cancelDelete(): void {
     this.showDeleteDialog.set(false);
     this.selectedProjectForDelete = null;
+  }
+
+  openEditDialog(project: ProjectRes): void {
+    this.selectedProjectForEdit = project;
+    this.updateProjectParams.name = project.name;
+    this.updateProjectParams.description = project.description;
+    this.updateProjectParams.organizationHash = this.organization().id;
+    this.showEditDialog.set(true);
+  }
+
+  cancelEdit(): void {
+    this.showEditDialog.set(false);
+    this.selectedProjectForEdit = null;
+    this.updateProjectParams = new UpdateProjectReq();
+  }
+
+  updateProject(form: NgForm): void {
+    if (form.invalid || !this.selectedProjectForEdit) return;
+
+    const projectId = this.selectedProjectForEdit.id;
+    this.isUpdating.set(true);
+    this.projectService.update(projectId, this.updateProjectParams)
+      .pipe(
+        take(1),
+        tap(() => {
+          console.log(this.projects())
+          this.projects.update(prev =>
+            prev.map(p => p.id === projectId ? {
+              ...p,
+              name: this.updateProjectParams.name,
+              description: this.updateProjectParams.description
+            } : p)
+          );
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Success',
+            detail: 'Project updated successfully.',
+            life: 3000
+          });
+          this.cancelEdit();
+        }),
+        finalize(() => {
+          this.isUpdating.set(false);
+        })
+      )
+      .subscribe();
   }
 
   confirmDeleteProject(): void {

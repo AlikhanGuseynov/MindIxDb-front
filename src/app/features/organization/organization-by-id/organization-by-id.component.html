@@ -195,3 +195,64 @@
     </div>
   </div>
 </p-dialog>
+
+<p-dialog
+  [(visible)]="showEditDialog"
+  [closable]="true"
+  [draggable]="false"
+  [modal]="true"
+  [resizable]="false"
+  header="Edit project"
+  styleClass="w-11/12 md:w-full md:max-w-lg">
+
+  <form #editForm='ngForm' (submit)="updateProject(editForm)">
+    <div class="flex flex-col gap-2 mb-3">
+      <label class="text-sm font-semibold text-[color:var(--p-text-color)]" for="editName">Project name</label>
+      <input
+        #editNameField="ngModel"
+        [(ngModel)]="updateProjectParams.name"
+        [class.border-red-500!]="editForm.submitted && editNameField.invalid"
+        [class.border]="true"
+        class="rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] focus:border-[color:var(--p-primary-300)]"
+        id="editName"
+        maxlength="50"
+        minlength="3"
+        name="editName"
+        pInputText
+        required
+      />
+    </div>
+    <div class="flex flex-col gap-2 mb-6">
+      <label class="text-sm font-semibold text-[color:var(--p-text-color)]" for="editDescription">Project description</label>
+      <textarea
+        #editDescriptionField="ngModel"
+        [(ngModel)]="updateProjectParams.description"
+        [class.border-red-500!]="editForm.submitted && editDescriptionField.invalid"
+        [class.border]="true"
+        class="rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] focus:border-[color:var(--p-primary-300)]"
+        id="editDescription"
+        maxlength="200"
+        minlength="3"
+        name="editDescription"
+        pTextarea
+        required
+        rows="5"
+        style="resize: none"
+      ></textarea>
+    </div>
+    <div class="flex justify-end gap-2">
+      <p-button
+        (click)="cancelEdit()"
+        [disabled]="isUpdating()"
+        label="Cancel"
+        styleClass="p-button-text p-button-secondary">
+      </p-button>
+      <p-button
+        [loading]="isUpdating()"
+        label="Save"
+        type="submit"
+      >
+      </p-button>
+    </div>
+  </form>
+</p-dialog>

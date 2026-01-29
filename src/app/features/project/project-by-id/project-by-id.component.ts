@@ -275,7 +275,7 @@ export class ProjectByIdComponent implements OnInit {
     this.projectService.update(projectId, this.editProjectParams)
       .pipe(
         take(1),
-        tap((res: ProjectRes) => {
+        tap(() => {
           this.project.update(prev => ({
             ...prev,
             name: this.editProjectParams.name,
