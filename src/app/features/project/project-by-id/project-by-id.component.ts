@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, OnInit, signal, ViewChild} from '@angular/core';
+﻿import {ChangeDetectionStrategy, Component, computed, OnInit, signal, ViewChild} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule, NgForm} from '@angular/forms';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
@@ -21,7 +21,7 @@ import {Textarea} from 'primeng/textarea';
 import {SelectButton} from 'primeng/selectbutton';
 import {Password} from 'primeng/password';
 import {ProjectService} from '@api/project/project.service';
-import {finalize, take, tap} from 'rxjs';
+import {catchError, EMPTY, finalize, switchMap, take, tap} from 'rxjs';
 import {ProjectRes} from '@api/project/models/project.res';
 import {AvatarGroup} from 'primeng/avatargroup';
 import {Avatar} from 'primeng/avatar';
@@ -124,8 +124,8 @@ export class ProjectByIdComponent implements OnInit {
   @ViewChild('createDatabaseForm') createDatabaseForm!: NgForm;
   dataBaseList = signal<DataBaseListItemRes[]>([])
   // private projectServiceSome = signal(new ProjectServiceSome());
-  private messageService = signal(new MessageService());
-  private confirmationService = signal(new ConfirmationService());
+
+
 
   constructor(
     private route: ActivatedRoute,
@@ -133,6 +133,8 @@ export class ProjectByIdComponent implements OnInit {
     private projectService: ProjectService,
     private dataBaseService: DataBaseService,
     private chatService: ChatService,
+    private messageService: MessageService,
+    private confirmationService: ConfirmationService
   ) {
     this.createDatabaseParams = {
       databaseName: 'northwind',
@@ -197,42 +199,63 @@ export class ProjectByIdComponent implements OnInit {
     // this.scripts.update(scripts => [...scripts, newScript]);
     this.hideScriptDialog();
 
-    this.messageService().add({
+    this.messageService.add({
       severity: 'success',
-      summary: 'Успешно',
-      detail: 'Скрипт создан'
+      summary: 'Ð£ÑÐ¿ÐµÑˆÐ½Ð¾',
+      detail: 'Ð¡ÐºÑ€Ð¸Ð¿Ñ‚ ÑÐ¾Ð·Ð´Ð°Ð½'
     });
   }
 
   confirmDeleteScript(scriptId: string) {
-    this.confirmationService().confirm({
-      message: 'Вы уверены, что хотите удалить этот скрипт?',
-      header: 'Подтверждение удаления',
+    this.confirmationService.confirm({
+      message: 'Ð’Ñ‹ ÑƒÐ²ÐµÑ€ÐµÐ½Ñ‹, Ñ‡Ñ‚Ð¾ Ñ…Ð¾Ñ‚Ð¸Ñ‚Ðµ ÑƒÐ´Ð°Ð»Ð¸Ñ‚ÑŒ ÑÑ‚Ð¾Ñ‚ ÑÐºÑ€Ð¸Ð¿Ñ‚?',
+      header: 'ÐŸÐ¾Ð´Ñ‚Ð²ÐµÑ€Ð¶Ð´ÐµÐ½Ð¸Ðµ ÑƒÐ´Ð°Ð»ÐµÐ½Ð¸Ñ',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
         // this.projectServiceSome().deleteScript(scriptId);
         this.scripts.update(scripts => scripts.filter(s => s.id !== scriptId));
-        this.messageService().add({
+        this.messageService.add({
           severity: 'success',
-          summary: 'Успешно',
-          detail: 'Скрипт удален'
+          summary: 'Ð£ÑÐ¿ÐµÑˆÐ½Ð¾',
+          detail: 'Ð¡ÐºÑ€Ð¸Ð¿Ñ‚ ÑƒÐ´Ð°Ð»ÐµÐ½'
         });
       }
     });
   }
 
-  confirmDeleteTable(tableId: string) {
-    this.confirmationService().confirm({
-      message: 'Вы уверены, что хотите удалить эту таблицу?',
+  confirmDeleteDatabase(databaseId: string) {
+    console.log('confirmDeleteDatabase')
+    this.confirmationService.confirm({
+      message: 'Вы уверены, что хотите удалить эту базу данных?',
       header: 'Подтверждение удаления',
       icon: 'pi pi-exclamation-triangle',
       accept: () => {
-        // this.tables.update(tables => tables.filter(t => t.id !== tableId));
-        this.messageService().add({
-          severity: 'success',
-          summary: 'Успешно',
-          detail: 'Таблица удалена'
-        });
+        const projectId = this.project().id;
+        if (!projectId) {
+          return;
+        }
+        this.dataBaseService.delete(projectId, databaseId)
+          .pipe(
+            take(1),
+            switchMap(() => this.dataBaseService.list(projectId)),
+            tap((res: DataBaseListItemRes[]) => {
+              this.dataBaseList.set(res);
+              this.messageService.add({
+                severity: 'success',
+                summary: 'Успешно',
+                detail: 'База данных удалена'
+              });
+            }),
+            catchError(() => {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'Ошибка',
+                detail: 'Не удалось удалить базу данных'
+              });
+              return EMPTY;
+            })
+          )
+          .subscribe();
       }
     });
   }
@@ -256,12 +279,31 @@ export class ProjectByIdComponent implements OnInit {
   }
 
   connectDatabase() {
+    const projectId = this.project().id;
+    if (!projectId) {
+      return;
+    }
     this.connectionLoading.set(true);
-    this.dataBaseService.create(this.project().id, this.createDatabaseParams)
+    this.dataBaseService.create(projectId, this.createDatabaseParams)
       .pipe(
         take(1),
-        tap(() => {
+        switchMap(() => this.dataBaseService.list(projectId)),
+        tap((res: DataBaseListItemRes[]) => {
+          this.dataBaseList.set(res);
           this.hideDbDialog();
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Ð£ÑÐ¿ÐµÑˆÐ½Ð¾',
+            detail: 'Ð‘Ð°Ð·Ð° Ð´Ð°Ð½Ð½Ñ‹Ñ… ÑÐ¾Ð·Ð´Ð°Ð½Ð°'
+          });
+        }),
+        catchError(() => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'ÐžÑˆÐ¸Ð±ÐºÐ°',
+            detail: 'ÐÐµ ÑƒÐ´Ð°Ð»Ð¾ÑÑŒ ÑÐ¾Ð·Ð´Ð°Ñ‚ÑŒ Ð±Ð°Ð·Ñƒ Ð´Ð°Ð½Ð½Ñ‹Ñ…'
+          });
+          return EMPTY;
         }),
         finalize(() => this.connectionLoading.set(false))
       )
@@ -282,7 +324,7 @@ export class ProjectByIdComponent implements OnInit {
             description: this.editProjectParams.description,
           }));
           this.hideEditProjectDialog();
-          this.messageService().add({
+          this.messageService.add({
             severity: 'success',
             summary: 'Saved',
             detail: 'Project details updated.'
@@ -292,7 +334,7 @@ export class ProjectByIdComponent implements OnInit {
       )
       .subscribe({
         error: () => {
-          this.messageService().add({
+          this.messageService.add({
             severity: 'error',
             summary: 'Error',
             detail: 'Unable to update project details.'
@@ -375,17 +417,17 @@ export class ProjectByIdComponent implements OnInit {
         take(1),
         tap((chats: ChatRes[]) => {
           this.chats.set(chats);
-          // API не возвращает total, поэтому используем длину массива
+          // API Ð½Ðµ Ð²Ð¾Ð·Ð²Ñ€Ð°Ñ‰Ð°ÐµÑ‚ total, Ð¿Ð¾ÑÑ‚Ð¾Ð¼Ñƒ Ð¸ÑÐ¿Ð¾Ð»ÑŒÐ·ÑƒÐµÐ¼ Ð´Ð»Ð¸Ð½Ñƒ Ð¼Ð°ÑÑÐ¸Ð²Ð°
           this.chatsTotal.set(chats.length);
         }),
         finalize(() => this.chatsLoading.set(false))
       )
       .subscribe({
         error: () => {
-          this.messageService().add({
+          this.messageService.add({
             severity: 'error',
-            summary: 'Ошибка',
-            detail: 'Не удалось загрузить список чатов'
+            summary: 'ÐžÑˆÐ¸Ð±ÐºÐ°',
+            detail: 'ÐÐµ ÑƒÐ´Ð°Ð»Ð¾ÑÑŒ Ð·Ð°Ð³Ñ€ÑƒÐ·Ð¸Ñ‚ÑŒ ÑÐ¿Ð¸ÑÐ¾Ðº Ñ‡Ð°Ñ‚Ð¾Ð²'
           });
         }
       });
@@ -427,3 +469,5 @@ export class ProjectByIdComponent implements OnInit {
     }
   }
 }
+
+
