@@ -75,14 +75,22 @@
           [attr.title]="!isMobile && isCollapsed ? item.label : null"
           [routerLinkActiveOptions]="{exact: true}"
           [routerLink]="item.route"
-          class="group flex items-center gap-3 rounded-lg px-3 py-2 text-gray-600 transition-colors duration-150 hover:bg-blue-50 hover:text-blue-900"
+          [ngClass]="{
+            'h-8 px-3 py-0 gap-2': isMobile || !isCollapsed,
+            'h-8 w-8 justify-center p-0': !isMobile && isCollapsed
+          }"
+          class="group flex items-center rounded-lg text-gray-600 transition-colors duration-150 hover:bg-blue-50 hover:text-blue-900"
           routerLinkActive="bg-blue-50! text-blue-500!"
         >
           <div
-            class="flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-blue-500 group-hover:text-blue-700">
-            <i [class]="item.icon"></i>
+            [ngClass]="{
+              'h-5 w-5': !isMobile && isCollapsed,
+              'h-8 w-4': isMobile || !isCollapsed
+            }"
+            class="flex items-center justify-center text-blue-500 group-hover:text-blue-700">
+            <i [class]="item.icon" [ngClass]="{'text-sm': !isMobile && isCollapsed, 'text-xs': isMobile || !isCollapsed}"></i>
           </div>
-          <span *ngIf="isMobile || !isCollapsed" class="text-sm font-medium">{{ item.label }}</span>
+          <span *ngIf="isMobile || !isCollapsed" class="text-xs font-medium">{{ item.label }}</span>
         </a>
       </div>
     </nav>
