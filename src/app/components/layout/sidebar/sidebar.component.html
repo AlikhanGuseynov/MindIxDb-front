@@ -49,15 +49,13 @@
       </div>
       <button
         (click)="toggleCollapsed()"
-        *ngIf="!isMobile"
+        *ngIf="!isMobile && !isCollapsed"
         [attr.aria-pressed]="isCollapsed"
-        [attr.title]="isCollapsed ? 'Expand menu' : 'Collapse menu'"
-        [ngClass]="{'absolute': !isMobile && isCollapsed, 'hover:bg-blue-50': !(!isMobile && isCollapsed)}"
-        class="ml-auto cursor-pointer min-w-8 flex h-8 w-8 items-center justify-center rounded-lg text-blue-600 transition-colors duration-150"
-        style="right: -26px;"
+        aria-label="Collapse menu"
+        class="ml-auto cursor-pointer min-w-8 flex h-8 w-8 items-center justify-center rounded-lg text-blue-600 transition-colors duration-150 hover:bg-blue-50"
         type="button"
       >
-        <i [ngClass]="isCollapsed ? 'pi-angle-right' : 'pi-angle-left'" class="pi"></i>
+        <i class="pi pi-angle-left"></i>
       </button>
       <button
         (click)="closeMobile()"
