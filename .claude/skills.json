@@ -27,6 +27,19 @@
       "file": "arch-validate.md",
       "enabled": true,
       "tags": ["validation", "architecture", "quality"]
+    },
+    {
+      "name": "angular-design-system",
+      "description": "shadcn/ui design system implementation for Angular with components, styling, TypeScript types, and accessibility best practices",
+      "path": "angular-design-system/SKILL.md",
+      "enabled": true,
+      "tags": [
+        "angular",
+        "ui",
+        "design-system",
+        "components",
+        "forms"
+      ]
     }
   ]
 }
