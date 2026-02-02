@@ -2,12 +2,13 @@ import {Component, ElementRef, input, OnDestroy, output, signal, ViewChild} from
 import {CommonModule} from '@angular/common';
 import {BoardWidgetRes} from '@api/board-widgets/models/board-widget.res';
 import {ButtonModule} from 'primeng/button';
+import {FormsModule} from '@angular/forms';
 import {BoardWidgetType} from '@api/board-widgets/models/board-widget-type.enum';
 
 @Component({
   selector: 'app-unplaced-items-panel',
   standalone: true,
-  imports: [CommonModule, ButtonModule],
+  imports: [CommonModule, ButtonModule, FormsModule],
   templateUrl: './unplaced-items-panel.component.html',
   styleUrl: './unplaced-items-panel.component.scss'
 })
@@ -23,14 +24,19 @@ export class UnplacedItemsPanelComponent implements OnDestroy {
   onCreateText = output<void>();
   onPlace = output<BoardWidgetRes>();
   onDelete = output<string>();
-  onRenameSelected = output<BoardWidgetRes>();
+  onRenameSelectedTitle = output<{widget: BoardWidgetRes; title: string | null}>();
   onDeleteSelected = output<string>();
 
   selectedPanelHeight = signal<number>(200);
   isResizing = false;
+  isEditingTitle = false;
+  editTitle = '';
 
   private resizeStartY = 0;
   private resizeStartHeight = 0;
+  private pendingTitleWidget: BoardWidgetRes | null = null;
+
+  @ViewChild('titleInput') titleInput?: ElementRef<HTMLInputElement>;
 
   constructor() {
     const saved = localStorage.getItem(UnplacedItemsPanelComponent.storageKey);
@@ -42,6 +48,32 @@ export class UnplacedItemsPanelComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this.teardownResizeListeners();
+  }
+
+  startTitleEdit(widget: BoardWidgetRes): void {
+    this.isEditingTitle = true;
+    this.editTitle = widget.title ?? '';
+    this.pendingTitleWidget = widget;
+    setTimeout(() => {
+      this.titleInput?.nativeElement.focus();
+      this.titleInput?.nativeElement.select();
+    }, 0);
+  }
+
+  finishTitleEdit(): void {
+    if (!this.isEditingTitle || !this.pendingTitleWidget) return;
+    const title = this.editTitle.trim();
+    const nextTitle = title.length ? title : null;
+    if (nextTitle !== this.pendingTitleWidget.title) {
+      this.onRenameSelectedTitle.emit({widget: this.pendingTitleWidget, title: nextTitle});
+    }
+    this.isEditingTitle = false;
+    this.pendingTitleWidget = null;
+  }
+
+  cancelTitleEdit(): void {
+    this.isEditingTitle = false;
+    this.pendingTitleWidget = null;
   }
 
   startResize(event: PointerEvent): void {

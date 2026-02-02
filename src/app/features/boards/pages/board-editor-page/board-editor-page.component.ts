@@ -74,10 +74,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   publicLink = signal<string>('');
   selectedWidgetId = signal<string | null>(null);
   showDeleteDialog = false;
-  showRenameDialog = false;
-  renameTitle = '';
   deleteTargetWidget: BoardWidgetRes | null = null;
-  renameTargetWidget: BoardWidgetRes | null = null;
   selectedWidget = computed<BoardWidgetRes | null>(() => {
     const widgetId = this.selectedWidgetId();
     if (!widgetId) return null;
@@ -400,21 +397,10 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
     this.deleteTargetWidget = null;
   }
 
-  renameWidgetTitle(widget: BoardWidgetRes): void {
+  renameWidgetTitle(widget: BoardWidgetRes, title: string | null): void {
     if (!widget.id) return;
 
-    this.renameTargetWidget = widget;
-    this.renameTitle = widget.title ?? '';
-    this.showRenameDialog = true;
-  }
-
-  confirmRenameWidget(): void {
-    if (!this.renameTargetWidget?.id) return;
-
-    const trimmed = this.renameTitle.trim();
-    const title = trimmed.length ? trimmed : null;
-
-    this.widgetsService.updateWidgetTitle(this.orgId, this.boardId, this.renameTargetWidget.id, {
+    this.widgetsService.updateWidgetTitle(this.orgId, this.boardId, widget.id, {
       title
     }).subscribe({
       next: updated => {
@@ -423,8 +409,6 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
         if (frameRef) {
           frameRef.setInput('widget', updated);
         }
-        this.showRenameDialog = false;
-        this.renameTargetWidget = null;
       },
       error: () => {
         this.messageService.add({
@@ -434,11 +418,6 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
         });
       }
     });
-  }
-
-  cancelRenameWidget(): void {
-    this.showRenameDialog = false;
-    this.renameTargetWidget = null;
   }
 
   cancelDeleteWidget(): void {

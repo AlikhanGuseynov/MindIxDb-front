@@ -18,7 +18,7 @@
         (onCreateText)="createTextWidget()"
         (onPlace)="placeWidget($event)"
         (onDelete)="deleteWidget($event)"
-        (onRenameSelected)="renameWidgetTitle($event)"
+        (onRenameSelectedTitle)="renameWidgetTitle($event.widget, $event.title)"
         (onDeleteSelected)="deleteWidget($event)">
       </app-unplaced-items-panel>
     </div>
@@ -114,37 +114,4 @@
     </ng-template>
   </p-dialog>
 
-  <p-dialog
-    header="Rename Widget"
-    [visible]="showRenameDialog"
-    [modal]="true"
-    [style]="{width: '420px'}"
-    [draggable]="false"
-    (onHide)="cancelRenameWidget()">
-    <div class="flex flex-col gap-2">
-      <label class="text-xs text-gray-700">Title</label>
-      <input
-        pInputText
-        type="text"
-        [(ngModel)]="renameTitle"
-        class="rounded-lg border border-gray-300 px-3 py-2 text-sm" />
-    </div>
-    <ng-template pTemplate="footer">
-      <button
-        pButton
-        type="button"
-        label="Cancel"
-        class="p-button-text p-button-secondary p-button-sm"
-        (click)="cancelRenameWidget()">
-      </button>
-      <button
-        pButton
-        type="button"
-        label="Save"
-        icon="pi pi-check"
-        class="p-button-primary p-button-sm"
-        (click)="confirmRenameWidget()">
-      </button>
-    </ng-template>
-  </p-dialog>
 </div>
