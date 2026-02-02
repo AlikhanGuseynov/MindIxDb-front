@@ -1,15 +1,6 @@
 <div class="widget-frame rounded-2xl border border-gray-300 bg-white flex flex-col h-full">
   <div class="widget-header border-b border-gray-300 px-4 py-3 flex items-center justify-between">
     <h3 class="text-sm font-semibold text-gray-900 truncate">{{ widget().title || 'Untitled' }}</h3>
-    @if (editable()) {
-      <button
-        class="text-gray-700 hover:text-gray-900 text-sm p-1"
-        (click)="menu.toggle($event)"
-        type="button">
-        <i class="pi pi-ellipsis-v"></i>
-      </button>
-      <p-menu #menu [model]="menuItems()" [popup]="true"></p-menu>
-    }
   </div>
   <div class="widget-content flex-1 overflow-auto p-4">
     @if (loading()) {

@@ -156,7 +156,8 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
         handles: 'se'
       },
       draggable: {
-        handle: '.widget-header'
+        handle: '.widget-header',
+        cancel: '.widget-menu-button, .widget-menu-button *'
       }
     }, this.gridContainer.nativeElement);
 
