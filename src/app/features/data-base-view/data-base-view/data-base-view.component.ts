@@ -583,7 +583,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
         id: 'publish',
         label: 'Publish',
         icon: 'pi pi-check',
-        severity: 'success',
+        severity: 'primary',
         outlined: false
       },
       {
