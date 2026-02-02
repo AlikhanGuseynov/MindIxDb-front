@@ -1,4 +1,4 @@
-import {Component, input, output, effect, signal, OnDestroy, inject} from '@angular/core';
+import {AfterViewInit, Component, effect, inject, input, OnDestroy, output, signal} from '@angular/core';
 import {BoardWidgetRes} from '@api/board-widgets/models/board-widget.res';
 import {CommonModule} from '@angular/common';
 import {Editor, NgxEditorModule, Toolbar} from 'ngx-editor';
@@ -14,7 +14,7 @@ import {ActivatedRoute} from '@angular/router';
   templateUrl: './text-widget.component.html',
   styleUrl: './text-widget.component.scss'
 })
-export class TextWidgetComponent implements OnDestroy {
+export class TextWidgetComponent implements AfterViewInit, OnDestroy {
   widget = input.required<BoardWidgetRes>();
   editMode = input<boolean>(false);
 
@@ -26,6 +26,7 @@ export class TextWidgetComponent implements OnDestroy {
   editor!: Editor;
   htmlContent = new FormControl('');
   saving = signal<boolean>(false);
+  private editorBlurHandler = () => this.handleBlur();
 
   toolbar: Toolbar = [
     ['bold', 'italic'],
@@ -60,14 +61,22 @@ export class TextWidgetComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.detachEditorBlur();
     this.editor.destroy();
   }
 
+  ngAfterViewInit(): void {
+    this.attachEditorBlur();
+  }
+
   handleBlur(): void {
+    console.log('handleBlur')
     if (!this.editMode()) return;
     const html = this.htmlContent.value ?? '';
-    if (!html) return;
-    this.saveContent(html);
+    const current = this.widget().textHtml ?? '';
+    if (html === current) return;
+    const nextValue = html.trim();
+    this.saveContent(nextValue.length ? html : '');
   }
 
   private saveContent(html: string): void {
@@ -90,5 +99,20 @@ export class TextWidgetComponent implements OnDestroy {
         this.saving.set(false);
       }
     });
+  }
+
+  private attachEditorBlur(): void {
+    console.log('attachEditorBlur')
+    const view = this.editor?.view;
+    if (view?.dom) {
+      view.dom.addEventListener('blur', this.editorBlurHandler, true);
+    }
+  }
+
+  private detachEditorBlur(): void {
+    const view = this.editor?.view;
+    if (view?.dom) {
+      view.dom.removeEventListener('blur', this.editorBlurHandler, true);
+    }
   }
 }
