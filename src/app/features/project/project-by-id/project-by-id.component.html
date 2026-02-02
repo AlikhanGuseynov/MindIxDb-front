@@ -30,6 +30,7 @@
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-4">
     <p-selectbutton
       [(ngModel)]="value"
+      (ngModelChange)="onTabChange($event)"
       [ngModelOptions]="{standalone: true}"
       [options]="stateOptions"
       aria-labelledby="basic"

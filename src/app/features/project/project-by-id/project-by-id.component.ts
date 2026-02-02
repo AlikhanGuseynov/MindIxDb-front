@@ -106,6 +106,7 @@ export class ProjectByIdComponent implements OnInit {
     {label: 'Участники', value: 'members'},
   ];
   value: string = 'data-base';
+  private readonly tabValues = new Set(this.stateOptions.map(option => option.value));
 
   showDbDialog = signal(false);
   showEditProjectDialog = signal(false);
@@ -149,8 +150,24 @@ export class ProjectByIdComponent implements OnInit {
 
   ngOnInit() {
     const projectId = this.route.snapshot.paramMap.get('projectId') || '';
+    const fragment = this.route.snapshot.fragment;
+    if (fragment && this.tabValues.has(fragment)) {
+      this.value = fragment;
+    }
     this.loadProjectData(projectId);
     this.loadProjectDatabases(projectId);
+  }
+
+  onTabChange(value: string): void {
+    const projectId = this.route.snapshot.paramMap.get('projectId') || '';
+    const orgId = this.route.snapshot.paramMap.get('orgId') || '';
+    if (!this.tabValues.has(value)) {
+      return;
+    }
+    this._router.navigate(
+      ['/organization', orgId, 'project', projectId],
+      {fragment: value, replaceUrl: true}
+    );
   }
 
   showAddScriptDialog() {
