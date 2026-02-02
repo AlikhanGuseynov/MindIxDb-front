@@ -19,6 +19,7 @@
         (onPlace)="placeWidget($event)"
         (onDelete)="deleteWidget($event)"
         (onRenameSelectedTitle)="renameWidgetTitle($event.widget, $event.title)"
+        (onUpdateSelectedText)="updateWidgetText($event.widget, $event.textHtml)"
         (onDeleteSelected)="deleteWidget($event)">
       </app-unplaced-items-panel>
     </div>

@@ -1,14 +1,16 @@
-import {Component, ElementRef, input, OnDestroy, output, signal, ViewChild} from '@angular/core';
+import {Component, effect, ElementRef, input, OnDestroy, output, signal, ViewChild} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {BoardWidgetRes} from '@api/board-widgets/models/board-widget.res';
 import {ButtonModule} from 'primeng/button';
 import {FormsModule} from '@angular/forms';
 import {BoardWidgetType} from '@api/board-widgets/models/board-widget-type.enum';
+import {Editor, NgxEditorModule} from 'ngx-editor';
+import {FormControl, ReactiveFormsModule} from '@angular/forms';
 
 @Component({
   selector: 'app-unplaced-items-panel',
   standalone: true,
-  imports: [CommonModule, ButtonModule, FormsModule],
+  imports: [CommonModule, ButtonModule, FormsModule, NgxEditorModule, ReactiveFormsModule],
   templateUrl: './unplaced-items-panel.component.html',
   styleUrl: './unplaced-items-panel.component.scss'
 })
@@ -18,6 +20,8 @@ export class UnplacedItemsPanelComponent implements OnDestroy {
 
   @ViewChild('panelRoot', {static: true}) panelRoot?: ElementRef<HTMLElement>;
 
+  readonly BoardWidgetType = BoardWidgetType;
+
   widgets = input.required<BoardWidgetRes[]>();
   selectedWidget = input<BoardWidgetRes | null>(null);
 
@@ -25,12 +29,15 @@ export class UnplacedItemsPanelComponent implements OnDestroy {
   onPlace = output<BoardWidgetRes>();
   onDelete = output<string>();
   onRenameSelectedTitle = output<{widget: BoardWidgetRes; title: string | null}>();
+  onUpdateSelectedText = output<{widget: BoardWidgetRes; textHtml: string | null}>();
   onDeleteSelected = output<string>();
 
   selectedPanelHeight = signal<number>(200);
   isResizing = false;
   isEditingTitle = false;
   editTitle = '';
+  editor = new Editor();
+  htmlContent = new FormControl('');
 
   private resizeStartY = 0;
   private resizeStartHeight = 0;
@@ -44,10 +51,20 @@ export class UnplacedItemsPanelComponent implements OnDestroy {
     if (!Number.isNaN(parsed) && parsed > 0) {
       this.selectedPanelHeight.set(parsed);
     }
+
+    effect(() => {
+      const widget = this.selectedWidget();
+      if (!widget || widget.type !== BoardWidgetType.Text) return;
+      const nextValue = widget.textHtml ?? '';
+      if (this.htmlContent.value !== nextValue) {
+        this.htmlContent.setValue(nextValue, {emitEvent: false});
+      }
+    });
   }
 
   ngOnDestroy(): void {
     this.teardownResizeListeners();
+    this.editor.destroy();
   }
 
   startTitleEdit(widget: BoardWidgetRes): void {
@@ -74,6 +91,15 @@ export class UnplacedItemsPanelComponent implements OnDestroy {
   cancelTitleEdit(): void {
     this.isEditingTitle = false;
     this.pendingTitleWidget = null;
+  }
+
+  saveSelectedText(): void {
+    const widget = this.selectedWidget();
+    if (!widget || widget.type !== BoardWidgetType.Text) return;
+    const nextValue = this.htmlContent.value ?? '';
+    const nextTextHtml = nextValue.length ? nextValue : null;
+    if (nextTextHtml === widget.textHtml) return;
+    this.onUpdateSelectedText.emit({widget, textHtml: nextTextHtml});
   }
 
   startResize(event: PointerEvent): void {

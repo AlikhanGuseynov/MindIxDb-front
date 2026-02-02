@@ -22,6 +22,7 @@ import {WidgetRegistryService} from '../../services/widget-registry.service';
 import {initializeWidgetRegistry} from '../../services/widget-registry.initializer';
 import {UnplacedItemsPanelComponent} from '../../components/unplaced-items-panel/unplaced-items-panel.component';
 import {BoardWidgetRes} from '@api/board-widgets/models/board-widget.res';
+import {BoardWidgetType} from '@api/board-widgets/models/board-widget-type.enum';
 import {ButtonModule} from 'primeng/button';
 import {DialogModule} from 'primeng/dialog';
 import {InputSwitchModule} from 'primeng/inputswitch';
@@ -415,6 +416,30 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
           severity: 'error',
           summary: 'Error',
           detail: 'Failed to update widget title'
+        });
+      }
+    });
+  }
+
+  updateWidgetText(widget: BoardWidgetRes, textHtml: string | null): void {
+    if (!widget.id || widget.type !== BoardWidgetType.Text) return;
+
+    this.widgetsService.updateTextWidget(this.orgId, this.boardId, widget.id, {
+      title: widget.title,
+      textHtml
+    }).subscribe({
+      next: updated => {
+        this.boardState.updateWidget(updated);
+        const frameRef = this.widgetFrameRefs.get(updated.id!);
+        if (frameRef) {
+          frameRef.setInput('widget', updated);
+        }
+      },
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to update widget text'
         });
       }
     });

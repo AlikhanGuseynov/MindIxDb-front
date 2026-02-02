@@ -103,6 +103,17 @@
           (click)="onDeleteSelected.emit(selectedWidget()!.id!)">
         </button>
       </div>
+      @if (selectedWidget()!.type === BoardWidgetType.Text) {
+        <div class="mt-4">
+          <ngx-editor-menu [editor]="editor"></ngx-editor-menu>
+          <ngx-editor
+            [editor]="editor"
+            [formControl]="htmlContent"
+            [placeholder]="'Start typing...'"
+            (blur)="saveSelectedText()">
+          </ngx-editor>
+        </div>
+      }
     } @else {
       <p class="text-xs text-gray-700 mt-2">Click a widget on the board to see details.</p>
     }
