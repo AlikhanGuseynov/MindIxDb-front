@@ -419,6 +419,10 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
     }).subscribe({
       next: updated => {
         this.boardState.updateWidget(updated);
+        const frameRef = this.widgetFrameRefs.get(updated.id!);
+        if (frameRef) {
+          frameRef.setInput('widget', updated);
+        }
         this.showRenameDialog = false;
         this.renameTargetWidget = null;
       },

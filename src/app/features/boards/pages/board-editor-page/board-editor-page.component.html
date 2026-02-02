@@ -1,7 +1,7 @@
 <div class="h-screen flex flex-col bg-gray-50">
 
   <div class="flex-1 flex overflow-hidden">
-    <div class="flex-1 overflow-auto p-6">
+    <div class="flex-1 overflow-auto">
       @if (boardState.loading()) {
         <div class="flex items-center justify-center h-full">
           <i class="pi pi-spin pi-spinner text-blue-500 text-2xl"></i>
@@ -134,7 +134,7 @@
         pButton
         type="button"
         label="Cancel"
-        class="p-button-text p-button-secondary"
+        class="p-button-text p-button-secondary p-button-sm"
         (click)="cancelRenameWidget()">
       </button>
       <button
@@ -142,7 +142,7 @@
         type="button"
         label="Save"
         icon="pi pi-check"
-        class="p-button-secondary"
+        class="p-button-primary p-button-sm"
         (click)="confirmRenameWidget()">
       </button>
     </ng-template>
