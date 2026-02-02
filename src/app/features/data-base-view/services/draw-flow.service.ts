@@ -255,6 +255,17 @@ export class DrawFlowService {
   }
 
 
+  updateNodeHtml(nodeId: number, table: TableSchema): void {
+    if (!this.editor) {
+      console.warn('Editor не инициализирован');
+      return;
+    }
+    const nodeElement = document.querySelector(`#node-${nodeId} .drawflow_content_node`);
+    if (nodeElement) {
+      nodeElement.innerHTML = this.generateNodeUi(table);
+    }
+  }
+
   clear(): void {
     if (!this.editor) {
       console.warn('Editor не инициализирован');

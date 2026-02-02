@@ -54,6 +54,11 @@
 
       .drawflow_content_node {
         overflow: visible !important;
+        pointer-events: auto;
+      }
+
+      .node-custom-inner {
+        pointer-events: auto;
       }
 
       &.selected {
@@ -134,6 +139,8 @@
   .data-base-view {
     .has-tooltip {
       position: relative;
+      pointer-events: auto;
+      cursor: default;
 
       &::after {
         content: attr(data-tooltip);

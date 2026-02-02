@@ -326,6 +326,8 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
             column.displayName = req.displayName || '';
             column.description = req.description || '';
           }
+          // Обновляем HTML ноды в Drawflow
+          this.drawFlowService.updateNodeHtml(node.id, node.data.table);
           this.cancelColumnEdit();
           this.showToast('success', 'Обновлено', 'Изменения колонки сохранены');
         }),
