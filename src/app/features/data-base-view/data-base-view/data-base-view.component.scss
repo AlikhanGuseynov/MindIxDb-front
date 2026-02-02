@@ -10,6 +10,7 @@
   position: absolute; // ❗ обязательно
   cursor: move;
   user-select: none;
+  overflow: visible !important;
 }
 
 .drawflow-main-content {
@@ -44,10 +45,15 @@
       border-radius: 20px;
       background: transparent;
       width: auto;
+      overflow: visible !important;
 
       .node-custom-inner {
         transition: all 200ms linear;
+        overflow: visible;
+      }
 
+      .drawflow_content_node {
+        overflow: visible !important;
       }
 
       &.selected {
@@ -121,4 +127,61 @@
 .drawflow.drawflow-readonly .output {
   pointer-events: none;
   opacity: 0.4;
+}
+
+// Tooltip с задержкой 1 секунда для колонок с displayName
+::ng-deep {
+  .data-base-view {
+    .has-tooltip {
+      position: relative;
+
+      &::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        left: 50%;
+        bottom: 100%;
+        transform: translateX(-50%);
+        background: var(--color-gray-800, #1f2937);
+        color: white;
+        padding: 6px 10px;
+        border-radius: 4px;
+        font-size: 11px;
+        white-space: normal;
+        word-wrap: break-word;
+        max-width: 220px;
+        min-width: 220px;
+        text-align: left;
+        line-height: 1.4;
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+        transition-delay: 0s;
+        pointer-events: none;
+      }
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: 100%;
+        transform: translateX(-50%);
+        border: 5px solid transparent;
+        border-top-color: var(--color-gray-800, #1f2937);
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+        transition-delay: 0s;
+        pointer-events: none;
+      }
+
+      &:hover::after,
+      &:hover::before {
+        opacity: 1;
+        visibility: visible;
+        transition-delay: 1s;
+      }
+    }
+  }
 }

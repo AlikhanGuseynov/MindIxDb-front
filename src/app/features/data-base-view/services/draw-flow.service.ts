@@ -220,23 +220,34 @@ export class DrawFlowService {
   }
 
   generateNodeUi(table: TableSchema) {
-    const rows = table.columns.map(col => `
-    <div class="flex items-center justify-between px-3 py-1 border-none">
-      <div class="truncate text-gray-800">${col.name}</div>
-      <div class="text-gray-500 text-xs">${col.type}</div>
+    const rows = table.columns.map(col => {
+      const hasDisplayName = col.displayName && col.displayName !== col.name;
+      const mainText = hasDisplayName ? col.displayName : col.name;
+      const subtitle = hasDisplayName ? `<div class="text-gray-400 text-[10px] truncate">${col.name}</div>` : '';
+      const tooltipAttr = hasDisplayName ? `data-tooltip="${col.description}"` : '';
+      const tooltipClass = hasDisplayName ? 'has-tooltip' : '';
+
+      return `
+    <div class="flex items-center justify-between px-3 py-1 border-none ${tooltipClass}" ${tooltipAttr}>
+      <div class="flex flex-col min-w-0 flex-1 mr-2">
+        <div class="truncate text-gray-800">${mainText}</div>
+        ${subtitle}
+      </div>
+      <div class="text-gray-500 text-xs shrink-0">${col.type}</div>
     </div>
-  `).join('');
+  `;
+    }).join('');
 
     return `
-    <div class="w-[250px] node-custom-inner rounded-lg border border-gray-300 bg-white shadow-sm text-sm text-gray-800 font-medium overflow-hidden">
-      <div class="flex items-center justify-between px-3 py-2 border-none">
+    <div class="w-[250px] node-custom-inner rounded-lg border border-gray-300 bg-white shadow-sm text-sm text-gray-800 font-medium">
+      <div class="flex items-center justify-between px-3 py-2 border-none overflow-hidden rounded-t-lg">
         <span class="truncate font-semibold text-sm"><b>${table.name}</b></span>
         <span class="text-xs text-gray-500">
         <b>${table.columns.length}</b>
         <i class="pi pi-database" style="font-size: 10px"></i>
         </span>
       </div>
-      <div class="divide-y divide-gray-200 text-xs">
+      <div class="divide-y divide-gray-200 text-xs overflow-visible">
         ${rows}
       </div>
     </div>
