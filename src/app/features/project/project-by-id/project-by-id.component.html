@@ -109,24 +109,18 @@
                         size="small"
                         label="Open chat"
                         (click)="initChat(database.id)"
-                        tooltipPosition="top"
-                        styleClass="p-button"
-                        pTooltip="Open chat and analysis">
+                        styleClass="p-button">
                       </p-button>
                       <p-button
                         severity="secondary"
                         size="small"
-                        tooltipPosition="top"
                         label="View schema"
-                        [routerLink]="'data-base/' + database.id"
-                        pTooltip="View schema">
+                        [routerLink]="'data-base/' + database.id">
                       </p-button>
                       <p-button
                         severity="danger"
                         size="small"
-                        tooltipPosition="top"
                         label="Delete"
-                        pTooltip="Delete"
                         (onClick)="confirmDeleteDatabase(database.id)">
                       </p-button>
                     </div>
