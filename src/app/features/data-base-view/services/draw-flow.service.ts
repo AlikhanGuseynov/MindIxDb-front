@@ -238,11 +238,20 @@ export class DrawFlowService {
   `;
     }).join('');
 
+    const hasTableDisplayName = Boolean(table.displayName);
+    const tableMainText = hasTableDisplayName ? table.displayName : table.name;
+    const tableSubtitle = hasTableDisplayName ? `<div class="text-gray-400 text-[10px] truncate">${table.name}</div>` : '';
+    const tableTooltipAttr = table.description ? `data-tooltip="${this.escapeHtml(table.description)}"` : '';
+    const tableTooltipClass = table.description ? 'has-tooltip' : '';
+
     return `
     <div class="w-[250px] node-custom-inner rounded-lg border border-gray-300 bg-white shadow-sm text-sm text-gray-800 font-medium">
-      <div class="flex items-center justify-between px-3 py-2 border-none overflow-hidden rounded-t-lg">
-        <span class="truncate font-semibold text-sm"><b>${table.name}</b></span>
-        <span class="text-xs text-gray-500">
+      <div class="flex items-center justify-between px-3 py-2 border-none overflow-hidden rounded-t-lg ${tableTooltipClass}" ${tableTooltipAttr}>
+        <div class="flex flex-col min-w-0 flex-1 mr-2">
+          <span class="truncate font-semibold text-sm"><b>${tableMainText}</b></span>
+          ${tableSubtitle}
+        </div>
+        <span class="text-xs text-gray-500 shrink-0">
         <b>${table.columns.length}</b>
         <i class="pi pi-database" style="font-size: 10px"></i>
         </span>
@@ -372,5 +381,13 @@ export class DrawFlowService {
     });
   }
 
+  private escapeHtml(text: string): string {
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
 
 }
