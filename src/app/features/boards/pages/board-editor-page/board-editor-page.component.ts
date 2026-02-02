@@ -33,7 +33,6 @@ import 'gridstack/dist/gridstack.min.css';
 import {catchError, debounceTime, EMPTY, Subject, Subscription, tap} from 'rxjs';
 import {HeaderService} from '@shared/service/header.service';
 import {WidgetFrameComponent} from '../../components/widget-frame/widget-frame.component';
-import {BoardWidgetType} from '@api/board-widgets/models/board-widget-type.enum';
 
 @Component({
   selector: 'app-board-editor-page',
@@ -402,7 +401,7 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   renameWidgetTitle(widget: BoardWidgetRes): void {
-    if (!widget.id || widget.type !== BoardWidgetType.Text) return;
+    if (!widget.id) return;
 
     this.renameTargetWidget = widget;
     this.renameTitle = widget.title ?? '';
@@ -410,14 +409,13 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   confirmRenameWidget(): void {
-    if (!this.renameTargetWidget?.id || this.renameTargetWidget.type !== BoardWidgetType.Text) return;
+    if (!this.renameTargetWidget?.id) return;
 
     const trimmed = this.renameTitle.trim();
     const title = trimmed.length ? trimmed : null;
 
-    this.widgetsService.updateTextWidget(this.orgId, this.boardId, this.renameTargetWidget.id, {
-      title,
-      textHtml: this.renameTargetWidget.textHtml
+    this.widgetsService.updateWidgetTitle(this.orgId, this.boardId, this.renameTargetWidget.id, {
+      title
     }).subscribe({
       next: updated => {
         this.boardState.updateWidget(updated);

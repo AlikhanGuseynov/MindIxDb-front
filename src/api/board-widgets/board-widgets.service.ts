@@ -8,6 +8,7 @@ import {SendFromMessageReq} from './models/send-from-message.req';
 import {PlaceWidgetReq} from './models/place-widget.req';
 import {UpdateLayoutBatchReq} from './models/update-layout-batch.req';
 import {UpdateTextWidgetReq} from './models/update-text-widget.req';
+import {UpdateWidgetTitleReq} from './models/update-widget-title.req';
 
 @Injectable({
   providedIn: 'root'
@@ -57,6 +58,13 @@ export class BoardWidgetsService {
   updateTextWidget(orgId: string, boardId: string, widgetId: string, body: UpdateTextWidgetReq): Observable<BoardWidgetRes> {
     return this._http.put<BoardWidgetRes>(
       `${this.getBaseUrl(orgId, boardId)}/${widgetId}/text`,
+      body
+    );
+  }
+
+  updateWidgetTitle(orgId: string, boardId: string, widgetId: string, body: UpdateWidgetTitleReq): Observable<BoardWidgetRes> {
+    return this._http.put<BoardWidgetRes>(
+      `${this.getBaseUrl(orgId, boardId)}/${widgetId}/title`,
       body
     );
   }

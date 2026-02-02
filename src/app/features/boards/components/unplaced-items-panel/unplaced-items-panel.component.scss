@@ -1,0 +1,13 @@
+.selected-panel {
+  overflow: auto;
+}
+
+.resize-handle {
+  height: 2px;
+  cursor: ns-resize;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.06));
+}
+
+.is-resizing {
+  user-select: none;
+}
