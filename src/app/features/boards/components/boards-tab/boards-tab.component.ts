@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
+import {Component, inject, OnInit, signal, ViewChild} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
 import {BoardsService} from '@api/boards/boards.service';
@@ -10,6 +10,7 @@ import {FormsModule} from '@angular/forms';
 import {MessageService} from 'primeng/api';
 import {MenuModule} from 'primeng/menu';
 import {MenuItem} from 'primeng/api';
+import {Menu} from 'primeng/menu';
 
 @Component({
   selector: 'app-boards-tab',
@@ -26,6 +27,7 @@ import {MenuItem} from 'primeng/api';
   styleUrl: './boards-tab.component.scss'
 })
 export class BoardsTabComponent implements OnInit {
+  @ViewChild('menu') menu!: Menu;
   private boardsService = inject(BoardsService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -40,19 +42,7 @@ export class BoardsTabComponent implements OnInit {
   newBoardName = '';
   editBoardName = '';
   selectedBoard: BoardRes | null = null;
-
-  menuItems: MenuItem[] = [
-    {
-      label: 'Rename',
-      icon: 'pi pi-pencil',
-      command: () => this.showRenameDialogForBoard()
-    },
-    {
-      label: 'Delete',
-      icon: 'pi pi-trash',
-      command: () => this.deleteBoard()
-    }
-  ];
+  menuItems: MenuItem[] = [];
 
   ngOnInit(): void {
     this.loadBoards();
@@ -115,7 +105,8 @@ export class BoardsTabComponent implements OnInit {
 
   openMenu(event: Event, board: BoardRes): void {
     this.selectedBoard = board;
-    (event.target as HTMLElement).dispatchEvent(new Event('click'));
+    this.menuItems = this.buildMenuItems(board);
+    this.menu.toggle(event);
   }
 
   showRenameDialogForBoard(): void {
@@ -174,6 +165,128 @@ export class BoardsTabComponent implements OnInit {
         });
       }
     });
+  }
+
+  updateBoardPublicAccess(makePublic: boolean): void {
+    const orgId = this.route.snapshot.paramMap.get('orgId');
+    if (!orgId || !this.selectedBoard) return;
+
+    this.boardsService.updatePublic(orgId, this.selectedBoard.id!, {
+      isPublic: makePublic,
+      regenerateToken: false
+    }).subscribe({
+      next: () => {
+        this.loadBoards();
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: makePublic ? 'Board is now public' : 'Board is now private'
+        });
+      },
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to update board visibility'
+        });
+      }
+    });
+  }
+
+  regeneratePublicToken(): void {
+    const orgId = this.route.snapshot.paramMap.get('orgId');
+    if (!orgId || !this.selectedBoard) return;
+
+    this.boardsService.updatePublic(orgId, this.selectedBoard.id!, {
+      isPublic: this.selectedBoard.isPublic,
+      regenerateToken: true
+    }).subscribe({
+      next: () => {
+        this.loadBoards();
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: 'Public link regenerated'
+        });
+      },
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to regenerate public link'
+        });
+      }
+    });
+  }
+
+  copyPublicLink(): void {
+    const link = this.getPublicLink(this.selectedBoard);
+    if (!link) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Link',
+        detail: 'Public link is not available'
+      });
+      return;
+    }
+    navigator.clipboard.writeText(link).then(() => {
+      this.messageService.add({
+        severity: 'success',
+        summary: 'Copied',
+        detail: 'Public link copied'
+      });
+    });
+  }
+
+  private buildMenuItems(board: BoardRes): MenuItem[] {
+    const items: MenuItem[] = [
+      {
+        label: 'Rename',
+        icon: 'pi pi-pencil',
+        command: () => this.showRenameDialogForBoard()
+      }
+    ];
+
+    if (board.isPublic) {
+      items.push(
+        {
+          label: 'Copy Public Link',
+          icon: 'pi pi-copy',
+          command: () => this.copyPublicLink()
+        },
+        {
+          label: 'Regenerate Link',
+          icon: 'pi pi-refresh',
+          command: () => this.regeneratePublicToken()
+        },
+        {
+          label: 'Make Private',
+          icon: 'pi pi-eye-slash',
+          command: () => this.updateBoardPublicAccess(false)
+        }
+      );
+    } else {
+      items.push({
+        label: 'Make Public',
+        icon: 'pi pi-eye',
+        command: () => this.updateBoardPublicAccess(true)
+      });
+    }
+
+    items.push({
+      label: 'Delete',
+      icon: 'pi pi-trash',
+      command: () => this.deleteBoard()
+    });
+
+    return items;
+  }
+
+  private getPublicLink(board: BoardRes | null): string | null {
+    if (!board?.publicToken) {
+      return null;
+    }
+    return `${window.location.origin}/b/${board.publicToken}`;
   }
 
   formatDate(date: string): string {
