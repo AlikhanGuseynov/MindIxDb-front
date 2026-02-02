@@ -131,7 +131,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   private messageService = signal(new MessageService());
   private headerService = inject(HeaderService);
   private headerActionSubscription?: Subscription;
-  private isEditMode = signal<boolean>(false);
+  isEditMode = signal<boolean>(false);
   isHistoryOpen = signal<boolean>(false);
   isHistoryLoading = signal<boolean>(false);
   historyError = signal<string | null>(null);
@@ -161,7 +161,12 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
       .pipe(
         take(1),
         tap((res: TableSchema[]) => {
-          this.drawFlowService.refresh(res);
+          this.suppressConnectionEvents = true;
+          try {
+            this.drawFlowService.refresh(res);
+          } finally {
+            this.suppressConnectionEvents = false;
+          }
         })
       )
       .subscribe()
@@ -172,7 +177,12 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
       .pipe(
         take(1),
         tap((res: TableSchema[]) => {
-          this.drawFlowService.refresh(res);
+          this.suppressConnectionEvents = true;
+          try {
+            this.drawFlowService.refresh(res);
+          } finally {
+            this.suppressConnectionEvents = false;
+          }
         })
       )
       .subscribe()
@@ -292,24 +302,20 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   connectionCreatedHandler(event: ConnectionEvent) {
-    // if (this.suppressConnectionEvents) {
-    //   return;
-    // }
-    // console.log('0')
-    // if (!this.isEditMode()) {
-    //   this.showToast('warn', 'Edit mode', 'Switch to edit mode to change relations');
-    //   this.removeConnection(event);
-    //   return;
-    // }
-    // console.log('1', event)
+    if (this.suppressConnectionEvents) {
+      return;
+    }
+    if (!this.isEditMode()) {
+      this.showToast('warn', 'Edit mode', 'Switch to edit mode to change relations');
+      this.removeConnection(event);
+      return;
+    }
     const payload = this.getReferencePayload(event);
-    console.log('payload => ', payload)
     if (!payload) {
       this.showToast('warn', 'Relation', 'Cannot map relation to columns');
       this.removeConnection(event);
       return;
     }
-    console.log('2')
     const req = new AddColumnReferenceReq();
     req.referenceTableId = payload.referenceTableId;
     req.referenceColumnId = payload.referenceColumnId;

@@ -103,3 +103,9 @@
     }
   }
 }
+
+.drawflow.drawflow-readonly .input,
+.drawflow.drawflow-readonly .output {
+  pointer-events: none;
+  opacity: 0.4;
+}
