@@ -63,6 +63,13 @@ export class TextWidgetComponent implements OnDestroy {
     this.editor.destroy();
   }
 
+  handleBlur(): void {
+    if (!this.editMode()) return;
+    const html = this.htmlContent.value ?? '';
+    if (!html) return;
+    this.saveContent(html);
+  }
+
   private saveContent(html: string): void {
     const orgId = this.route.snapshot.paramMap.get('orgId');
     const boardId = this.route.snapshot.paramMap.get('boardId');

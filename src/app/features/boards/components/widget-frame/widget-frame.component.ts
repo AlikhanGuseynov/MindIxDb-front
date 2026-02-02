@@ -25,6 +25,7 @@ export class WidgetFrameComponent implements AfterViewInit {
   onDelete = output<void>();
   onEditToggle = output<boolean>();
   onSelect = output<BoardWidgetRes>();
+  onContentChange = output<{widgetId: string; textHtml: string}>();
 
   private widgetRegistry = inject(WidgetRegistryService);
   private injector = inject(Injector);
@@ -76,5 +77,15 @@ export class WidgetFrameComponent implements AfterViewInit {
       componentRef.setInput('tableData', this.widget().dataJson);
     }
     componentRef.setInput('editMode', this.editMode());
+    if (this.widget().type === BoardWidgetType.Text && 'onContentChange' in componentRef.instance) {
+      (componentRef.instance as {onContentChange: {subscribe: (handler: (html: string) => void) => void}})
+        .onContentChange
+        .subscribe(html => {
+          const widgetId = this.widget().id;
+          if (widgetId) {
+            this.onContentChange.emit({widgetId, textHtml: html});
+          }
+        });
+    }
   }
 }

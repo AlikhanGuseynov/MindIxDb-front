@@ -5,6 +5,7 @@
       [editor]="editor"
       [formControl]="htmlContent"
       [placeholder]="'Start typing...'"
+      (blur)="handleBlur()"
     ></ngx-editor>
   </div>
 } @else {

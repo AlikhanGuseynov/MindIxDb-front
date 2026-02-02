@@ -240,6 +240,13 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
         this.selectedWidgetId.set(selected.id);
       }
     });
+    componentRef.instance.onContentChange.subscribe(payload => {
+      const target = this.findWidgetById(payload.widgetId);
+      if (!target) return;
+      const updated = {...target, textHtml: payload.textHtml};
+      this.boardState.updateWidget(updated);
+      componentRef.setInput('widget', updated);
+    });
 
     this.appRef.attachView(componentRef.hostView);
     componentRef.changeDetectorRef.detectChanges();
