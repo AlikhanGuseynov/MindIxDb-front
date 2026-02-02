@@ -4,7 +4,7 @@ import {BoardWidgetRes} from '@api/board-widgets/models/board-widget.res';
 import {ButtonModule} from 'primeng/button';
 import {FormsModule} from '@angular/forms';
 import {BoardWidgetType} from '@api/board-widgets/models/board-widget-type.enum';
-import {Editor, NgxEditorModule} from 'ngx-editor';
+import {Editor, NgxEditorModule, Toolbar} from 'ngx-editor';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 
 @Component({
@@ -38,6 +38,15 @@ export class UnplacedItemsPanelComponent implements OnDestroy {
   editTitle = '';
   editor = new Editor();
   htmlContent = new FormControl('');
+  toolbar: Toolbar = [
+    ['bold', 'italic'],
+    ['underline', 'strike'],
+    ['ordered_list', 'bullet_list'],
+    [{heading: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']}],
+    ['link'],
+    ['text_color', 'background_color'],
+    ['align_left', 'align_center', 'align_right', 'align_justify'],
+  ];
 
   private resizeStartY = 0;
   private resizeStartHeight = 0;
