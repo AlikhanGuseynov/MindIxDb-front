@@ -157,8 +157,8 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
 
   private initializeGrid(): void {
     this.grid = GridStack.init({
-      column: 12,
-      cellHeight: 80,
+      column: 24,
+      cellHeight: 20,
       margin: 16,
       removable: false,
       animate: true,
