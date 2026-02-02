@@ -14,9 +14,12 @@
     <div class="w-80 flex-shrink-0">
       <app-unplaced-items-panel
         [widgets]="boardState.unplacedWidgets()"
+        [selectedWidget]="selectedWidget()"
         (onCreateText)="createTextWidget()"
         (onPlace)="placeWidget($event)"
-        (onDelete)="deleteWidget($event)">
+        (onDelete)="deleteWidget($event)"
+        (onRenameSelected)="renameWidgetTitle($event)"
+        (onDeleteSelected)="deleteWidget($event)">
       </app-unplaced-items-panel>
     </div>
   </div>
@@ -75,6 +78,72 @@
         label="Close"
         class="p-button-outlined p-button-secondary"
         (click)="showShareDialog = false">
+      </button>
+    </ng-template>
+  </p-dialog>
+
+  <p-dialog
+    header="Delete Widget"
+    [visible]="showDeleteDialog"
+    [modal]="true"
+    [style]="{width: '420px'}"
+    [draggable]="false"
+    (onHide)="cancelDeleteWidget()">
+    @if (deleteTargetWidget) {
+      <p class="text-sm text-gray-700">
+        Delete <span class="font-semibold text-gray-900">{{ deleteTargetWidget.title || 'Untitled' }}</span>?
+      </p>
+      <p class="text-xs text-gray-500 mt-1">This action cannot be undone.</p>
+    }
+    <ng-template pTemplate="footer">
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        class="p-button-text p-button-secondary"
+        (click)="cancelDeleteWidget()">
+      </button>
+      <button
+        pButton
+        type="button"
+        label="Delete"
+        icon="pi pi-trash"
+        class="p-button-danger"
+        (click)="confirmDeleteWidget()">
+      </button>
+    </ng-template>
+  </p-dialog>
+
+  <p-dialog
+    header="Rename Widget"
+    [visible]="showRenameDialog"
+    [modal]="true"
+    [style]="{width: '420px'}"
+    [draggable]="false"
+    (onHide)="cancelRenameWidget()">
+    <div class="flex flex-col gap-2">
+      <label class="text-xs text-gray-700">Title</label>
+      <input
+        pInputText
+        type="text"
+        [(ngModel)]="renameTitle"
+        class="rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+    </div>
+    <ng-template pTemplate="footer">
+      <button
+        pButton
+        type="button"
+        label="Cancel"
+        class="p-button-text p-button-secondary"
+        (click)="cancelRenameWidget()">
+      </button>
+      <button
+        pButton
+        type="button"
+        label="Save"
+        icon="pi pi-check"
+        class="p-button-secondary"
+        (click)="confirmRenameWidget()">
       </button>
     </ng-template>
   </p-dialog>

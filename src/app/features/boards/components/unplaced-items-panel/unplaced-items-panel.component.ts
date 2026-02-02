@@ -12,11 +12,16 @@ import {ButtonModule} from 'primeng/button';
   styleUrl: './unplaced-items-panel.component.scss'
 })
 export class UnplacedItemsPanelComponent {
+  readonly BoardWidgetType = BoardWidgetType;
+
   widgets = input.required<BoardWidgetRes[]>();
+  selectedWidget = input<BoardWidgetRes | null>(null);
 
   onCreateText = output<void>();
   onPlace = output<BoardWidgetRes>();
   onDelete = output<string>();
+  onRenameSelected = output<BoardWidgetRes>();
+  onDeleteSelected = output<string>();
 
   getWidgetIcon(type: BoardWidgetType): string {
     switch (type) {

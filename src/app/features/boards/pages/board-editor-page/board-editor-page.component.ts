@@ -3,6 +3,7 @@ import {
   AfterViewInit,
   Component,
   ComponentRef,
+  computed,
   createComponent,
   ElementRef,
   EnvironmentInjector,
@@ -32,6 +33,7 @@ import 'gridstack/dist/gridstack.min.css';
 import {catchError, debounceTime, EMPTY, Subject, Subscription, tap} from 'rxjs';
 import {HeaderService} from '@shared/service/header.service';
 import {WidgetFrameComponent} from '../../components/widget-frame/widget-frame.component';
+import {BoardWidgetType} from '@api/board-widgets/models/board-widget-type.enum';
 
 @Component({
   selector: 'app-board-editor-page',
@@ -71,6 +73,19 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   showShareDialog = false;
   isPublic = false;
   publicLink = signal<string>('');
+  selectedWidgetId = signal<string | null>(null);
+  showDeleteDialog = false;
+  showRenameDialog = false;
+  renameTitle = '';
+  deleteTargetWidget: BoardWidgetRes | null = null;
+  renameTargetWidget: BoardWidgetRes | null = null;
+  selectedWidget = computed<BoardWidgetRes | null>(() => {
+    const widgetId = this.selectedWidgetId();
+    if (!widgetId) return null;
+    return this.boardState.placedWidgets().find(widget => widget.id === widgetId)
+      ?? this.boardState.unplacedWidgets().find(widget => widget.id === widgetId)
+      ?? null;
+  });
 
   private orgId = '';
   private projectId = '';
@@ -223,6 +238,11 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
       this.widgetEditModes.set(widget.id!, editMode);
       componentRef.setInput('editMode', editMode);
     });
+    componentRef.instance.onSelect.subscribe(selected => {
+      if (selected.id) {
+        this.selectedWidgetId.set(selected.id);
+      }
+    });
 
     this.appRef.attachView(componentRef.hostView);
     componentRef.changeDetectorRef.detectChanges();
@@ -336,11 +356,22 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   deleteWidget(widgetId: string): void {
-    if (!confirm('Are you sure you want to delete this widget?')) return;
+    const widget = this.findWidgetById(widgetId);
+    if (!widget) return;
+    this.deleteTargetWidget = widget;
+    this.showDeleteDialog = true;
+  }
+
+  confirmDeleteWidget(): void {
+    const widgetId = this.deleteTargetWidget?.id;
+    if (!widgetId) return;
 
     this.widgetsService.delete(this.orgId, this.boardId, widgetId).subscribe({
       next: () => {
         this.boardState.removeWidget(widgetId);
+        if (this.selectedWidgetId() === widgetId) {
+          this.selectedWidgetId.set(null);
+        }
         const gridItem = this.grid?.getGridItems().find(item => item.gridstackNode?.id === widgetId);
         if (gridItem) {
           this.grid?.removeWidget(gridItem, false);
@@ -365,6 +396,58 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
         });
       }
     });
+
+    this.showDeleteDialog = false;
+    this.deleteTargetWidget = null;
+  }
+
+  renameWidgetTitle(widget: BoardWidgetRes): void {
+    if (!widget.id || widget.type !== BoardWidgetType.Text) return;
+
+    this.renameTargetWidget = widget;
+    this.renameTitle = widget.title ?? '';
+    this.showRenameDialog = true;
+  }
+
+  confirmRenameWidget(): void {
+    if (!this.renameTargetWidget?.id || this.renameTargetWidget.type !== BoardWidgetType.Text) return;
+
+    const trimmed = this.renameTitle.trim();
+    const title = trimmed.length ? trimmed : null;
+
+    this.widgetsService.updateTextWidget(this.orgId, this.boardId, this.renameTargetWidget.id, {
+      title,
+      textHtml: this.renameTargetWidget.textHtml
+    }).subscribe({
+      next: updated => {
+        this.boardState.updateWidget(updated);
+        this.showRenameDialog = false;
+        this.renameTargetWidget = null;
+      },
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: 'Failed to update widget title'
+        });
+      }
+    });
+  }
+
+  cancelRenameWidget(): void {
+    this.showRenameDialog = false;
+    this.renameTargetWidget = null;
+  }
+
+  cancelDeleteWidget(): void {
+    this.showDeleteDialog = false;
+    this.deleteTargetWidget = null;
+  }
+
+  private findWidgetById(widgetId: string): BoardWidgetRes | null {
+    return this.boardState.placedWidgets().find(widget => widget.id === widgetId)
+      ?? this.boardState.unplacedWidgets().find(widget => widget.id === widgetId)
+      ?? null;
   }
 
   private saveLayout(): void {

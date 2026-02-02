@@ -24,6 +24,7 @@ export class WidgetFrameComponent implements AfterViewInit {
 
   onDelete = output<void>();
   onEditToggle = output<boolean>();
+  onSelect = output<BoardWidgetRes>();
 
   private widgetRegistry = inject(WidgetRegistryService);
   private injector = inject(Injector);
