@@ -21,7 +21,8 @@ import {DropdownModule} from 'primeng/dropdown';
 import {ToastModule} from 'primeng/toast';
 import {CardModule} from 'primeng/card';
 import {TimelineModule} from 'primeng/timeline';
-import {MessageService} from 'primeng/api';
+import {ConfirmDialogModule} from 'primeng/confirmdialog';
+import {ConfirmationService, MessageService} from 'primeng/api';
 import {DrawFlowService} from '../services/draw-flow.service';
 import {DataBaseService} from '@api/data-base/data-base.service';
 import {ActivatedRoute} from '@angular/router';
@@ -88,11 +89,12 @@ interface ConnectionReferencePayload {
     ToastModule,
     CardModule,
     TimelineModule,
+    ConfirmDialogModule,
     Textarea,
     IconField,
     InputIcon
   ],
-  providers: [MessageService],
+  providers: [MessageService, ConfirmationService],
   templateUrl: './data-base-view.component.html',
   styleUrls: ['./data-base-view.component.scss'],
   animations: [
@@ -130,6 +132,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   activeColumnName = '';
   private messageService = signal(new MessageService());
   private headerService = inject(HeaderService);
+  private confirmationService = inject(ConfirmationService);
   private headerActionSubscription?: Subscription;
   isEditMode = signal<boolean>(false);
   isHistoryOpen = signal<boolean>(false);
@@ -608,6 +611,21 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private publishSchema(): void {
+    this.confirmationService.confirm({
+      message: 'После публикации все изменения из черновика станут активной версией схемы базы данных. Это действие нельзя отменить.',
+      header: 'Подтверждение публикации',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Опубликовать',
+      rejectLabel: 'Отмена',
+      acceptButtonStyleClass: 'p-button-success',
+      rejectButtonStyleClass: 'p-button-secondary p-button-outlined',
+      accept: () => {
+        this.executePublish();
+      }
+    });
+  }
+
+  private executePublish(): void {
     const req: PublishSchemaReq = {
       comment: null
     };
