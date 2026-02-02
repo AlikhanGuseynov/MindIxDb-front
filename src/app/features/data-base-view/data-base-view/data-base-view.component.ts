@@ -21,8 +21,7 @@ import {DropdownModule} from 'primeng/dropdown';
 import {ToastModule} from 'primeng/toast';
 import {CardModule} from 'primeng/card';
 import {TimelineModule} from 'primeng/timeline';
-import {ConfirmDialogModule} from 'primeng/confirmdialog';
-import {ConfirmationService, MessageService} from 'primeng/api';
+import {MessageService} from 'primeng/api';
 import {DrawFlowService} from '../services/draw-flow.service';
 import {DataBaseService} from '@api/data-base/data-base.service';
 import {ActivatedRoute} from '@angular/router';
@@ -90,12 +89,11 @@ interface ConnectionReferencePayload {
     ToastModule,
     CardModule,
     TimelineModule,
-    ConfirmDialogModule,
     Textarea,
     IconField,
     InputIcon
   ],
-  providers: [MessageService, ConfirmationService],
+  providers: [MessageService],
   templateUrl: './data-base-view.component.html',
   styleUrls: ['./data-base-view.component.scss'],
   animations: [
@@ -133,7 +131,6 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   activeColumnName = '';
   private messageService = signal(new MessageService());
   private headerService = inject(HeaderService);
-  private confirmationService = inject(ConfirmationService);
   private headerActionSubscription?: Subscription;
   isEditMode = signal<boolean>(false);
   isHistoryOpen = signal<boolean>(false);
@@ -141,6 +138,8 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   historyError = signal<string | null>(null);
   historyItems = signal<ChangeHistoryRes[]>([]);
   schemaVersions = signal<SchemaPublishedVersionRes[]>([]);
+  isPublishDialogVisible = signal<boolean>(false);
+  publishComment = signal<string>('');
   private suppressConnectionEvents = false;
 
   constructor(
@@ -613,29 +612,26 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private publishSchema(): void {
-    this.confirmationService.confirm({
-      message: 'После публикации все изменения из черновика станут активной версией схемы базы данных. Это действие нельзя отменить.',
-      header: 'Подтверждение публикации',
-      icon: 'pi pi-exclamation-triangle',
-      acceptLabel: 'Опубликовать',
-      rejectLabel: 'Отмена',
-      acceptButtonStyleClass: 'p-button-success',
-      rejectButtonStyleClass: 'p-button-secondary p-button-outlined',
-      accept: () => {
-        this.executePublish();
-      }
-    });
+    this.publishComment.set('');
+    this.isPublishDialogVisible.set(true);
   }
 
-  private executePublish(): void {
+  cancelPublish(): void {
+    this.isPublishDialogVisible.set(false);
+    this.publishComment.set('');
+  }
+
+  confirmPublish(): void {
     const req: PublishSchemaReq = {
-      comment: null
+      comment: this.publishComment().trim() || null
     };
 
     this.dataBaseService.publishSchema(this.projectId, this.dataBaseId, req)
       .pipe(
         take(1),
         tap(() => {
+          this.isPublishDialogVisible.set(false);
+          this.publishComment.set('');
           this.showToast('success', 'Публикация', 'Схема успешно опубликована');
           this.exitEditMode();
         }),

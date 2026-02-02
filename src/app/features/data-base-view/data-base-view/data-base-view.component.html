@@ -419,6 +419,53 @@
   <!-- Toast -->
   <p-toast></p-toast>
 
-  <!-- Confirm Dialog -->
-  <p-confirmDialog></p-confirmDialog>
+  <!-- Publish Confirmation Dialog -->
+  <p-dialog
+    [visible]="isPublishDialogVisible()"
+    (visibleChange)="isPublishDialogVisible.set($event)"
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [style]="{ width: '400px' }"
+    header="Подтверждение публикации"
+  >
+    <div class="space-y-4">
+      <div class="flex items-start gap-3">
+        <i class="pi pi-exclamation-triangle text-2xl text-amber-500 mt-0.5"></i>
+        <p class="text-sm text-[color:var(--p-text-color)]">
+          После публикации все изменения из черновика станут активной версией схемы базы данных. Это действие нельзя отменить.
+        </p>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-[color:var(--p-text-muted-color)] mb-1">
+          Комментарий (необязательно)
+        </label>
+        <textarea
+          [ngModel]="publishComment()"
+          (ngModelChange)="publishComment.set($event)"
+          [rows]="3"
+          class="w-full text-sm"
+          pInputTextarea
+          placeholder="Опишите изменения в этой версии..."
+        ></textarea>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="flex justify-end gap-2">
+        <p-button
+          (onClick)="cancelPublish()"
+          label="Отмена"
+          severity="secondary"
+          [outlined]="true"
+        ></p-button>
+        <p-button
+          (onClick)="confirmPublish()"
+          label="Опубликовать"
+          severity="success"
+        ></p-button>
+      </div>
+    </ng-template>
+  </p-dialog>
 </div>
