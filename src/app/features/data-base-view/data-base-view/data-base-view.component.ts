@@ -36,6 +36,7 @@ import {HeaderService} from '@shared/service/header.service';
 import {AddColumnReferenceReq} from '@api/data-base/models/add-column-reference.req';
 import {ChangeHistoryRes} from '@api/data-base/models/сhange-history.res';
 import {PublishSchemaReq} from '@api/data-base/models/publish-schema.req';
+import {SchemaPublishedVersionRes} from '@api/data-base/models/schema-published-version.res';
 
 interface WorkflowNode {
   id: string;
@@ -139,6 +140,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   isHistoryLoading = signal<boolean>(false);
   historyError = signal<string | null>(null);
   historyItems = signal<ChangeHistoryRes[]>([]);
+  schemaVersions = signal<SchemaPublishedVersionRes[]>([]);
   private suppressConnectionEvents = false;
 
   constructor(
@@ -652,7 +654,11 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private showHistory(): void {
     this.isHistoryOpen.set(true);
-    this.loadDraftHistory();
+    if (this.isEditMode()) {
+      this.loadDraftHistory();
+    } else {
+      this.loadSchemaVersions();
+    }
   }
 
   closeHistory(): void {
@@ -706,6 +712,27 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
         catchError(() => {
           this.historyError.set('Failed to load history');
           this.historyItems.set([]);
+          return EMPTY;
+        }),
+        finalize(() => {
+          this.isHistoryLoading.set(false);
+        })
+      )
+      .subscribe();
+  }
+
+  private loadSchemaVersions(): void {
+    this.isHistoryLoading.set(true);
+    this.historyError.set(null);
+    this.dataBaseService.listSchemaVersions(this.projectId, this.dataBaseId)
+      .pipe(
+        take(1),
+        tap((res) => {
+          this.schemaVersions.set(res ?? []);
+        }),
+        catchError(() => {
+          this.historyError.set('Failed to load schema versions');
+          this.schemaVersions.set([]);
           return EMPTY;
         }),
         finalize(() => {

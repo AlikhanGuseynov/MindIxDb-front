@@ -272,10 +272,18 @@
         <div class="flex items-center gap-3 px-4 py-2 border-b border-[color:var(--p-content-border-color)]">
           <div class="flex-1 min-w-0">
             <span class="text-lg font-semibold text-[color:var(--p-text-color)] truncate">
-              Draft change history
+              @if (isEditMode()) {
+                Draft change history
+              } @else {
+                Schema versions
+              }
             </span>
             <div class="mt-1 text-sm text-[color:var(--p-text-muted-color)]">
-              {{ historyItems().length }} changes
+              @if (isEditMode()) {
+                {{ historyItems().length }} changes
+              } @else {
+                {{ schemaVersions().length }} versions
+              }
             </div>
           </div>
 
@@ -291,78 +299,116 @@
         <div class="flex-1 overflow-auto px-4 py-4">
           @if (isHistoryLoading()) {
             <div class="text-center py-8 text-sm text-[color:var(--p-text-muted-color)]">
-              Loading history...
+              Loading...
             </div>
           } @else if (historyError()) {
             <div class="text-center py-8 text-sm text-[color:var(--p-text-muted-color)]">
               {{ historyError() }}
             </div>
-          } @else if (historyItems().length) {
-            <p-timeline [value]="historyItems()" align="left" class="history-timeline">
-              <ng-template pTemplate="opposite" let-item>
-                <div class="text-xs text-[color:var(--p-text-muted-color)]">
-                  {{ formatHistoryDate(item.createdAt) }}
-                </div>
-              </ng-template>
-              <ng-template pTemplate="content" let-item>
-                <div class="rounded-lg border border-[color:var(--p-content-border-color)] bg-white p-3 space-y-2">
-                  <div class="flex items-center gap-2 flex-wrap text-xs text-[color:var(--p-text-muted-color)]">
-                    <span class="px-2 py-0.5 rounded-md border border-[color:var(--p-content-border-color)]">
-                      #{{ item.id }}
-                    </span>
-                    @if (item.tableName) {
-                      <span class="font-semibold text-[color:var(--p-text-color)]">{{ item.tableName }}</span>
-                    }
-                    @if (item.columnName) {
-                      <span>·</span>
-                      <span>{{ item.columnName }}</span>
+          } @else if (isEditMode()) {
+            <!-- Draft change history -->
+            @if (historyItems().length) {
+              <p-timeline [value]="historyItems()" align="left" class="history-timeline">
+                <ng-template pTemplate="opposite" let-item>
+                  <div class="text-xs text-[color:var(--p-text-muted-color)]">
+                    {{ formatHistoryDate(item.createdAt) }}
+                  </div>
+                </ng-template>
+                <ng-template pTemplate="content" let-item>
+                  <div class="rounded-lg border border-[color:var(--p-content-border-color)] bg-white p-3 space-y-2">
+                    <div class="flex items-center gap-2 flex-wrap text-xs text-[color:var(--p-text-muted-color)]">
+                      <span class="px-2 py-0.5 rounded-md border border-[color:var(--p-content-border-color)]">
+                        #{{ item.id }}
+                      </span>
+                      @if (item.tableName) {
+                        <span class="font-semibold text-[color:var(--p-text-color)]">{{ item.tableName }}</span>
+                      }
+                      @if (item.columnName) {
+                        <span>·</span>
+                        <span>{{ item.columnName }}</span>
+                      }
+                    </div>
+
+                    <div class="text-sm font-semibold text-[color:var(--p-text-color)]">
+                      {{ getHistoryTitle(item) }}
+                    </div>
+
+                    @if (item.reference) {
+                      <div class="text-xs text-[color:var(--p-text-muted-color)]">
+                        Ref: {{ item.reference.referenceTableId }}.{{ item.reference.referenceColumnId }}
+                      </div>
+                    } @else {
+                      <div class="grid gap-2 text-xs text-[color:var(--p-text-muted-color)]">
+                        <div>
+                          <span class="font-semibold text-[color:var(--p-text-color)]">From:</span>
+                          <span>
+                            {{ item.oldValue ? (item.oldValue | slice:0:80) : 'null' }}
+                            @if (item.oldValue && item.oldValue.length > 80) {
+                              <details class="inline-block ml-2">
+                                <summary class="cursor-pointer text-[color:var(--p-primary-600)]">See more</summary>
+                                <div class="mt-1 whitespace-pre-wrap">{{ item.oldValue }}</div>
+                              </details>
+                            }
+                          </span>
+                        </div>
+                        <div>
+                          <span class="font-semibold text-[color:var(--p-text-color)]">To:</span>
+                          <span>
+                            {{ item.newValue ? (item.newValue | slice:0:80) : 'null' }}
+                            @if (item.newValue && item.newValue.length > 80) {
+                              <details class="inline-block ml-2">
+                                <summary class="cursor-pointer text-[color:var(--p-primary-600)]">See more</summary>
+                                <div class="mt-1 whitespace-pre-wrap">{{ item.newValue }}</div>
+                              </details>
+                            }
+                          </span>
+                        </div>
+                      </div>
                     }
                   </div>
-
-                  <div class="text-sm font-semibold text-[color:var(--p-text-color)]">
-                    {{ getHistoryTitle(item) }}
-                  </div>
-
-                  @if (item.reference) {
-                    <div class="text-xs text-[color:var(--p-text-muted-color)]">
-                      Ref: {{ item.reference.referenceTableId }}.{{ item.reference.referenceColumnId }}
-                    </div>
-                  } @else {
-                    <div class="grid gap-2 text-xs text-[color:var(--p-text-muted-color)]">
-                      <div>
-                        <span class="font-semibold text-[color:var(--p-text-color)]">From:</span>
-                        <span>
-                          {{ item.oldValue ? (item.oldValue | slice:0:80) : 'null' }}
-                          @if (item.oldValue && item.oldValue.length > 80) {
-                            <details class="inline-block ml-2">
-                              <summary class="cursor-pointer text-[color:var(--p-primary-600)]">See more</summary>
-                              <div class="mt-1 whitespace-pre-wrap">{{ item.oldValue }}</div>
-                            </details>
-                          }
-                        </span>
-                      </div>
-                      <div>
-                        <span class="font-semibold text-[color:var(--p-text-color)]">To:</span>
-                        <span>
-                          {{ item.newValue ? (item.newValue | slice:0:80) : 'null' }}
-                          @if (item.newValue && item.newValue.length > 80) {
-                            <details class="inline-block ml-2">
-                              <summary class="cursor-pointer text-[color:var(--p-primary-600)]">See more</summary>
-                              <div class="mt-1 whitespace-pre-wrap">{{ item.newValue }}</div>
-                            </details>
-                          }
-                        </span>
-                      </div>
-                    </div>
-                  }
-                </div>
-              </ng-template>
-            </p-timeline>
+                </ng-template>
+              </p-timeline>
+            } @else {
+              <div class="text-center py-12">
+                <i class="pi pi-inbox text-3xl text-[color:var(--p-text-muted-color)] mb-3"></i>
+                <p class="text-sm text-[color:var(--p-text-muted-color)]">No draft changes yet</p>
+              </div>
+            }
           } @else {
-            <div class="text-center py-12">
-              <i class="pi pi-inbox text-3xl text-[color:var(--p-text-muted-color)] mb-3"></i>
-              <p class="text-sm text-[color:var(--p-text-muted-color)]">No draft changes yet</p>
-            </div>
+            <!-- Schema versions -->
+            @if (schemaVersions().length) {
+              <p-timeline [value]="schemaVersions()" align="left" class="history-timeline">
+                <ng-template pTemplate="opposite" let-version>
+                  <div class="text-xs text-[color:var(--p-text-muted-color)]">
+                    {{ formatHistoryDate(version.publishedAtUtc) }}
+                  </div>
+                </ng-template>
+                <ng-template pTemplate="content" let-version>
+                  <div class="rounded-lg border border-[color:var(--p-content-border-color)] bg-white p-3 space-y-2">
+                    <div class="flex items-center gap-2 flex-wrap text-xs text-[color:var(--p-text-muted-color)]">
+                      <span class="px-2 py-0.5 rounded-md border border-[color:var(--p-content-border-color)] bg-[color:var(--p-primary-100)] text-[color:var(--p-primary-700)]">
+                        v{{ version.versionNumber }}
+                      </span>
+                    </div>
+
+                    <div class="text-sm font-semibold text-[color:var(--p-text-color)]">
+                      Version {{ version.versionNumber }}
+                    </div>
+
+                    @if (version.comment) {
+                      <div class="text-xs text-[color:var(--p-text-muted-color)]">
+                        {{ version.comment }}
+                      </div>
+                    }
+                  </div>
+                </ng-template>
+              </p-timeline>
+            } @else {
+              <div class="text-center py-12">
+                <i class="pi pi-inbox text-3xl text-[color:var(--p-text-muted-color)] mb-3"></i>
+                <p class="text-sm text-[color:var(--p-text-muted-color)]">No published versions yet</p>
+              </div>
+            }
           }
         </div>
       </div>
