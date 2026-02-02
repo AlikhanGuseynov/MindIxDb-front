@@ -119,75 +119,141 @@
             <!-- STRUCTURE -->
             @if (activeTab === 'structure') {
               <div class="space-y-3">
-                <!-- Search + sort (light) -->
+                <!-- Search -->
                 <div class="flex items-center gap-3">
-                  @if (isEditMode()) {
-                    <p-iconfield class="w-full">
-                      <p-inputicon styleClass="pi pi-search" />
-                      <input pInputText class="w-full" [(ngModel)]="columnSearch" pSize="small" placeholder="Search column" type="text" />
-                    </p-iconfield>
-                  } @else {
-                    <div class="text-sm text-[color:var(--p-text-muted-color)]">
-                      Search disabled in view mode
-                    </div>
-                  }
+                  <p-iconfield class="w-full">
+                    <p-inputicon styleClass="pi pi-search" />
+                    <input pInputText class="w-full" [(ngModel)]="columnSearch" pSize="small" placeholder="Search column" type="text" />
+                  </p-iconfield>
                 </div>
 
                 <!-- Columns list -->
-                <div class="rounded-lg border border-[color:var(--p-content-border-color)] bg-white overflow-hidden">
-                  @for (col of filteredColumns(); track col.name) {
-                    <button
-                      (click)="selectColumn(col)"
-                      [class.bg-[color:var(--p-surface-50)]]="col.name === activeColumnName"
-                      class="w-full text-left px-3 py-2 flex items-center gap-3 hover:bg-[color:var(--p-surface-50)]"
-                      type="button"
+                <div class="space-y-2">
+                  @for (col of getTableColumns(); track col.id) {
+                    <div
+                      class="rounded-lg border border-[color:var(--p-content-border-color)] bg-white p-3"
+                      (mouseenter)="highlightColumnConnections(col)"
+                      (mouseleave)="clearConnectionHighlights()"
                     >
-                      <!-- icon -->
-                      <div
-                        class="h-7 w-7 rounded-md border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] flex items-center justify-center"
-                      >
-                        @if (col.isPk) {
-                          <i class="pi pi-key text-[color:var(--p-primary-600)]"></i>
-                        } @else if (col.isFk) {
-                          <i class="pi pi-link text-[color:var(--p-primary-600)]"></i>
-                        } @else {
-                          <i class="pi pi-minus text-[color:var(--p-text-muted-color)]"></i>
-                        }
-                      </div>
+                      @if (editingColumnId() === col.id) {
+                        <!-- Edit mode for column -->
+                        <div class="space-y-3">
+                          <div class="flex items-center gap-2">
+                            <div class="h-6 w-6 rounded-md border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] flex items-center justify-center">
+                              @if (col.isPrimaryKey) {
+                                <i class="pi pi-key text-xs text-[color:var(--p-primary-600)]"></i>
+                              } @else if (col.isForeignKey) {
+                                <i class="pi pi-link text-xs text-[color:var(--p-primary-600)]"></i>
+                              } @else {
+                                <i class="pi pi-minus text-xs text-[color:var(--p-text-muted-color)]"></i>
+                              }
+                            </div>
+                            <span class="text-sm font-semibold text-[color:var(--p-text-color)]">{{ col.name }}</span>
+                            <span class="text-xs text-[color:var(--p-text-muted-color)]">{{ col.type }}</span>
+                          </div>
 
-                      <!-- name + meta -->
-                      <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2 min-w-0">
-                      <span class="text-sm font-semibold text-[color:var(--p-text-color)] truncate">
-                        {{ col.name }}
-                      </span>
+                          <div>
+                            <label class="block text-xs font-medium text-[color:var(--p-text-muted-color)] mb-1">Display Name</label>
+                            <input
+                              pInputText
+                              class="w-full text-sm"
+                              [ngModel]="editingColumnDisplayName()"
+                              (ngModelChange)="editingColumnDisplayName.set($event)"
+                              placeholder="Enter display name..."
+                            />
+                          </div>
 
-                          @if (col.isPk) {
-                            <span
-                              class="text-xs px-2 py-0.5 rounded-md border border-[color:var(--p-content-border-color)] text-[color:var(--p-text-muted-color)]">
-                          PK
-                        </span>
-                          }
-                          @if (col.isFk) {
-                            <span
-                              class="text-xs px-2 py-0.5 rounded-md border border-[color:var(--p-content-border-color)] text-[color:var(--p-text-muted-color)]">
-                          FK
-                        </span>
+                          <div>
+                            <label class="block text-xs font-medium text-[color:var(--p-text-muted-color)] mb-1">Description</label>
+                            <textarea
+                              pInputTextarea
+                              class="w-full text-sm"
+                              [rows]="2"
+                              [ngModel]="editingColumnDescription()"
+                              (ngModelChange)="editingColumnDescription.set($event)"
+                              placeholder="Enter description..."
+                            ></textarea>
+                          </div>
+
+                          <div class="flex justify-end gap-2">
+                            <p-button
+                              (onClick)="cancelColumnEdit()"
+                              label="Cancel"
+                              severity="secondary"
+                              [outlined]="true"
+                              size="small"
+                            ></p-button>
+                            <p-button
+                              (onClick)="saveColumnChanges()"
+                              label="Save"
+                              severity="primary"
+                              size="small"
+                            ></p-button>
+                          </div>
+                        </div>
+                      } @else {
+                        <!-- View mode for column -->
+                        <div class="flex items-start gap-3">
+                          <div class="h-6 w-6 rounded-md border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] flex items-center justify-center flex-shrink-0 mt-0.5">
+                            @if (col.isPrimaryKey) {
+                              <i class="pi pi-key text-xs text-[color:var(--p-primary-600)]"></i>
+                            } @else if (col.isForeignKey) {
+                              <i class="pi pi-link text-xs text-[color:var(--p-primary-600)]"></i>
+                            } @else {
+                              <i class="pi pi-minus text-xs text-[color:var(--p-text-muted-color)]"></i>
+                            }
+                          </div>
+
+                          <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                              <span class="text-sm font-semibold text-[color:var(--p-text-color)]">{{ col.name }}</span>
+                              <span class="text-xs text-[color:var(--p-text-muted-color)]">{{ col.type }}</span>
+                              @if (col.isPrimaryKey) {
+                                <span class="text-xs px-1.5 py-0.5 rounded border border-[color:var(--p-content-border-color)] text-[color:var(--p-text-muted-color)]">PK</span>
+                              }
+                              @if (col.isForeignKey) {
+                                <span class="text-xs px-1.5 py-0.5 rounded border border-[color:var(--p-content-border-color)] text-[color:var(--p-text-muted-color)]">FK</span>
+                              }
+                            </div>
+
+                            @if (col.displayName) {
+                              <div class="text-sm text-[color:var(--p-text-color)] mt-1">
+                                {{ col.displayName }}
+                              </div>
+                            }
+
+                            @if (col.description) {
+                              <div class="text-xs text-[color:var(--p-text-muted-color)] mt-1">
+                                {{ col.description }}
+                              </div>
+                            }
+
+                            @if (!col.displayName && !col.description) {
+                              <div class="text-xs text-[color:var(--p-text-muted-color)] mt-1 italic">
+                                No description
+                              </div>
+                            }
+                          </div>
+
+                          @if (isEditMode()) {
+                            <p-button
+                              (onClick)="startColumnEdit(col)"
+                              icon="pi pi-pencil"
+                              severity="secondary"
+                              [outlined]="true"
+                              [rounded]="true"
+                              size="small"
+                            ></p-button>
                           }
                         </div>
+                      }
+                    </div>
+                  }
 
-                        <div class="text-xs text-[color:var(--p-text-muted-color)]">
-                          {{ col.type }}
-                          @if (col.ref) {
-                            · → {{ col.ref }}
-                          }
-                        </div>
-                      </div>
-
-                      <i class="pi pi-angle-right text-[color:var(--p-text-muted-color)]"></i>
-                    </button>
-
-                    <div class="h-px bg-[color:var(--p-content-border-color)]"></div>
+                  @if (getTableColumns().length === 0) {
+                    <div class="text-center py-8 text-sm text-[color:var(--p-text-muted-color)]">
+                      No columns found
+                    </div>
                   }
                 </div>
               </div>

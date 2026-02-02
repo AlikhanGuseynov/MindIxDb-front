@@ -23,6 +23,19 @@
     .drawflow .connection .main-path {
       stroke: var(--color-blue-500, #3b82f6);
       stroke-width: 2px;
+      transition: stroke 0.2s ease, stroke-width 0.2s ease, filter 0.2s ease;
+    }
+
+    .drawflow .connection.highlighted .main-path {
+      stroke: var(--color-orange-500, #f97316);
+      stroke-width: 3px;
+      filter: drop-shadow(0 0 4px var(--color-orange-400, #fb923c));
+    }
+
+    .drawflow .connection.dimmed .main-path {
+      //stroke: var(--color-gray-300, #d1d5db);
+      //stroke-width: 1px;
+      //opacity: 0.8;
     }
 
     .table-node {

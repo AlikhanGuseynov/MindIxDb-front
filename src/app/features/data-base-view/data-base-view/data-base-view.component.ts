@@ -31,6 +31,8 @@ import {Textarea} from 'primeng/textarea';
 import {IconField} from 'primeng/iconfield';
 import {InputIcon} from 'primeng/inputicon';
 import {UpdateDraftTableReq} from '@api/data-base/models/update-draft-table.req';
+import {UpdateDraftColumnReq} from '@api/data-base/models/update-draft-column.req';
+import {ColumnSchema} from '@api/data-base/models/column-schema';
 import {HeaderService} from '@shared/service/header.service';
 import {AddColumnReferenceReq} from '@api/data-base/models/add-column-reference.req';
 import {ChangeHistoryRes} from '@api/data-base/models/сhange-history.res';
@@ -140,6 +142,9 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   schemaVersions = signal<SchemaPublishedVersionRes[]>([]);
   isPublishDialogVisible = signal<boolean>(false);
   publishComment = signal<string>('');
+  editingColumnId = signal<number | null>(null);
+  editingColumnDisplayName = signal<string>('');
+  editingColumnDescription = signal<string>('');
   private suppressConnectionEvents = false;
 
   constructor(
@@ -286,6 +291,111 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
         })
       )
       .subscribe();
+  }
+
+  startColumnEdit(col: ColumnSchema): void {
+    this.editingColumnId.set(col.id);
+    this.editingColumnDisplayName.set(col.displayName || '');
+    this.editingColumnDescription.set(col.description || '');
+  }
+
+  cancelColumnEdit(): void {
+    this.editingColumnId.set(null);
+    this.editingColumnDisplayName.set('');
+    this.editingColumnDescription.set('');
+  }
+
+  saveColumnChanges(): void {
+    const node = this.selectedNode();
+    const columnId = this.editingColumnId();
+    if (!node?.data?.table || columnId === null) {
+      return;
+    }
+
+    const tableId = node.data.table.id;
+    const req = new UpdateDraftColumnReq();
+    req.displayName = this.editingColumnDisplayName().trim() || null;
+    req.description = this.editingColumnDescription().trim() || null;
+
+    this.dataBaseService.updateDraftColumn(this.projectId, this.dataBaseId, tableId, columnId, req)
+      .pipe(
+        take(1),
+        tap(() => {
+          const column = node.data.table.columns.find(c => c.id === columnId);
+          if (column) {
+            column.displayName = req.displayName || '';
+            column.description = req.description || '';
+          }
+          this.cancelColumnEdit();
+          this.showToast('success', 'Обновлено', 'Изменения колонки сохранены');
+        }),
+        catchError(() => {
+          this.showToast('error', 'Ошибка', 'Не удалось сохранить изменения колонки');
+          return EMPTY;
+        })
+      )
+      .subscribe();
+  }
+
+  getTableColumns(): ColumnSchema[] {
+    const node = this.selectedNode();
+    if (!node?.data?.table?.columns) {
+      return [];
+    }
+    const query = this.columnSearch.trim().toLowerCase();
+    let columns = node.data.table.columns;
+    if (query) {
+      columns = columns.filter(col =>
+        col.name.toLowerCase().includes(query) ||
+        col.type.toLowerCase().includes(query) ||
+        (col.displayName && col.displayName.toLowerCase().includes(query))
+      );
+    }
+    return columns.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  highlightColumnConnections(col: ColumnSchema): void {
+    const node = this.selectedNode();
+    if (!node || !this.editor) {
+      return;
+    }
+
+    const nodeId = node.id;
+    const container = this.drawflowContainer.nativeElement as HTMLElement;
+    const allConnections = container.querySelectorAll('.connection');
+
+    allConnections.forEach((conn: Element) => {
+      const classList = conn.classList;
+      const isRelated =
+        (classList.contains(`node_in_node-${nodeId}`) && classList.contains(`input_${col.name}`)) ||
+        (classList.contains(`node_out_node-${nodeId}`) && this.isOutputForColumn(conn, node.data.table, col.name));
+
+      if (isRelated) {
+        conn.classList.add('highlighted');
+        conn.classList.remove('dimmed');
+      } else {
+        conn.classList.add('dimmed');
+        conn.classList.remove('highlighted');
+      }
+    });
+  }
+
+  clearConnectionHighlights(): void {
+    const container = this.drawflowContainer.nativeElement as HTMLElement;
+    const allConnections = container.querySelectorAll('.connection');
+
+    allConnections.forEach((conn: Element) => {
+      conn.classList.remove('highlighted', 'dimmed');
+    });
+  }
+
+  private isOutputForColumn(conn: Element, table: TableSchema, columnName: string): boolean {
+    const colIndex = table.columns.findIndex(c => c.name === columnName);
+    if (colIndex === -1) {
+      return false;
+    }
+    const outputClass = `output_${colIndex + 1}`;
+    return conn.classList.contains(outputClass);
   }
 
   subOnDrawFlowChanges() {
