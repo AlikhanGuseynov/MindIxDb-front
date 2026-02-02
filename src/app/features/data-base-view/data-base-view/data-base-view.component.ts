@@ -38,6 +38,8 @@ import {AddColumnReferenceReq} from '@api/data-base/models/add-column-reference.
 import {ChangeHistoryRes} from '@api/data-base/models/сhange-history.res';
 import {PublishSchemaReq} from '@api/data-base/models/publish-schema.req';
 import {SchemaPublishedVersionRes} from '@api/data-base/models/schema-published-version.res';
+import {RestoreDraftReq} from '@api/data-base/models/restore-draft.req';
+import {RestorePublishedReq} from '@api/data-base/models/restore-published.req';
 
 interface WorkflowNode {
   id: string;
@@ -145,6 +147,12 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   editingColumnId = signal<number | null>(null);
   editingColumnDisplayName = signal<string>('');
   editingColumnDescription = signal<string>('');
+  restoringDraftId = signal<number | null>(null);
+  restoringVersionNumber = signal<number | null>(null);
+  isRestoreDialogVisible = signal<boolean>(false);
+  restoreTargetDraft = signal<ChangeHistoryRes | null>(null);
+  restoreTargetVersion = signal<SchemaPublishedVersionRes | null>(null);
+  restoreComment = signal<string>('');
   private suppressConnectionEvents = false;
 
   constructor(
@@ -750,6 +758,118 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
         catchError(() => {
           this.showToast('error', 'Публикация', 'Не удалось опубликовать схему');
           return EMPTY;
+        })
+      )
+      .subscribe();
+  }
+
+  openRestoreDraftDialog(item: ChangeHistoryRes): void {
+    if (!item?.id || this.restoringDraftId() !== null) {
+      return;
+    }
+    this.restoreTargetDraft.set(item);
+    this.restoreTargetVersion.set(null);
+    this.restoreComment.set('');
+    this.isRestoreDialogVisible.set(true);
+  }
+
+  openRestoreVersionDialog(version: SchemaPublishedVersionRes): void {
+    if (!version?.versionNumber || this.restoringVersionNumber() !== null) {
+      return;
+    }
+    this.restoreTargetVersion.set(version);
+    this.restoreTargetDraft.set(null);
+    this.restoreComment.set('');
+    this.isRestoreDialogVisible.set(true);
+  }
+
+  cancelRestore(): void {
+    this.isRestoreDialogVisible.set(false);
+    this.restoreTargetDraft.set(null);
+    this.restoreTargetVersion.set(null);
+    this.restoreComment.set('');
+  }
+
+  confirmRestore(): void {
+    const draft = this.restoreTargetDraft();
+    const version = this.restoreTargetVersion();
+    if (!this.restoreComment().trim()) {
+      return;
+    }
+    if (draft) {
+      this.restoreDraftChange(draft);
+      return;
+    }
+    if (version) {
+      this.restorePublishedVersion(version);
+    }
+  }
+
+  private restoreDraftChange(item: ChangeHistoryRes): void {
+    if (!item?.id || this.restoringDraftId() !== null) {
+      return;
+    }
+
+    const req: RestoreDraftReq = {
+      targetChangeId: item.id,
+      comment: this.restoreComment().trim()
+    };
+
+    this.restoringDraftId.set(item.id);
+    this.isRestoreDialogVisible.set(false);
+    this.dataBaseService.restoreDraft(this.projectId, this.dataBaseId, req)
+      .pipe(
+        take(1),
+        tap(() => {
+          this.showToast('success', 'Draft', 'Draft restored');
+          this.loadDraftSchema();
+          this.loadDraftHistory();
+        }),
+        catchError(() => {
+          this.showToast('error', 'Draft', 'Failed to restore draft');
+          return EMPTY;
+        }),
+        finalize(() => {
+          this.restoringDraftId.set(null);
+          this.restoreTargetDraft.set(null);
+          this.restoreComment.set('');
+        })
+      )
+      .subscribe();
+  }
+
+  private restorePublishedVersion(version: SchemaPublishedVersionRes): void {
+    if (!version?.versionNumber || this.restoringVersionNumber() !== null) {
+      return;
+    }
+
+    const req: RestorePublishedReq = {
+      comment: this.restoreComment().trim()
+    };
+
+    this.restoringVersionNumber.set(version.versionNumber);
+    this.isRestoreDialogVisible.set(false);
+    this.dataBaseService.restoreSchemaVersion(
+      this.projectId,
+      this.dataBaseId,
+      version.versionNumber,
+      req
+    )
+      .pipe(
+        take(1),
+        tap(() => {
+          this.showToast('success', 'Schema', 'Version restored');
+          this.loadPublishedSchema();
+          this.loadSchemaVersions();
+        }),
+        catchError(() => {
+          this.showToast('error', 'Schema', 'Failed to restore version');
+          return EMPTY;
+        }),
+        finalize(() => {
+          this.restoringVersionNumber.set(null);
+          this.restoreTargetVersion.set(null);
+          this.restoreComment.set('');
         })
       )
       .subscribe();

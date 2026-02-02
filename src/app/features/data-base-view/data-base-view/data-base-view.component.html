@@ -431,6 +431,18 @@
                         </div>
                       </div>
                     }
+
+                    <div class="flex justify-end">
+                      <p-button
+                        (onClick)="openRestoreDraftDialog(item)"
+                        label="Restore"
+                        severity="secondary"
+                        [outlined]="true"
+                        [loading]="restoringDraftId() === item.id"
+                        [disabled]="restoringDraftId() === item.id"
+                        size="small"
+                      ></p-button>
+                    </div>
                   </div>
                 </ng-template>
               </p-timeline>
@@ -466,6 +478,18 @@
                         {{ version.comment }}
                       </div>
                     }
+
+                    <div class="flex justify-end">
+                      <p-button
+                        (onClick)="openRestoreVersionDialog(version)"
+                        label="Restore"
+                        severity="secondary"
+                        [outlined]="true"
+                        [loading]="restoringVersionNumber() === version.versionNumber"
+                        [disabled]="restoringVersionNumber() === version.versionNumber"
+                        size="small"
+                      ></p-button>
+                    </div>
                   </div>
                 </ng-template>
               </p-timeline>
@@ -530,6 +554,56 @@
           (onClick)="confirmPublish()"
           label="Опубликовать"
           severity="primary"
+        ></p-button>
+      </div>
+    </ng-template>
+  </p-dialog>
+
+  <!-- Restore Confirmation Dialog -->
+  <p-dialog
+    [visible]="isRestoreDialogVisible()"
+    (visibleChange)="isRestoreDialogVisible.set($event)"
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [style]="{ width: '420px' }"
+    header="Подтверждение восстановления"
+  >
+    <div class="space-y-3">
+      <div class="flex items-start gap-3">
+        <i class="pi pi-exclamation-triangle text-2xl text-amber-500 mt-0.5"></i>
+        <p class="text-sm text-[color:var(--p-text-color)]">
+          При восстановлении вся история после выбранной версии будет удалена.
+        </p>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-[color:var(--p-text-muted-color)] mb-1">
+          Комментарий (обязательно)
+        </label>
+        <textarea
+          [ngModel]="restoreComment()"
+          (ngModelChange)="restoreComment.set($event)"
+          [rows]="3"
+          class="w-full text-sm"
+          pInputTextarea
+          placeholder="Опишите причину восстановления..."
+        ></textarea>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div class="flex justify-end gap-2">
+        <p-button
+          (onClick)="cancelRestore()"
+          label="Отмена"
+          severity="secondary"
+          [outlined]="true"
+        ></p-button>
+        <p-button
+          (onClick)="confirmRestore()"
+          label="Восстановить"
+          severity="primary"
+          [disabled]="!restoreComment().trim()"
         ></p-button>
       </div>
     </ng-template>

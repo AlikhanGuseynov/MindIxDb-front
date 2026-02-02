@@ -1,3 +1,3 @@
 export interface RestorePublishedReq {
-  comment: string | null;
+  comment: string;
 }
