@@ -10,6 +10,7 @@ import {PaginationParams} from '@shared/models/pagination.params';
 import {PaginationRes} from '@shared/models/pagination.res';
 import {ChatByIdRes} from '@api/chat/models/chat-by-id.res';
 import {ChatRes} from '@api/chat/models/chat.res';
+import {UserChatListItemRes} from '@api/chat/models/user-chat-list-item.res';
 
 @Injectable({
   providedIn: 'root'
@@ -80,5 +81,18 @@ export class ChatService {
     }
 
     return this._http.get<ChatRes[]>(`${this.baseUrl}/by-organization/${orgId}`, { params });
+  }
+
+  getMyChats(options?: { page?: number; limit?: number }): Observable<UserChatListItemRes[]> {
+    let params = new HttpParams();
+
+    if (options?.page !== undefined) {
+      params = params.set('page', options.page.toString());
+    }
+    if (options?.limit !== undefined) {
+      params = params.set('limit', options.limit.toString());
+    }
+
+    return this._http.get<UserChatListItemRes[]>(`${this.baseUrl}/my`, { params });
   }
 }
