@@ -1,5 +1,5 @@
-import {ChangeDetectionStrategy, Component, HostListener, OnInit} from '@angular/core';
-import {RouterLink, RouterLinkActive} from '@angular/router';
+import {ChangeDetectionStrategy, Component, HostListener, inject, OnInit} from '@angular/core';
+import {Router, RouterLink, RouterLinkActive} from '@angular/router';
 import {AsyncPipe, NgClass, NgForOf, NgIf} from '@angular/common';
 import {AvatarModule} from 'primeng/avatar';
 import {ButtonModule} from 'primeng/button';
@@ -15,6 +15,12 @@ interface NavigationItem {
   route: string;
   icon: string;
   active?: boolean;
+}
+
+interface RecentChat {
+  id: string;
+  title: string;
+  updated: string;
 }
 
 const SIDEBAR_COLLAPSED_KEY = 'sidebarCollapsed';
@@ -42,12 +48,18 @@ export class SidebarComponent implements OnInit {
   isCollapsed = false;
   isMobile = false;
   isMobileOpen = false;
+  _router = inject(Router);
   userMenuItems: MenuItem[] = [
     {
       label: 'Logout',
       icon: 'pi pi-sign-out',
       command: () => this.logout()
-    }
+    },
+    {
+      label: 'Settings',
+      icon: 'pi pi-cog',
+      command: () => this._router.navigate(['/settings'])
+    },
   ];
 
   navigationItems: NavigationItem[] = [
@@ -56,11 +68,11 @@ export class SidebarComponent implements OnInit {
       route: '',
       icon: 'pi pi-comments'
     },
-    {
-      label: 'Dashboard',
-      route: 'dashboard',
-      icon: 'pi pi-chart-bar'
-    },
+    // {
+    //   label: 'Dashboard',
+    //   route: 'dashboard',
+    //   icon: 'pi pi-chart-bar'
+    // },
     {
       label: 'Organizations',
       route: '/organization',
@@ -71,13 +83,21 @@ export class SidebarComponent implements OnInit {
       route: '/scripts',
       icon: 'pi pi-code'
     },
-    {
-      label: 'Settings',
-      route: '/settings',
-      icon: 'pi pi-cog'
-    },
   ];
 
+  recentChats: RecentChat[] = [
+    {id: 'chat-1', title: 'Campaign insights', updated: '2m'},
+    {id: 'chat-2', title: 'Product backlog sync', updated: '12m'},
+    {id: 'chat-3', title: 'KPI review Q3', updated: '1h'},
+    {id: 'chat-4', title: 'Growth experiments', updated: '3h'},
+    {id: 'chat-5', title: 'Support triage', updated: '6h'},
+    {id: 'chat-6', title: 'Onboarding flow', updated: '1d'},
+    {id: 'chat-7', title: 'ML pipeline notes', updated: '2d'},
+    {id: 'chat-8', title: 'Org roadmap', updated: '3d'}
+  ];
+
+  private readonly chatsPageSize = 5;
+  private chatsPage = 1;
   private readonly mobileBreakpoint = 1024;
 
   constructor(
@@ -116,6 +136,18 @@ export class SidebarComponent implements OnInit {
     if (this.isMobile) {
       this.closeMobile();
     }
+  }
+
+  get visibleChats(): RecentChat[] {
+    return this.recentChats.slice(0, this.chatsPage * this.chatsPageSize);
+  }
+
+  get hasMoreChats(): boolean {
+    return this.visibleChats.length < this.recentChats.length;
+  }
+
+  loadMoreChats(): void {
+    this.chatsPage += 1;
   }
 
   initials(profile: ProfileRes): string {
