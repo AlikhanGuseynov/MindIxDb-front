@@ -24,7 +24,7 @@ import {TimelineModule} from 'primeng/timeline';
 import {MessageService} from 'primeng/api';
 import {DrawFlowService} from '../services/draw-flow.service';
 import {DataBaseService} from '@api/data-base/data-base.service';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {catchError, EMPTY, finalize, Subscription, take, tap} from 'rxjs';
 import {TableSchema} from '@api/data-base/models/table-schema';
 import {Textarea} from 'primeng/textarea';
@@ -135,6 +135,7 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
   activeColumnName = '';
   private messageService = signal(new MessageService());
   private headerService = inject(HeaderService);
+  private _router = inject(Router);
   private headerActionSubscription?: Subscription;
   isEditMode = signal<boolean>(false);
   isHistoryOpen = signal<boolean>(false);
@@ -653,16 +654,20 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
         {
           id: 'edit',
           label: 'Edit',
-          icon: 'pi pi-pencil',
-          severity: 'secondary',
+          severity: 'primary',
           outlined: true
         },
         {
           id: 'history',
           label: 'History',
-          icon: 'pi pi-history',
           severity: 'secondary',
           outlined: true
+        },
+        {
+          id: 'back-to-project',
+          label: 'Back',
+          severity: 'secondary',
+          outlined: false
         },
       ]
     });
@@ -688,6 +693,9 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
             case 'back':
               this.exitEditMode();
               break;
+            case 'back-to-project':
+              this._router.navigate(['/organization', this.orgId, 'project', this.projectId]);
+              break;
           }
         })
       )
@@ -702,24 +710,21 @@ export class DataBaseViewComponent implements OnInit, AfterViewInit, OnDestroy {
       {
         id: 'publish',
         label: 'Publish',
-        icon: 'pi pi-check',
         severity: 'primary',
         outlined: false
       },
       {
         id: 'history',
         label: 'History',
-        icon: 'pi pi-history',
         severity: 'secondary',
         outlined: true
       },
       {
         id: 'back',
         label: 'Back',
-        icon: 'pi pi-arrow-left',
         severity: 'secondary',
-        outlined: true
-      }
+        outlined: false
+      },
     ]);
   }
 

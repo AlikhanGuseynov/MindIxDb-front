@@ -119,8 +119,8 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
           id: 'share',
           label: 'Share',
           icon: 'pi pi-share-alt',
-          severity: 'secondary',
-          outlined: false
+          severity: 'primary',
+          outlined: true
         }
       ]
     });
@@ -566,6 +566,6 @@ export class BoardEditorPageComponent implements OnInit, AfterViewInit, OnDestro
 
   goBack(): void {
     const orgId = this.route.snapshot.paramMap.get('orgId');
-    this.router.navigate(['/organization', orgId, 'project', this.projectId]);
+    this.router.navigate(['/organization', orgId, 'project', this.projectId], {fragment: 'boards'}).then();
   }
 }
