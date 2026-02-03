@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, HostListener, inject, OnInit} from '@angular/core';
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, inject, OnInit} from '@angular/core';
 import {Router, RouterLink, RouterLinkActive} from '@angular/router';
 import {AsyncPipe, NgClass, NgForOf, NgIf} from '@angular/common';
 import {AvatarModule} from 'primeng/avatar';
@@ -9,18 +9,15 @@ import {MenuItem} from 'primeng/api';
 import {AuthService} from '@api/auth/auth.service';
 import {AppStoreService} from '@shared/service/app-store.service';
 import {ProfileRes} from '@api/profile/models/profile.res';
+import {ChatService} from '@api/chat/chat.service';
+import {UserChatListItemRes} from '@api/chat/models/user-chat-list-item.res';
+import {finalize} from 'rxjs';
 
 interface NavigationItem {
   label: string;
   route: string;
   icon: string;
   active?: boolean;
-}
-
-interface RecentChat {
-  id: string;
-  title: string;
-  updated: string;
 }
 
 const SIDEBAR_COLLAPSED_KEY = 'sidebarCollapsed';
@@ -85,16 +82,9 @@ export class SidebarComponent implements OnInit {
     },
   ];
 
-  recentChats: RecentChat[] = [
-    {id: 'chat-1', title: 'Campaign insights', updated: '2m'},
-    {id: 'chat-2', title: 'Product backlog sync', updated: '12m'},
-    {id: 'chat-3', title: 'KPI review Q3', updated: '1h'},
-    {id: 'chat-4', title: 'Growth experiments', updated: '3h'},
-    {id: 'chat-5', title: 'Support triage', updated: '6h'},
-    {id: 'chat-6', title: 'Onboarding flow', updated: '1d'},
-    {id: 'chat-7', title: 'ML pipeline notes', updated: '2d'},
-    {id: 'chat-8', title: 'Org roadmap', updated: '3d'}
-  ];
+  recentChats: UserChatListItemRes[] = [];
+  isLoadingChats = false;
+  hasMoreChats = true;
 
   private readonly chatsPageSize = 5;
   private chatsPage = 1;
@@ -103,11 +93,14 @@ export class SidebarComponent implements OnInit {
   constructor(
     private authService: AuthService,
     private appStoreService: AppStoreService,
+    private chatService: ChatService,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
     this.syncSidebarState();
     this.syncViewportState();
+    this.loadChats();
   }
 
   @HostListener('window:resize')
@@ -138,16 +131,29 @@ export class SidebarComponent implements OnInit {
     }
   }
 
-  get visibleChats(): RecentChat[] {
-    return this.recentChats.slice(0, this.chatsPage * this.chatsPageSize);
-  }
+  loadChats(): void {
+    if (this.isLoadingChats) return;
 
-  get hasMoreChats(): boolean {
-    return this.visibleChats.length < this.recentChats.length;
+    this.isLoadingChats = true;
+    this.chatService.getMyChats({ page: this.chatsPage, limit: this.chatsPageSize })
+      .pipe(finalize(() => {
+        this.isLoadingChats = false;
+        this.cdr.markForCheck();
+      }))
+      .subscribe(chats => {
+        this.recentChats = [...this.recentChats, ...chats];
+        this.hasMoreChats = chats.length === this.chatsPageSize;
+      });
   }
 
   loadMoreChats(): void {
     this.chatsPage += 1;
+    this.loadChats();
+  }
+
+  navigateToChat(chat: UserChatListItemRes): void {
+    this.handleNavClick();
+    this._router.navigate(['/organization', chat.organizationId, 'project', chat.projectId, 'chat', chat.id]);
   }
 
   initials(profile: ProfileRes): string {

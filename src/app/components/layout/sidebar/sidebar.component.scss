@@ -18,3 +18,25 @@
     }
   }
 }
+
+.chats-list {
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 4px;
+
+    &:hover {
+      background: #3b82f6;
+    }
+  }
+
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent;
+}
