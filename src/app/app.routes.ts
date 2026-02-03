@@ -4,6 +4,8 @@ import {RegisterComponent} from './features/auth/register/register.component';
 import {WrapperComponent} from './features/auth/wrapper/wrapper.component';
 import {MainWrapperComponent} from './components/layout/main-wrapper/main-wrapper.component';
 import {ForgotPasswordComponent} from './features/auth/forgot-password/forgot-password.component';
+import {VerifyCodeComponent} from './features/auth/verify-code/verify-code.component';
+import {SetNewPasswordComponent} from './features/auth/set-new-password/set-new-password.component';
 import {scriptsRoutes} from './features/scripts/scripts.routes';
 import {boardsRoutes} from './features/boards/boards.routes';
 import {subscriptionsRoutes} from './features/subscriptions/subscriptions.routes';
@@ -21,6 +23,8 @@ export const routes: Routes = [
       {path: 'login', component: LoginComponent, data: {title: 'Login'}},
       {path: 'register', component: RegisterComponent, data: {title: 'Register'}},
       {path: 'forgot-password', component: ForgotPasswordComponent, data: {title: 'Forgot Password'}},
+      {path: 'verify-code', component: VerifyCodeComponent, data: {title: 'Verify Code'}},
+      {path: 'set-new-password', component: SetNewPasswordComponent, data: {title: 'Set New Password'}},
       {path: '**', redirectTo: 'login'}
     ]
   },
@@ -77,6 +81,11 @@ export const routes: Routes = [
         path: 'settings',
         loadComponent: () => import('./features/settings/settings-page.component').then(com => com.SettingsPageComponent),
         data: {title: 'Settings'}
+      },
+      {
+        path: 'change-password',
+        loadComponent: () => import('./features/auth/change-password/change-password.component').then(com => com.ChangePasswordComponent),
+        data: {title: 'Change Password'}
       },
       ...scriptsRoutes,
       ...boardsRoutes,

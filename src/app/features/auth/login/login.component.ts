@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {AuthService} from '@api/auth/auth.service';
-import {LoginReq} from '@api/auth/models/login.req';
+import {LoginReqDto} from '@api/auth/models/login.req';
 import {finalize, take, tap} from 'rxjs';
 import {Router, RouterLink} from '@angular/router';
 import {FormsModule} from '@angular/forms';
@@ -23,7 +23,7 @@ import {NotificationService} from '@shared/service/notification.service';
 })
 export class LoginComponent {
 
-  data = new LoginReq();
+  data = new LoginReqDto();
   isSubmitting = false;
 
   constructor(

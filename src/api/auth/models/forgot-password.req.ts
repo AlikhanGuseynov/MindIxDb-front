@@ -1,3 +1,3 @@
-export class ForgotPasswordReq {
+export class ForgotPasswordReqDto {
   email = '';
 }

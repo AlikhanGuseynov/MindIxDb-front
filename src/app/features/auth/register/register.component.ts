@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
-import {RegisterReq} from '@api/auth/models/register.req';
+import {RegisterReqDto} from '@api/auth/models/register.req';
 import {ButtonModule} from 'primeng/button';
 import {InputTextModule} from 'primeng/inputtext';
 import {AuthService} from '@api/auth/auth.service';
@@ -22,7 +22,7 @@ import {NotificationService} from '@shared/service/notification.service';
   standalone: true
 })
 export class RegisterComponent {
-  data = new RegisterReq();
+  data = new RegisterReqDto();
   isSubmitting = false;
 
   constructor(

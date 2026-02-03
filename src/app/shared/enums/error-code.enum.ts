@@ -15,5 +15,11 @@ export enum ErrorCode {
   DatabaseNotFound = 112,
   UnknownDatabaseType = 113,
   DatabaseAlreadyExists = 114,
-  DatabaseNameAlreadyExists = 115
+  DatabaseNameAlreadyExists = 115,
+  PasswordResetCodeInvalid = 116,
+  PasswordResetCodeExpired = 117,
+  PasswordResetCodeUsed = 118,
+  PasswordResetAttemptsExceeded = 119,
+  PasswordTooWeak = 120,
+  PasswordSameAsOld = 121
 }

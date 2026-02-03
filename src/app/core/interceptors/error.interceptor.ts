@@ -19,6 +19,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       const unauthorizedMessage = 'D?DæD_Dñ¥.D_D';
       const isAuthEndpoint = req.url.includes('/api/auth/');
       const isRefreshAttempt = req.headers.has('x-refresh-attempt');
+      const skipErrorToast = req.headers.has('x-skip-error-toast');
 
       if (error.error instanceof ErrorEvent) {
         errorMessage = `Error: ${error.error.message}`;
@@ -106,7 +107,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         }
       }
 
-      notificationService.showError(errorMessage);
+      if (!skipErrorToast) {
+        notificationService.showError(errorMessage);
+      }
 
       return throwError(() => error);
     })

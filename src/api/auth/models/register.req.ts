@@ -1,4 +1,4 @@
-export class RegisterReq {
+export class RegisterReqDto {
   email = '';
   name = '';
   surname = '';

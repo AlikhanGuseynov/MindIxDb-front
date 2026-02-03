@@ -1,0 +1,59 @@
+<div class="w-full max-w-md space-y-8">
+  <div class="space-y-2">
+    <p class="text-xs font-semibold uppercase tracking-[0.3em] text-[color:var(--p-primary-600)]">Password reset</p>
+    <h2 class="text-2xl font-semibold text-[color:var(--p-text-color)]">Verify reset code</h2>
+    <p class="text-sm text-[color:var(--p-text-muted-color)]">Enter the 6-digit code sent to your email.</p>
+  </div>
+
+  <form class="space-y-5" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="space-y-2">
+      <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="email">Email</label>
+      <input
+        pInputText
+        class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+        id="email"
+        name="email"
+        formControlName="email"
+        readonly
+        type="email"
+      />
+    </div>
+
+    <div class="space-y-2">
+      <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="code">Code</label>
+      <input
+        pInputText
+        class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+        id="code"
+        name="code"
+        formControlName="code"
+        placeholder="000000"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+      />
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <p-button
+        label="Verify code"
+        type="submit"
+        styleClass="w-full"
+        [loading]="isSubmitting"
+        [disabled]="isSubmitting || form.invalid"
+      ></p-button>
+
+      <p-button
+        [label]="resendSeconds ? 'Resend in ' + resendSeconds + 's' : 'Resend code'"
+        type="button"
+        styleClass="w-full p-button-text p-button-secondary"
+        [disabled]="isResending || resendSeconds > 0"
+        (onClick)="resendCode()"
+      ></p-button>
+    </div>
+  </form>
+
+  <div class="text-center text-sm text-[color:var(--p-text-muted-color)]">
+    Back to
+    <a class="text-[color:var(--p-primary-color)] hover:text-[color:var(--p-primary-600)]" [routerLink]="'/auth/forgot-password'">forgot password</a>
+  </div>
+</div>

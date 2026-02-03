@@ -3,12 +3,14 @@ import {HttpClient} from '@angular/common/http';
 import {AppConfigService} from '@shared/service/app-config.service';
 import {TokenService} from '@shared/service/token.service';
 import {Observable, tap, throwError} from 'rxjs';
-import {LoginReq} from '@api/auth/models/login.req';
-import {LoginRes} from '@api/auth/models/login.res';
-import {RegisterReq} from '@api/auth/models/register.req';
-import {ForgotPasswordReq} from '@api/auth/models/forgot-password.req';
-import {RefreshTokenReq} from '@api/auth/models/refresh-token.req';
-import {UpdatePasswordReq} from '@api/auth/models/update-password.req';
+import {LoginReqDto} from '@api/auth/models/login.req';
+import {LoginResDto} from '@api/auth/models/login.res';
+import {RegisterReqDto} from '@api/auth/models/register.req';
+import {ForgotPasswordReqDto} from '@api/auth/models/forgot-password.req';
+import {RefreshTokenReqDto} from '@api/auth/models/refresh-token.req';
+import {UpdatePasswordReqDto} from '@api/auth/models/update-password.req';
+import {VerifyResetCodeReqDto} from '@api/auth/models/verify-reset-code.req';
+import {ResetPasswordByCodeReqDto} from '@api/auth/models/reset-password-by-code.req';
 import {Router} from '@angular/router';
 
 
@@ -28,34 +30,58 @@ export class AuthService {
     return `${this.appConfig.baseUrl}/api/auth`;
   }
 
-  login(body: LoginReq): Observable<LoginRes> {
-    return this._http.post<LoginRes>(`${this.baseUrl}/login`, body).pipe(
+  login(body: LoginReqDto): Observable<LoginResDto> {
+    return this._http.post<LoginResDto>(`${this.baseUrl}/login`, body).pipe(
       tap(response => {
         this.storeTokens(response);
       })
     );
   }
 
-  register(body: RegisterReq): Observable<void> {
+  register(body: RegisterReqDto): Observable<void> {
     return this._http.post<void>(`${this.baseUrl}/register`, body);
   }
 
-  forgotPassword(body: ForgotPasswordReq): Observable<void> {
+  forgotPassword(body: ForgotPasswordReqDto): Observable<void> {
     return this._http.post<void>(`${this.baseUrl}/forgot-password`, body);
   }
 
-  resetPassword(body: UpdatePasswordReq): Observable<void> {
+  verifyResetCode(body: VerifyResetCodeReqDto): Observable<void> {
+    return this._http.post<void>(`${this.baseUrl}/verify-reset-code`, body, {
+      headers: {
+        'x-skip-error-toast': 'true'
+      }
+    });
+  }
+
+  resetPasswordByCode(body: ResetPasswordByCodeReqDto): Observable<void> {
+    return this._http.post<void>(`${this.baseUrl}/reset-password-by-code`, body, {
+      headers: {
+        'x-skip-error-toast': 'true'
+      }
+    });
+  }
+
+  changePassword(body: UpdatePasswordReqDto): Observable<void> {
+    return this._http.post<void>(`${this.baseUrl}/reset-password`, body, {
+      headers: {
+        'x-skip-error-toast': 'true'
+      }
+    });
+  }
+
+  resetPassword(body: UpdatePasswordReqDto): Observable<void> {
     return this._http.post<void>(`${this.baseUrl}/reset-password`, body);
   }
 
-  refreshToken(body?: RefreshTokenReq): Observable<LoginRes> {
+  refreshToken(body?: RefreshTokenReqDto): Observable<LoginResDto> {
     const requestBody = body ?? {refreshToken: this.getRefreshToken() ?? ''};
 
     if (!requestBody.refreshToken) {
       return throwError(() => new Error('Missing refresh token'));
     }
 
-    return this._http.post<LoginRes>(`${this.baseUrl}/refresh-token`, requestBody).pipe(
+    return this._http.post<LoginResDto>(`${this.baseUrl}/refresh-token`, requestBody).pipe(
       tap(response => {
         this.storeTokens(response);
       })
@@ -87,7 +113,7 @@ export class AuthService {
     return this.tokenService.isAuthenticated();
   }
 
-  private storeTokens(response: LoginRes | string | null | undefined): void {
+  private storeTokens(response: LoginResDto | string | null | undefined): void {
     if (!response) {
       return;
     }
