@@ -13,11 +13,12 @@ import {catchError, finalize, of, Subscription, switchMap, take, tap, timer} fro
 import {extractAuthErrorCodes, getAuthErrorMessage} from '../auth-error-map';
 import {DEFAULT_RESEND_COOLDOWN_SECONDS, PENDING_EMAIL_KEY} from '../auth.constants';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {NgIf} from '@angular/common';
 
 @Component({
   selector: 'app-confirm-email',
   standalone: true,
-  imports: [FormsModule, RouterLink, ButtonModule, InputTextModule],
+  imports: [FormsModule, RouterLink, ButtonModule, InputTextModule, NgIf],
   templateUrl: './confirm-email.component.html',
   styleUrl: './confirm-email.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

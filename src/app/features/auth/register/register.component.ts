@@ -9,6 +9,7 @@ import {catchError, finalize, of, take, tap} from 'rxjs';
 import {NotificationService} from '@shared/service/notification.service';
 import {extractAuthErrorCodes, getAuthErrorMessage} from '../auth-error-map';
 import {PENDING_EMAIL_KEY} from '../auth.constants';
+import {NgIf} from '@angular/common';
 
 @Component({
   selector: 'app-register',
@@ -16,7 +17,8 @@ import {PENDING_EMAIL_KEY} from '../auth.constants';
     FormsModule,
     RouterLink,
     ButtonModule,
-    InputTextModule
+    InputTextModule,
+    NgIf
   ],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss',

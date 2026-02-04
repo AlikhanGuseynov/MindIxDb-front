@@ -12,6 +12,7 @@ import {AppStoreService} from '@shared/service/app-store.service';
 import {extractAuthErrorCodes, getAuthErrorMessage} from '../auth-error-map';
 import {PENDING_EMAIL_KEY} from '../auth.constants';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {NgIf} from '@angular/common';
 
 @Component({
   selector: 'app-login',
@@ -19,7 +20,8 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
     FormsModule,
     RouterLink,
     ButtonModule,
-    InputTextModule
+    InputTextModule,
+    NgIf
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',

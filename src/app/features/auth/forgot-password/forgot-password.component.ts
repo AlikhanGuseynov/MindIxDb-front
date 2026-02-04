@@ -10,10 +10,11 @@ import {NotificationService} from '@shared/service/notification.service';
 import {VerifyResetCodeReq} from '@api/auth/models/verify-reset-code.req';
 import {ResetPasswordByCodeReq} from '@api/auth/models/reset-password-by-code.req';
 import {extractAuthErrorCodes, getAuthErrorMessage} from '../auth-error-map';
+import {NgIf} from '@angular/common';
 
 @Component({
   selector: 'app-forgot-password',
-  imports: [FormsModule, RouterLink, ButtonModule, InputTextModule],
+  imports: [FormsModule, RouterLink, ButtonModule, InputTextModule, NgIf],
   templateUrl: './forgot-password.component.html',
   styleUrl: './forgot-password.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
