@@ -6,19 +6,22 @@
   </div>
 
   <form class="space-y-5" (ngSubmit)="confirmEmail()">
-    <div class="space-y-2">
-      <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="email">Email</label>
-      <input
-        pInputText
-        [(ngModel)]="email"
-        class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
-        id="email"
-        name="email"
-        placeholder="you@company.com"
-        required
-        type="email"
-      />
-    </div>
+<!--    <div class="space-y-2">-->
+<!--      <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(&#45;&#45;p-text-muted-color)]" for="email">Email</label>-->
+<!--      <input-->
+<!--        pInputText-->
+<!--        [(ngModel)]="email"-->
+<!--        [readonly]="emailReadonly"-->
+<!--        class="w-full rounded-lg border border-[color:var(&#45;&#45;p-content-border-color)] bg-[color:var(&#45;&#45;p-surface-0)] px-4 py-3 text-sm text-[color:var(&#45;&#45;p-text-color)] placeholder:text-[color:var(&#45;&#45;p-text-muted-color)] focus:border-[color:var(&#45;&#45;p-primary-300)]"-->
+<!--        [class.cursor-not-allowed]="emailReadonly"-->
+<!--        [class.opacity-60]="emailReadonly"-->
+<!--        id="email"-->
+<!--        name="email"-->
+<!--        placeholder="you@company.com"-->
+<!--        required-->
+<!--        type="email"-->
+<!--      />-->
+<!--    </div>-->
 
     <div class="space-y-2">
       <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="code">Код подтверждения</label>
@@ -37,9 +40,9 @@
       />
     </div>
 
-    <div *  ngIf="errorMessage" class="rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-3 text-sm text-[color:var(--p-text-color)]">
-      {{ errorMessage }}
-    </div>
+<!--    <div *ngIf="errorMessage" class="rounded-lg border border-[color:var(&#45;&#45;p-content-border-color)] bg-[color:var(&#45;&#45;p-surface-0)] p-3 text-sm text-[color:var(&#45;&#45;p-text-color)]">-->
+<!--      {{ errorMessage }}-->
+<!--    </div>-->
 
     <p-button
       label="Подтвердить"

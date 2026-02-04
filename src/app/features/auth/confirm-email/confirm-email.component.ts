@@ -29,6 +29,7 @@ export class ConfirmEmailComponent implements OnInit {
 
   email = '';
   code = '';
+  emailReadonly = false;
   isSubmitting = false;
   isResending = false;
   errorMessage = '';
@@ -46,8 +47,15 @@ export class ConfirmEmailComponent implements OnInit {
 
   ngOnInit(): void {
     const queryEmail = this.route.snapshot.queryParamMap.get('email');
+    const queryCode = this.route.snapshot.queryParamMap.get('code');
     const storedEmail = sessionStorage.getItem(PENDING_EMAIL_KEY);
     this.email = queryEmail || storedEmail || '';
+    this.emailReadonly = !!queryEmail;
+
+    if (queryEmail && queryCode && queryCode.length === 6) {
+      this.code = queryCode;
+      this.confirmEmail();
+    }
   }
 
   confirmEmail(): void {
