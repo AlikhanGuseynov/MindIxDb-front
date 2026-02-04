@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, ChangeDetectorRef, Component, inject} from '@angular/core';
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
 import {ButtonModule} from 'primeng/button';
@@ -23,7 +23,7 @@ import {NgIf} from '@angular/common';
 export class ForgotPasswordComponent {
   private changeDetectorRef = inject(ChangeDetectorRef);
 
-  step = 1;
+  step = signal(1);
   email = '';
   code = '';
   newPassword = '';
@@ -39,12 +39,12 @@ export class ForgotPasswordComponent {
   }
 
   submit(): void {
-    if (this.step === 1) {
+    if (this.step() === 1) {
       this.sendResetLink();
       return;
     }
 
-    if (this.step === 2) {
+    if (this.step() === 2) {
       this.verifyCode();
       return;
     }
@@ -67,7 +67,7 @@ export class ForgotPasswordComponent {
         take(1),
         tap(() => {
           this.notificationService.showSuccess('Если email существует, мы отправили код для сброса.');
-          this.step = 2;
+          this.step.set(2);
         }),
         catchError((error) => {
           this.errorMessage = getAuthErrorMessage(extractAuthErrorCodes(error)) ?? 'Не удалось отправить код.';
@@ -104,7 +104,7 @@ export class ForgotPasswordComponent {
         take(1),
         tap(() => {
           this.notificationService.showSuccess('Код подтверждён. Установите новый пароль.');
-          this.step = 3;
+          this.step.set(3);
         }),
         catchError((error) => {
           this.errorMessage = getAuthErrorMessage(extractAuthErrorCodes(error)) ?? 'Не удалось проверить код.';
