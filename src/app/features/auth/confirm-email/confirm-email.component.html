@@ -1,0 +1,71 @@
+<div class="w-full max-w-md space-y-8">
+  <div class="space-y-2">
+    <p class="text-xs font-semibold uppercase tracking-[0.3em] text-[color:var(--p-primary-600)]">Подтверждение email</p>
+    <h2 class="text-2xl font-semibold text-[color:var(--p-text-color)]">Введите код из письма</h2>
+    <p class="text-sm text-[color:var(--p-text-muted-color)]">Мы отправили 6-значный код на {{ email || 'ваш email' }}.</p>
+  </div>
+
+  <form class="space-y-5" (ngSubmit)="confirmEmail()">
+    <div class="space-y-2">
+      <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="email">Email</label>
+      <input
+        pInputText
+        [(ngModel)]="email"
+        class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+        id="email"
+        name="email"
+        placeholder="you@company.com"
+        required
+        type="email"
+      />
+    </div>
+
+    <div class="space-y-2">
+      <label class="text-xs font-semibold uppercase tracking-[0.2em] text-[color:var(--p-text-muted-color)]" for="code">Код подтверждения</label>
+      <input
+        pInputText
+        [(ngModel)]="code"
+        (input)="onCodeInput()"
+        class="w-full rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] px-4 py-3 text-sm text-[color:var(--p-text-color)] placeholder:text-[color:var(--p-text-muted-color)] focus:border-[color:var(--p-primary-300)]"
+        id="code"
+        name="code"
+        placeholder="000000"
+        required
+        type="text"
+        inputmode="numeric"
+        maxlength="6"
+      />
+    </div>
+
+    <div *ngIf="errorMessage" class="rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-3 text-sm text-[color:var(--p-text-color)]">
+      {{ errorMessage }}
+    </div>
+
+    <p-button
+      label="Подтвердить"
+      type="submit"
+      styleClass="w-full"
+      [loading]="isSubmitting"
+      [disabled]="isSubmitting || code.length !== 6"
+    ></p-button>
+  </form>
+
+  <div class="space-y-2 text-sm text-[color:var(--p-text-muted-color)]">
+    <p>Не получили код?</p>
+    <button
+      pButton
+      type="button"
+      class="w-full p-button-text p-button-secondary"
+      (click)="resendCode()"
+      [disabled]="isResending || resendCooldown > 0"
+    >
+      Отправить код ещё раз
+    </button>
+    <p *ngIf="resendCooldown > 0" class="text-xs">Повторная отправка через {{ resendCooldown }} сек.</p>
+  </div>
+
+  <div class="text-center text-sm text-[color:var(--p-text-muted-color)]">
+    Уже есть аккаунт?
+    <a class="text-[color:var(--p-primary-color)] hover:text-[color:var(--p-primary-600)]" [routerLink]="'/auth/login'">Войти</a>
+  </div>
+</div>

@@ -4,6 +4,7 @@ import {BehaviorSubject, catchError, filter, finalize, switchMap, take, throwErr
 import {NotificationService} from '@shared/service/notification.service';
 import {Router} from '@angular/router';
 import {AuthService} from '@api/auth/auth.service';
+import {extractAuthErrorCodes, getAuthErrorMessage} from '../../features/auth/auth-error-map';
 
 const refreshTokenSubject = new BehaviorSubject<string | null>(null);
 let isRefreshing = false;
@@ -16,9 +17,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
       let errorMessage = 'Произошла ошибка';
-      const unauthorizedMessage = 'D?DæD_Dñ¥.D_D';
+      const unauthorizedMessage = 'Сессия истекла. Войдите снова.';
       const isAuthEndpoint = req.url.includes('/api/auth/');
       const isRefreshAttempt = req.headers.has('x-refresh-attempt');
+      const errorCodes = extractAuthErrorCodes(error);
+      const mappedAuthMessage = getAuthErrorMessage(errorCodes);
+      const shouldNotify = !isAuthEndpoint;
 
       if (error.error instanceof ErrorEvent) {
         errorMessage = `Error: ${error.error.message}`;
@@ -28,7 +32,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             errorMessage = 'Нет соединения с сервером';
             break;
           case 400:
-            errorMessage = error.error?.message || 'Неверный запрос';
+            errorMessage = mappedAuthMessage ?? error.error?.message || 'Неверный запрос';
             break;
           case 401:
             if (!isAuthEndpoint && !isRefreshAttempt) {
@@ -102,11 +106,13 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             errorMessage = 'Внутренняя ошибка сервера';
             break;
           default:
-            errorMessage = error.error?.message || `Dz¥^D,DñD§Dø ${error.status}`;
+            errorMessage = mappedAuthMessage ?? error.error?.message || `Ошибка ${error.status}`;
         }
       }
 
-      notificationService.showError(errorMessage);
+      if (shouldNotify) {
+        notificationService.showError(errorMessage);
+      }
 
       return throwError(() => error);
     })

@@ -4,6 +4,7 @@ import {RegisterComponent} from './features/auth/register/register.component';
 import {WrapperComponent} from './features/auth/wrapper/wrapper.component';
 import {MainWrapperComponent} from './components/layout/main-wrapper/main-wrapper.component';
 import {ForgotPasswordComponent} from './features/auth/forgot-password/forgot-password.component';
+import {ConfirmEmailComponent} from './features/auth/confirm-email/confirm-email.component';
 import {scriptsRoutes} from './features/scripts/scripts.routes';
 import {boardsRoutes} from './features/boards/boards.routes';
 import {subscriptionsRoutes} from './features/subscriptions/subscriptions.routes';
@@ -20,6 +21,7 @@ export const routes: Routes = [
     children: [
       {path: 'login', component: LoginComponent, data: {title: 'Login'}},
       {path: 'register', component: RegisterComponent, data: {title: 'Register'}},
+      {path: 'confirm-email', component: ConfirmEmailComponent, data: {title: 'Confirm Email'}},
       {path: 'forgot-password', component: ForgotPasswordComponent, data: {title: 'Forgot Password'}},
       {path: '**', redirectTo: 'login'}
     ]

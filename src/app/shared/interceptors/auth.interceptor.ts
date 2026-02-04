@@ -1,17 +1,14 @@
-import {HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest} from '@angular/common/http';
-import {Injectable, Injector} from '@angular/core';
-import {catchError, Observable} from 'rxjs';
+import {HttpEvent, HttpHandler, HttpInterceptor, HttpRequest} from '@angular/common/http';
+import {Injectable} from '@angular/core';
+import {Observable} from 'rxjs';
 import {AuthService} from '@api/auth/auth.service';
-import {NotificationService} from '@shared/service/notification.service';
-import {ErrorRes} from '@shared/models/error.res';
 
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
 
   constructor(
-    private authService: AuthService,
-    private injector: Injector
+    private authService: AuthService
   ) {
   }
 
@@ -29,20 +26,7 @@ export class AuthInterceptor implements HttpInterceptor {
       setHeaders: headers
     })
 
-    return next.handle(req)
-      .pipe(
-        catchError((err: HttpErrorResponse) => {
-          const notifier = this.injector.get(NotificationService);
-          if (err.status === 401) {
-            throw err;
-          }
-          const errorMessageList: ErrorRes[] = err.error;
-          errorMessageList?.map((errItem: ErrorRes) => {
-            notifier.showError(errItem.message);
-          })
-          throw err;
-        })
-      );
+    return next.handle(req);
   }
 
 }

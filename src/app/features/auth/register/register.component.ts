@@ -1,12 +1,14 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {ChangeDetectionStrategy, ChangeDetectorRef, Component, inject} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {Router, RouterLink} from '@angular/router';
 import {RegisterReq} from '@api/auth/models/register.req';
 import {ButtonModule} from 'primeng/button';
 import {InputTextModule} from 'primeng/inputtext';
 import {AuthService} from '@api/auth/auth.service';
-import {finalize, take, tap} from 'rxjs';
+import {catchError, finalize, of, take, tap} from 'rxjs';
 import {NotificationService} from '@shared/service/notification.service';
+import {extractAuthErrorCodes, getAuthErrorMessage} from '../auth-error-map';
+import {PENDING_EMAIL_KEY} from '../auth.constants';
 
 @Component({
   selector: 'app-register',
@@ -22,8 +24,11 @@ import {NotificationService} from '@shared/service/notification.service';
   standalone: true
 })
 export class RegisterComponent {
+  private changeDetectorRef = inject(ChangeDetectorRef);
+
   data = new RegisterReq();
   isSubmitting = false;
+  errorMessage = '';
 
   constructor(
     private authService: AuthService,
@@ -38,12 +43,23 @@ export class RegisterComponent {
     }
 
     this.isSubmitting = true;
+    this.errorMessage = '';
     this.authService.register(this.data)
       .pipe(
         take(1),
-        tap(() => {
-          this.notificationService.showSuccess('Account created. Please sign in.');
-          this.router.navigate(['/auth/login']);
+        tap((response) => {
+          const email = response.email || this.data.email;
+          if (email) {
+            sessionStorage.setItem(PENDING_EMAIL_KEY, email);
+          }
+          this.notificationService.showSuccess('Account created. Confirm your email to continue.');
+          this.router.navigate(['/auth/confirm-email'], {queryParams: {email}});
+        }),
+        catchError((error) => {
+          const message = getAuthErrorMessage(extractAuthErrorCodes(error)) ?? 'Не удалось создать аккаунт.';
+          this.errorMessage = message;
+          this.changeDetectorRef.markForCheck();
+          return of(null);
         }),
         finalize(() => {
           this.isSubmitting = false;
