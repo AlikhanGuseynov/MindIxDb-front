@@ -1,7 +1,19 @@
 <div class="chat-container">
-  <!-- Messages Area -->
   <div class="messages-container">
     <div #messagesList class="messages-list">
+      @if (messages().total > messages().items.length) {
+        <button class="load-older" (click)="loadOlderMessages()" [disabled]="loadingOlder()">
+          {{ loadingOlder() ? 'Загрузка...' : 'Показать предыдущие' }}
+        </button>
+      }
+
+      @if (waitingForUser(); as waiting) {
+        <div class="waiting-banner">
+          <span class="badge">Нужно уточнение</span>
+          <span class="question">{{ waiting.questionText }}</span>
+        </div>
+      }
+
       @for (message of messages().items; track message.id; let idx = $index) {
         <div
           *ngIf="message.question || message.answer || message.query || message.explanation"
@@ -12,21 +24,12 @@
             <div *ngIf="message.question" class="message-content bg-blue-50">
               {{ message.question }}
             </div>
-            <!--            <div *ngIf="message.answer" class="message-content">-->
-            <!--              {{ message.answer }}-->
-            <!--            </div>-->
             <div class="message-meta">
                 <span class="timestamp">
                   {{ message.createdAt | date : 'hh:mm' }}
                 </span>
             </div>
           </div>
-
-          <!--          <div *ngIf="message.aiAnswer">-->
-          <!--            <pre>-->
-          <!--              {{ getAiAnswer(message.aiAnswer) | json }}-->
-          <!--            </pre>-->
-          <!--          </div>-->
 
           <ng-container *ngFor="let item of message.parts; let idx = index">
             @switch (item.type) {
@@ -85,7 +88,16 @@
             }
           </ng-container>
 
-
+          @if (getSteps(message.id).length > 0) {
+            <div class="step-timeline">
+              @for (step of getSteps(message.id); track step.stepId || $index) {
+                <div class="step-item" [class.running]="step.status === 'running'" [class.done]="step.status === 'done'" [class.error]="step.status === 'error'">
+                  <span class="dot"></span>
+                  <span>{{ step.title || step.type || 'step' }} — {{ step.status }}</span>
+                </div>
+              }
+            </div>
+          }
         </div>
 
         @if (message.status === messageStatusEnum.Answering) {
@@ -96,7 +108,6 @@
       }
     </div>
 
-    <!-- Message Input -->
     <div class="message-input-container">
       <div class="input-wrapper">
         <input
@@ -104,12 +115,12 @@
           (keydown.enter)="sendMessage()"
           [(ngModel)]="newMessage"
           class="message-input"
-          placeholder="Type a message..."
+          [placeholder]="waitingForUser() ? 'Ответьте на уточнение…' : 'Type a message...'"
           type="text"
         />
         <button
           (click)="sendMessage()"
-          [disabled]="!newMessage.trim()"
+          [disabled]="!newMessage.trim() || sending()"
           class="send-button"
         >
           <svg fill="currentColor" height="20" viewBox="0 0 20 20" width="20">
@@ -139,6 +150,6 @@
     [resultKind]="boardResultKind()"
     [orgId]="orgId"
     (onClose)="showBoardDialog.set(false)"
-    (onSuccess)="onBoardSuccess($event)">
+    (onSuccess)="onBoardSuccess()">
   </app-send-to-board-dialog>
 }

@@ -12,6 +12,7 @@ import {ProfileRes} from '@api/profile/models/profile.res';
 import {ChatService} from '@api/chat/chat.service';
 import {UserChatListItemRes} from '@api/chat/models/user-chat-list-item.res';
 import {finalize} from 'rxjs';
+import {ChatRouteService} from '@shared/service/chat-route.service';
 
 interface NavigationItem {
   label: string;
@@ -46,6 +47,7 @@ export class SidebarComponent implements OnInit {
   isMobile = false;
   isMobileOpen = false;
   _router = inject(Router);
+
   userMenuItems: MenuItem[] = [
     {
       label: 'Logout',
@@ -95,6 +97,7 @@ export class SidebarComponent implements OnInit {
     private appStoreService: AppStoreService,
     private chatService: ChatService,
     private cdr: ChangeDetectorRef,
+    private chatRouteService: ChatRouteService,
   ) {}
 
   ngOnInit(): void {
@@ -153,7 +156,7 @@ export class SidebarComponent implements OnInit {
 
   navigateToChat(chat: UserChatListItemRes): void {
     this.handleNavClick();
-    this._router.navigate(['/organization', chat.organizationId, 'project', chat.projectId, 'chat', chat.id]);
+    this.chatRouteService.goToChat(chat.id);
   }
 
   initials(profile: ProfileRes): string {

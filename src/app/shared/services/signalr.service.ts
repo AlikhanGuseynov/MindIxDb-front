@@ -11,14 +11,14 @@ const SIGNALR_HUBS = {
 } as const;
 
 const SIGNALR_EVENTS = {
-  // Server -> Client events
   NEW_MESSAGE: 'newMessage',
   UPDATE_MESSAGE: 'updateMessage',
   STEP_COMPLETED: 'stepCompleted',
   TABLE_PREVIEW: 'tablePreview',
   PART_ADDED: 'messagePartAdded',
+  STEP_STARTED: 'stepStarted',
+  UPDATE_STATUS: 'updateStatus',
 
-  // Client -> Server methods
   JOIN_CHAT_GROUP: 'JoinChatGroup',
   SEND_MESSAGE: 'SendMessage',
   LEAVE_CHAT_GROUP: 'LeaveChatGroup'
@@ -30,13 +30,16 @@ const SIGNALR_EVENTS = {
 })
 export class SignalrService {
 
-  private hubConnection!: signalR.HubConnection;
+  private hubConnection: signalR.HubConnection | null = null;
   private connected = new BehaviorSubject<boolean>(false);
   private newMessage$ = new Subject<MessageRes>();
   private updateMessage$ = new Subject<MessageRes>();
   private stepCompleted$ = new Subject<MessageRes>();
   private tablePreview$ = new Subject<MessageRes>();
   private partAdded$ = new Subject<MessagePartRes>();
+  private stepStarted$ = new Subject<MessageRes>();
+  private updateStatus$ = new Subject<MessageRes>();
+  private activeChatGroupId: string | null = null;
 
   constructor(
     private appConfig: AppConfigService,
@@ -52,10 +55,13 @@ export class SignalrService {
     return this.connected.asObservable();
   }
 
-  public startConnection(chatId: string): void {
+  public startConnection(chatId: string): Promise<void> {
     if (this.hubConnection) {
-      console.warn('SignalR connection already exists');
-      return;
+      if (this.activeChatGroupId === chatId) {
+        return Promise.resolve();
+      }
+
+      return this.disconnect().then(() => this.startConnection(chatId));
     }
 
     this.hubConnection = new signalR.HubConnectionBuilder()
@@ -65,74 +71,81 @@ export class SignalrService {
       .withAutomaticReconnect()
       .build();
 
-    this.hubConnection
-      .start()
-      .then(() => {
-        console.log('SignalR connected successfully');
-        return this.hubConnection.invoke(SIGNALR_EVENTS.JOIN_CHAT_GROUP, chatId);
-      })
-      .then(() => {
-        this.connected.next(true);
-        this.subscribeToEvents();
-      })
-      .catch(err => {
-        console.error('SignalR connection error:', err);
-        this.connected.next(false);
-      });
-
-    // Handle reconnection
     this.hubConnection.onreconnected(() => {
-      console.log('SignalR reconnected');
       this.connected.next(true);
     });
 
     this.hubConnection.onreconnecting(() => {
-      console.log('SignalR reconnecting...');
       this.connected.next(false);
     });
 
     this.hubConnection.onclose(() => {
-      console.log('SignalR connection closed');
       this.connected.next(false);
     });
+
+    return this.hubConnection
+      .start()
+      .then(() => this.hubConnection!.invoke(SIGNALR_EVENTS.JOIN_CHAT_GROUP, chatId))
+      .then(() => {
+        this.activeChatGroupId = chatId;
+        this.connected.next(true);
+        this.subscribeToEvents();
+      })
+      .catch(err => {
+        this.connected.next(false);
+        throw err;
+      });
   }
 
   private subscribeToEvents(): void {
     this.subOnReceiveMessage();
     this.subOnUpdateMessage();
     this.subOnMessagePartAdded();
+    this.subOnStepStarted();
     this.subOnStepCompleted();
     this.subOnTablePreview();
+    this.subOnUpdateStatus();
   }
 
   private subOnReceiveMessage(): void {
-    this.hubConnection.on(SIGNALR_EVENTS.NEW_MESSAGE, (res: MessageRes) => {
+    this.hubConnection?.on(SIGNALR_EVENTS.NEW_MESSAGE, (res: MessageRes) => {
       this.newMessage$.next(res);
     });
   }
 
   private subOnUpdateMessage(): void {
-    this.hubConnection.on(SIGNALR_EVENTS.UPDATE_MESSAGE, (res: MessageRes) => {
+    this.hubConnection?.on(SIGNALR_EVENTS.UPDATE_MESSAGE, (res: MessageRes) => {
       this.updateMessage$.next(res);
     });
   }
 
   private subOnStepCompleted(): void {
-    this.hubConnection.on(SIGNALR_EVENTS.STEP_COMPLETED, (res: MessageRes) => {
-      console.log('stepCompleted => ', res);
+    this.hubConnection?.on(SIGNALR_EVENTS.STEP_COMPLETED, (res: MessageRes) => {
       this.stepCompleted$.next(res);
     });
   }
 
+  private subOnStepStarted(): void {
+    this.hubConnection?.on(SIGNALR_EVENTS.STEP_STARTED, (res: MessageRes) => {
+      this.stepStarted$.next(res);
+    });
+  }
+
   private subOnTablePreview(): void {
-    this.hubConnection.on(SIGNALR_EVENTS.TABLE_PREVIEW, (res: MessageRes) => {
+    this.hubConnection?.on(SIGNALR_EVENTS.TABLE_PREVIEW, (res: MessageRes) => {
       this.tablePreview$.next(res);
     });
   }
 
   private subOnMessagePartAdded(): void {
-    this.hubConnection.on(SIGNALR_EVENTS.PART_ADDED, (res: MessagePartRes) => {
+    this.hubConnection?.on(SIGNALR_EVENTS.PART_ADDED, (res: MessagePartRes) => {
       this.partAdded$.next(res);
+    });
+  }
+
+  private subOnUpdateStatus(): void {
+    this.hubConnection?.on(SIGNALR_EVENTS.UPDATE_STATUS, (res: MessageRes) => {
+      this.updateStatus$.next(res);
     });
   }
 
@@ -148,6 +161,10 @@ export class SignalrService {
     return this.stepCompleted$.asObservable();
   }
 
+  onStepStarted$(): Observable<MessageRes> {
+    return this.stepStarted$.asObservable();
+  }
+
   onTablePreview$(): Observable<MessageRes> {
     return this.tablePreview$.asObservable();
   }
@@ -156,23 +173,52 @@ export class SignalrService {
     return this.partAdded$.asObservable();
   }
 
-  public sendMessage(chatId: string, message: string): void {
-    if (!this.hubConnection) {
-      console.error('SignalR connection not established');
-      return;
-    }
-
-    this.hubConnection
-      .invoke(SIGNALR_EVENTS.SEND_MESSAGE, chatId, message)
-      .then(() => console.log('Message sent successfully'))
-      .catch(err => console.error('Error sending message:', err));
+  onUpdateStatus$(): Observable<MessageRes> {
+    return this.updateStatus$.asObservable();
   }
 
-  public disconnect(): void {
-    if (this.hubConnection) {
-      this.hubConnection.stop()
-        .then(() => console.log('SignalR disconnected'))
-        .catch(err => console.error('Error disconnecting SignalR:', err));
+  public sendMessage(chatId: string, message: string): Promise<void> {
+    if (!this.hubConnection) {
+      return Promise.reject(new Error('SignalR connection not established'));
     }
+
+    return this.hubConnection
+      .invoke(SIGNALR_EVENTS.SEND_MESSAGE, chatId, message)
+      .catch(err => {
+        throw err;
+      });
+  }
+
+  public leaveChatGroup(chatId: string): Promise<void> {
+    if (!this.hubConnection) {
+      return Promise.resolve();
+    }
+
+    return this.hubConnection
+      .invoke(SIGNALR_EVENTS.LEAVE_CHAT_GROUP, chatId)
+      .then(() => {
+        if (this.activeChatGroupId === chatId) {
+          this.activeChatGroupId = null;
+        }
+      })
+      .catch(() => undefined);
+  }
+
+  public disconnect(): Promise<void> {
+    if (!this.hubConnection) {
+      return Promise.resolve();
+    }
+
+    const groupId = this.activeChatGroupId;
+    const connection = this.hubConnection;
+
+    return Promise.resolve()
+      .then(() => groupId ? this.leaveChatGroup(groupId) : undefined)
+      .then(() => connection.stop())
+      .then(() => {
+        this.hubConnection = null;
+        this.activeChatGroupId = null;
+        this.connected.next(false);
+      });
   }
 }

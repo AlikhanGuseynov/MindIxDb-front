@@ -9,10 +9,10 @@ import {
   ViewChild,
   WritableSignal
 } from '@angular/core';
-import {Subscription, take, tap} from 'rxjs';
+import {Subject, take, takeUntil, tap} from 'rxjs';
 import {FormsModule} from '@angular/forms';
 import {SignalrService} from '@shared/service/signalr.service';
-import {DatePipe, JsonPipe, NgForOf, NgIf} from '@angular/common';
+import {DatePipe, NgForOf, NgIf} from '@angular/common';
 import {ActivatedRoute} from '@angular/router';
 import {ChatService} from '@api/chat/chat.service';
 import {PaginationParams} from '@shared/models/pagination.params';
@@ -35,6 +35,22 @@ import {WidgetActionParams} from '@shared/models/widget-action.params';
 import {WidgetActionRes} from '@shared/models/widget-action.res';
 import {SendToBoardDialogComponent} from '../../boards/components/send-to-board-dialog/send-to-board-dialog.component';
 
+type StepState = 'running' | 'done' | 'error';
+
+interface StepVm {
+  stepId?: string;
+  type?: string;
+  title?: string;
+  status: StepState;
+  startedAt?: string;
+  completedAt?: string;
+}
+
+interface WaitingForUserVm {
+  botMessageId: string;
+  relatedStepId?: string;
+  questionText: string;
+}
 
 @Component({
   selector: 'app-chat',
@@ -57,10 +73,10 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
 
   newMessage = '';
   chatId: string;
-  projectId: string = '';
-  orgId: string = '';
+  projectId = '';
+  orgId = '';
   pagination = new PaginationParams();
-  messages: WritableSignal<PaginationRes<MessageRes>> = signal(new PaginationRes<MessageRes>)
+  messages: WritableSignal<PaginationRes<MessageRes>> = signal(new PaginationRes<MessageRes>());
   messageStatusEnum = MessageStatusEnum;
   messagePartType = MessagePartType;
   widgetActions: WidgetActionParams[] = [
@@ -79,8 +95,14 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   showBoardDialog = signal(false);
   boardMessageId = signal('');
   boardResultKind = signal<'table' | 'chart'>('table');
-  private subscription = new Subscription();
+  waitingForUser = signal<WaitingForUserVm | null>(null);
+  sending = signal(false);
+  loadingOlder = signal(false);
+  stepsByBotMessageId = signal<Record<string, StepVm[]>>({});
+
   private shouldScrollToBottom = false;
+  private readonly destroy$ = new Subject<void>();
+  private realtimeBound = false;
 
   constructor(
     private chatService: ChatService,
@@ -106,6 +128,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
         })
       )
       .subscribe();
+
     this.initConnection();
     this.checkConnection();
     this.getMessages();
@@ -118,77 +141,75 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     }
   }
 
-
   checkConnection() {
     this.signalrService.isConnected$()
       .pipe(
+        takeUntil(this.destroy$),
         tap((isConnected: boolean) => {
-          if (isConnected) {
-            this.subOnNewMessage()
-            this.subOnUpdateMessage()
-            this.subOnPartAdded()
+          if (isConnected && !this.realtimeBound) {
+            this.bindRealtimeStreams();
+            this.realtimeBound = true;
           }
         })
       )
-      .subscribe()
+      .subscribe();
   }
 
-  subOnNewMessage(): void {
+  private bindRealtimeStreams(): void {
     this.signalrService.onNewMessage$()
       .pipe(
+        takeUntil(this.destroy$),
         tap((res: MessageRes) => {
-          console.log('onNewMessage$ => ', res)
-          res.parts?.map(i => i.payloadJson = JSON.parse(i.payloadJson as unknown as string))
+          res.parts?.map(i => i.payloadJson = JSON.parse(i.payloadJson as unknown as string));
           this.messages.update((prev: PaginationRes<MessageRes>) => {
-            let data = JSON.parse(JSON.stringify(prev));
+            const data = JSON.parse(JSON.stringify(prev));
             data.items.push(res);
             data.total++;
             return data;
-          })
+          });
+          this.tryUpdateWaitingState(res);
           setTimeout(() => {
             this.scrollToBottom();
-          }, 10)
+          }, 10);
         })
       )
-      .subscribe()
-  }
+      .subscribe();
 
-  subOnUpdateMessage() {
     this.signalrService.onUpdateMessage$()
       .pipe(
+        takeUntil(this.destroy$),
         tap((res: MessageRes) => {
-          console.log('onUpdateMessage$ => ', res)
           if (res.errorMessage) {
-            this.notificationService.showError(res.errorMessage)
+            this.notificationService.showError(res.errorMessage);
           }
-          res.parts?.map(i => i.payloadJson = JSON.parse(i.payloadJson as unknown as string))
+          res.parts?.map(i => i.payloadJson = JSON.parse(i.payloadJson as unknown as string));
           this.messages.update(prev => ({
             ...prev,
             items: prev.items.map(ms => ms.id === res.id ? res : ms)
           }));
+          this.tryUpdateWaitingState(res);
           setTimeout(() => {
             this.scrollToBottom();
-          }, 10)
+          }, 10);
         })
       )
-      .subscribe()
-  }
+      .subscribe();
 
-  subOnPartAdded() {
     this.signalrService.onPartAdded$()
       .pipe(
+        takeUntil(this.destroy$),
         tap((res: MessagePartRes) => {
-          console.log('onUpdateMessage$ => ', res)
           if (res.type === MessagePartType.Error) {
-            this.notificationService.showError(res.payloadJson as unknown as string)
+            this.notificationService.showError(res.payloadJson as unknown as string);
           }
           this.messages.update(prev => ({
             ...prev,
             items: prev.items.map(ms => {
               if (ms.id === res.id) {
                 res.payloadJson = JSON.parse(res.payloadJson as unknown as string);
-                console.log('payloadJson => ', res.payloadJson)
-                ms.parts?.push(res)
+                ms.parts = ms.parts || [];
+                ms.parts.push(res);
+                this.tryUpdateWaitingState(ms);
               }
               return ms;
             })
@@ -196,10 +217,41 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
 
           setTimeout(() => {
             this.scrollToBottom();
-          }, 10)
+          }, 10);
         })
       )
-      .subscribe()
+      .subscribe();
+
+    this.signalrService.onStepStarted$()
+      .pipe(
+        takeUntil(this.destroy$),
+        tap((res: MessageRes) => {
+          const step = this.getStepFromMessage(res, 'running');
+          this.patchStep(res.id, step);
+        })
+      )
+      .subscribe();
+
+    this.signalrService.onStepCompleted$()
+      .pipe(
+        takeUntil(this.destroy$),
+        tap((res: MessageRes) => {
+          const stepStatus: StepState = res.errorMessage ? 'error' : 'done';
+          const step = this.getStepFromMessage(res, stepStatus);
+          this.patchStep(res.id, step);
+        })
+      )
+      .subscribe();
+
+    this.signalrService.onUpdateStatus$()
+      .pipe(
+        takeUntil(this.destroy$),
+        tap((res: MessageRes) => {
+          const step = this.getStepFromMessage(res, 'running');
+          this.patchStep(res.id, step);
+        })
+      )
+      .subscribe();
   }
 
   getMessages() {
@@ -208,30 +260,55 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
         take(1),
         tap((res: PaginationRes<MessageRes>) => {
           res.items = res.items.reverse();
-          // res.items.forEach((msg: MessageRes) => {
-          // });
+
           if (this.pagination.page === 1) {
-            this.messages.set(res)
+            this.messages.set(res);
+            res.items.forEach(item => this.tryUpdateWaitingState(item));
             setTimeout(() => {
               this.scrollToBottom(false);
-            }, 10)
+            }, 10);
           } else {
-            this.messages.update((prev: PaginationRes<MessageRes>) => {
-              const data = prev;
-              data.page = res.page;
-              data.limit = res.limit;
-              data.total = res.total;
-              data.items.push(...res.items);
-              return data;
-            })
+            const container = this.messagesList?.nativeElement;
+            const oldHeight = container?.scrollHeight || 0;
+
+            this.messages.update((prev: PaginationRes<MessageRes>) => ({
+              ...prev,
+              page: res.page,
+              limit: res.limit,
+              total: res.total,
+              items: [...res.items, ...prev.items],
+            }));
+
+            setTimeout(() => {
+              if (container) {
+                const newHeight = container.scrollHeight;
+                container.scrollTop = newHeight - oldHeight;
+              }
+            }, 10);
           }
         })
       )
-      .subscribe()
+      .subscribe();
+  }
+
+  loadOlderMessages(): void {
+    if (this.loadingOlder()) {
+      return;
+    }
+
+    const current = this.messages();
+    if (current.items.length >= current.total && current.total > 0) {
+      return;
+    }
+
+    this.loadingOlder.set(true);
+    this.pagination.page += 1;
+    this.getMessages();
+    setTimeout(() => this.loadingOlder.set(false), 200);
   }
 
   initConnection() {
-    this.signalrService.startConnection(this.chatId)
+    this.signalrService.startConnection(this.chatId).catch(() => undefined);
   }
 
   ngAfterViewChecked(): void {
@@ -242,20 +319,39 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   }
 
   ngOnDestroy(): void {
-    this.subscription.unsubscribe();
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.signalrService.leaveChatGroup(this.chatId).catch(() => undefined);
+    this.signalrService.disconnect().catch(() => undefined);
   }
 
   sendMessage(): void {
-    this.signalrService.sendMessage(this.chatId, this.newMessage)
+    const text = this.newMessage.trim();
+    if (!text || this.sending()) {
+      return;
+    }
+
+    this.sending.set(true);
+
+    const waiting = this.waitingForUser();
+    if (waiting) {
+      this.notificationService.showError('Resume endpoint/method not found on frontend contract');
+      this.sending.set(false);
+      return;
+    }
+
+    this.signalrService.sendMessage(this.chatId, text)
+      .then(() => {
+        this.newMessage = '';
+      })
+      .finally(() => {
+        setTimeout(() => this.sending.set(false), 300);
+      });
   }
 
   copy(text: string) {
-    navigator.clipboard.writeText(text)
+    navigator.clipboard.writeText(text);
     this.notificationService.showSuccess('');
-  }
-
-  getAiAnswer(aiAnswer: string) {
-    return JSON.parse(aiAnswer ? aiAnswer : '{}');
   }
 
   scheduleToTelegram(message: MessageRes): void {
@@ -296,8 +392,69 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     this.showBoardDialog.set(true);
   }
 
-  onBoardSuccess(event: {boardId: string; boardName: string}): void {
+  onBoardSuccess(): void {
     this.showBoardDialog.set(false);
+  }
+
+  getSteps(messageId: string): StepVm[] {
+    return this.stepsByBotMessageId()[messageId] || [];
+  }
+
+  private getStepFromMessage(res: MessageRes, status: StepState): StepVm {
+    const firstPart = res.parts?.[0];
+    const payload = firstPart?.payloadJson as { stepId?: string; title?: string; } | undefined;
+
+    return {
+      stepId: payload?.stepId,
+      title: payload?.title,
+      type: firstPart?.type,
+      status,
+      startedAt: status === 'running' ? new Date().toISOString() : undefined,
+      completedAt: status !== 'running' ? new Date().toISOString() : undefined,
+    };
+  }
+
+  private patchStep(messageId: string, step: StepVm): void {
+    this.stepsByBotMessageId.update(prev => {
+      const steps = [...(prev[messageId] || [])];
+      const idx = steps.findIndex(s => s.stepId && s.stepId === step.stepId);
+
+      if (idx >= 0) {
+        steps[idx] = {...steps[idx], ...step};
+      } else {
+        steps.push(step);
+      }
+
+      return {
+        ...prev,
+        [messageId]: steps
+      };
+    });
+  }
+
+  private tryUpdateWaitingState(message: MessageRes): void {
+    if (message.status !== MessageStatusEnum.Answering) {
+      if (this.waitingForUser()?.botMessageId === message.id) {
+        this.waitingForUser.set(null);
+      }
+      return;
+    }
+
+    const lastTextPart = [...(message.parts || [])]
+      .reverse()
+      .find(part => part.type === MessagePartType.Text);
+
+    const questionText = (lastTextPart?.payloadJson as { text?: string } | undefined)?.text || '';
+    if (!questionText || !questionText.includes('?')) {
+      return;
+    }
+
+    const relatedStepId = (lastTextPart?.payloadJson as { stepId?: string } | undefined)?.stepId;
+    this.waitingForUser.set({
+      botMessageId: message.id,
+      relatedStepId,
+      questionText,
+    });
   }
 
   private scrollToBottom(smooth: boolean = true): void {
@@ -307,8 +464,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
         top: container.scrollHeight,
         behavior: smooth ? 'smooth' : 'auto',
       });
-    } catch (err) {
-      // console.error('Error scrolling to bottom:', err);
+    } catch {
     }
   }
 }
