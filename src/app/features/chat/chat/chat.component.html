@@ -16,7 +16,7 @@
 
       @for (message of messages().items; track message.id; let idx = $index) {
         <div
-          *ngIf="message.question || message.answer || message.query || message.explanation"
+          *ngIf="message.question || message.answer || message.query || message.explanation || message.parts?.length || message.status === messageStatusEnum.Answering"
           [class.own-message]="!!message.question"
           class="message-wrapper"
         >
@@ -34,7 +34,7 @@
           <ng-container *ngFor="let item of message.parts; let idx = index">
             @switch (item.type) {
               @case (messagePartType.Text) {
-                <div class="mt-3 message-bubble ">
+                <div class="mt-3 message-bubble part-enter" [style.animation-delay.ms]="idx * 60">
                   <div class="message-content">
                     {{ item.payloadJson.text }}
                   </div>
@@ -46,7 +46,7 @@
                 </div>
               }
               @case (messagePartType.Table) {
-                <div class="mt-3 message-bubble message-bubble-table w-100">
+                <div class="mt-3 message-bubble message-bubble-table w-100 part-enter" [style.animation-delay.ms]="idx * 60">
                   <app-chat-table
                     [data]="item.payloadJson"
                     [messageId]="item.messageId"
@@ -66,7 +66,7 @@
                 </div>
               }
               @case (messagePartType.Chart) {
-                <div class="mt-3 message-bubble message-bubble-table w-100">
+                <div class="mt-3 message-bubble message-bubble-table w-100 part-enter" [style.animation-delay.ms]="idx * 60">
                   <app-chat-chart
                     [data]="item.payloadJson"
                     [messageId]="item.messageId"
@@ -90,10 +90,17 @@
 
           @if (getSteps(message.id).length > 0) {
             <div class="step-timeline">
-              @for (step of getSteps(message.id); track step.stepId || $index) {
-                <div class="step-item" [class.running]="step.status === 'running'" [class.done]="step.status === 'done'" [class.error]="step.status === 'error'">
+              @for (step of getSteps(message.id); track step.stepId || $index; let si = $index) {
+                <div
+                  class="step-item"
+                  [class.running]="step.status === 'running'"
+                  [class.done]="step.status === 'done'"
+                  [class.error]="step.status === 'error'"
+                  [style.animation-delay.ms]="si * 80"
+                >
                   <span class="dot"></span>
-                  <span>{{ step.title || step.type || 'step' }} — {{ step.status }}</span>
+                  <span class="step-label">{{ step.title || step.type || 'Step' }}</span>
+                  <span class="step-status">{{ step.status }}</span>
                 </div>
               }
             </div>

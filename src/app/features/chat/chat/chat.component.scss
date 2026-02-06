@@ -306,29 +306,141 @@
   font-size: 12px;
 }
 
+// --- Part appear animation ---
+.part-enter {
+  animation: partFadeIn 0.35s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes partFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// --- Step timeline ---
 .step-timeline {
-  margin-top: 8px;
-  margin-left: 8px;
+  margin-top: 10px;
+  margin-left: 4px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 0;
+  position: relative;
+  padding-left: 12px;
+
+  // Vertical connector line
+  &::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: #e5e7eb;
+  }
 }
 
 .step-item {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
+  gap: 8px;
+  font-size: 12px;
   color: #6b7280;
+  padding: 5px 0;
+  position: relative;
+  animation: stepSlideIn 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d1d5db;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+    transition: background-color 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  .step-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 280px;
+    transition: color 0.3s ease;
+  }
+
+  .step-status {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #9ca3af;
+    transition: color 0.3s ease;
+  }
+
+  // --- Running state ---
+  &.running {
+    .dot {
+      background: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+      animation: stepPulse 1.8s ease-in-out infinite;
+    }
+    .step-label { color: #374151; }
+    .step-status { color: #3b82f6; }
+  }
+
+  // --- Done state ---
+  &.done {
+    .dot {
+      background: #10b981;
+      animation: stepCheckIn 0.35s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    }
+    .step-label { color: #6b7280; }
+    .step-status { color: #10b981; }
+  }
+
+  // --- Error state ---
+  &.error {
+    .dot {
+      background: #ef4444;
+      animation: stepCheckIn 0.35s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    }
+    .step-label { color: #6b7280; }
+    .step-status { color: #ef4444; }
+  }
 }
 
-.step-item .dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: #9ca3af;
+@keyframes stepSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
-.step-item.running .dot { background: #f59e0b; }
-.step-item.done .dot { background: #10b981; }
-.step-item.error .dot { background: #ef4444; }
+@keyframes stepPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(59, 130, 246, 0.25);
+  }
+}
+
+@keyframes stepCheckIn {
+  0% {
+    transform: scale(0.5);
+  }
+  60% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

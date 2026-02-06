@@ -6,6 +6,30 @@ import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { MessageRes } from '@api/chat/models/message.res';
 import {MessagePartRes} from '@api/chat/models/message-part.res';
 
+export interface StepStartedEvent {
+  id: string;
+  messageId: string;
+  stepId: string;
+  type: string;
+  argsJson: string;
+  outputJson: string | null;
+}
+
+export interface StepCompletedEvent {
+  messageId: string;
+  stepId: string;
+  type: string;
+  status: string;
+  errorMessage?: string;
+}
+
+export interface UpdateStatusEvent {
+  messageId: string;
+  status: string;
+  detail: string;
+  updatedAt: string;
+}
+
 const SIGNALR_HUBS = {
   CHAT: '/hubs/chat'
 } as const;
@@ -34,11 +58,11 @@ export class SignalrService {
   private connected = new BehaviorSubject<boolean>(false);
   private newMessage$ = new Subject<MessageRes>();
   private updateMessage$ = new Subject<MessageRes>();
-  private stepCompleted$ = new Subject<MessageRes>();
+  private stepCompleted$ = new Subject<StepCompletedEvent>();
   private tablePreview$ = new Subject<MessageRes>();
   private partAdded$ = new Subject<MessagePartRes>();
-  private stepStarted$ = new Subject<MessageRes>();
-  private updateStatus$ = new Subject<MessageRes>();
+  private stepStarted$ = new Subject<StepStartedEvent>();
+  private updateStatus$ = new Subject<UpdateStatusEvent>();
   private activeChatGroupId: string | null = null;
 
   constructor(
@@ -109,42 +133,49 @@ export class SignalrService {
 
   private subOnReceiveMessage(): void {
     this.hubConnection?.on(SIGNALR_EVENTS.NEW_MESSAGE, (res: MessageRes) => {
+      console.log('hubConnection => ')
       this.newMessage$.next(res);
     });
   }
 
   private subOnUpdateMessage(): void {
     this.hubConnection?.on(SIGNALR_EVENTS.UPDATE_MESSAGE, (res: MessageRes) => {
+      console.log('updateMessage$ => ')
       this.updateMessage$.next(res);
     });
   }
 
   private subOnStepCompleted(): void {
-    this.hubConnection?.on(SIGNALR_EVENTS.STEP_COMPLETED, (res: MessageRes) => {
+    this.hubConnection?.on(SIGNALR_EVENTS.STEP_COMPLETED, (res: StepCompletedEvent) => {
+      console.log('stepCompleted$ => ', res.stepId)
       this.stepCompleted$.next(res);
     });
   }
 
   private subOnStepStarted(): void {
-    this.hubConnection?.on(SIGNALR_EVENTS.STEP_STARTED, (res: MessageRes) => {
+    this.hubConnection?.on(SIGNALR_EVENTS.STEP_STARTED, (res: StepStartedEvent) => {
+      console.log('stepStarted$ => ', res.stepId)
       this.stepStarted$.next(res);
     });
   }
 
   private subOnTablePreview(): void {
     this.hubConnection?.on(SIGNALR_EVENTS.TABLE_PREVIEW, (res: MessageRes) => {
+      console.log('tablePreview$ => ')
       this.tablePreview$.next(res);
     });
   }
 
   private subOnMessagePartAdded(): void {
     this.hubConnection?.on(SIGNALR_EVENTS.PART_ADDED, (res: MessagePartRes) => {
+      console.log('partAdded$ => ', res.stepId)
       this.partAdded$.next(res);
     });
   }
 
   private subOnUpdateStatus(): void {
-    this.hubConnection?.on(SIGNALR_EVENTS.UPDATE_STATUS, (res: MessageRes) => {
+    this.hubConnection?.on(SIGNALR_EVENTS.UPDATE_STATUS, (res: UpdateStatusEvent) => {
+      console.log('updateStatus$ => ')
       this.updateStatus$.next(res);
     });
   }
@@ -157,11 +188,11 @@ export class SignalrService {
     return this.updateMessage$.asObservable();
   }
 
-  onStepCompleted$(): Observable<MessageRes> {
+  onStepCompleted$(): Observable<StepCompletedEvent> {
     return this.stepCompleted$.asObservable();
   }
 
-  onStepStarted$(): Observable<MessageRes> {
+  onStepStarted$(): Observable<StepStartedEvent> {
     return this.stepStarted$.asObservable();
   }
 
@@ -173,7 +204,7 @@ export class SignalrService {
     return this.partAdded$.asObservable();
   }
 
-  onUpdateStatus$(): Observable<MessageRes> {
+  onUpdateStatus$(): Observable<UpdateStatusEvent> {
     return this.updateStatus$.asObservable();
   }
 

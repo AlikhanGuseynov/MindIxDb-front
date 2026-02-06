@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import {Subject, take, takeUntil, tap} from 'rxjs';
 import {FormsModule} from '@angular/forms';
-import {SignalrService} from '@shared/service/signalr.service';
+import {SignalrService, StepStartedEvent, StepCompletedEvent, UpdateStatusEvent} from '@shared/service/signalr.service';
 import {DatePipe, NgForOf, NgIf} from '@angular/common';
 import {ActivatedRoute} from '@angular/router';
 import {ChatService} from '@api/chat/chat.service';
@@ -185,7 +185,16 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
           res.parts?.map(i => i.payloadJson = JSON.parse(i.payloadJson as unknown as string));
           this.messages.update(prev => ({
             ...prev,
-            items: prev.items.map(ms => ms.id === res.id ? res : ms)
+            items: prev.items.map(ms => {
+              if (ms.id !== res.id) return ms;
+              const existingIds = new Set((ms.parts || []).map(p => p.id));
+              const newParts = (res.parts || []).filter(p => !existingIds.has(p.id));
+              return {
+                ...ms,
+                ...res,
+                parts: [...(ms.parts || []), ...newParts]
+              };
+            })
           }));
           this.tryUpdateWaitingState(res);
           setTimeout(() => {
@@ -202,13 +211,13 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
           if (res.type === MessagePartType.Error) {
             this.notificationService.showError(res.payloadJson as unknown as string);
           }
+          res.payloadJson = JSON.parse(res.payloadJson as unknown as string);
+          this.ensureMessageExists(res.messageId);
           this.messages.update(prev => ({
             ...prev,
             items: prev.items.map(ms => {
-              if (ms.id === res.id) {
-                res.payloadJson = JSON.parse(res.payloadJson as unknown as string);
-                ms.parts = ms.parts || [];
-                ms.parts.push(res);
+              if (ms.id === res.messageId) {
+                ms = {...ms, parts: [...(ms.parts || []), res]};
                 this.tryUpdateWaitingState(ms);
               }
               return ms;
@@ -225,9 +234,15 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     this.signalrService.onStepStarted$()
       .pipe(
         takeUntil(this.destroy$),
-        tap((res: MessageRes) => {
-          const step = this.getStepFromMessage(res, 'running');
-          this.patchStep(res.id, step);
+        tap((res: StepStartedEvent) => {
+          const step: StepVm = {
+            stepId: res.stepId,
+            type: res.type,
+            title: res.type,
+            status: 'running',
+            startedAt: new Date().toISOString(),
+          };
+          this.patchStep(res.messageId, step);
         })
       )
       .subscribe();
@@ -235,10 +250,15 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     this.signalrService.onStepCompleted$()
       .pipe(
         takeUntil(this.destroy$),
-        tap((res: MessageRes) => {
-          const stepStatus: StepState = res.errorMessage ? 'error' : 'done';
-          const step = this.getStepFromMessage(res, stepStatus);
-          this.patchStep(res.id, step);
+        tap((res: StepCompletedEvent) => {
+          const step: StepVm = {
+            stepId: res.stepId,
+            type: res.type,
+            title: res.type,
+            status: res.errorMessage ? 'error' : 'done',
+            completedAt: new Date().toISOString(),
+          };
+          this.patchStep(res.messageId, step);
         })
       )
       .subscribe();
@@ -246,9 +266,21 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     this.signalrService.onUpdateStatus$()
       .pipe(
         takeUntil(this.destroy$),
-        tap((res: MessageRes) => {
-          const step = this.getStepFromMessage(res, 'running');
-          this.patchStep(res.id, step);
+        tap((res: UpdateStatusEvent) => {
+          const statusParts = res.status.split(':');
+          const stepType = statusParts[1] || statusParts[0];
+          const detailMatch = res.detail?.match(/step\s+(s\d+)/);
+          const stepId = detailMatch?.[1];
+          if (stepId) {
+            const step: StepVm = {
+              stepId,
+              type: stepType,
+              title: stepType,
+              status: 'running',
+              startedAt: res.updatedAt,
+            };
+            this.patchStep(res.messageId, step);
+          }
         })
       )
       .subscribe();
@@ -400,21 +432,29 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     return this.stepsByBotMessageId()[messageId] || [];
   }
 
-  private getStepFromMessage(res: MessageRes, status: StepState): StepVm {
-    const firstPart = res.parts?.[0];
-    const payload = firstPart?.payloadJson as { stepId?: string; title?: string; } | undefined;
-
-    return {
-      stepId: payload?.stepId,
-      title: payload?.title,
-      type: firstPart?.type,
-      status,
-      startedAt: status === 'running' ? new Date().toISOString() : undefined,
-      completedAt: status !== 'running' ? new Date().toISOString() : undefined,
-    };
+  private ensureMessageExists(messageId: string): void {
+    const exists = this.messages().items.some(ms => ms.id === messageId);
+    if (!exists) {
+      const placeholder: MessageRes = {
+        id: messageId,
+        senderId: '',
+        question: '',
+        createdAt: new Date().toISOString(),
+        errorMessage: '',
+        status: MessageStatusEnum.Answering,
+        chatId: 0 as unknown as number,
+        parts: [],
+      };
+      this.messages.update(prev => ({
+        ...prev,
+        items: [...prev.items, placeholder],
+        total: prev.total + 1,
+      }));
+    }
   }
 
   private patchStep(messageId: string, step: StepVm): void {
+    this.ensureMessageExists(messageId);
     this.stepsByBotMessageId.update(prev => {
       const steps = [...(prev[messageId] || [])];
       const idx = steps.findIndex(s => s.stepId && s.stepId === step.stepId);
