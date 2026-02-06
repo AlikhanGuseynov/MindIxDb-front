@@ -23,7 +23,7 @@ export type MessagePartRes =
 })
   | (MessagePartBase & {
   type: MessagePartType.Error;
-  payloadJson: MessagePartResTablePayload;
+  payloadJson: MessagePartResErrorPayload;
 });
 
 export interface MessagePartResChartPayload {
@@ -63,4 +63,9 @@ export interface MessagePartResTablePayload {
     rowCount: number;
     truncated: boolean;
   };
+}
+
+interface MessagePartResErrorPayload {
+  stepId: string;
+  message: string;
 }

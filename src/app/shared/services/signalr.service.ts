@@ -133,49 +133,49 @@ export class SignalrService {
 
   private subOnReceiveMessage(): void {
     this.hubConnection?.on(SIGNALR_EVENTS.NEW_MESSAGE, (res: MessageRes) => {
-      console.log('hubConnection => ')
+      console.log('hubConnection => ', res)
       this.newMessage$.next(res);
     });
   }
 
   private subOnUpdateMessage(): void {
     this.hubConnection?.on(SIGNALR_EVENTS.UPDATE_MESSAGE, (res: MessageRes) => {
-      console.log('updateMessage$ => ')
+      console.log('updateMessage$ => ', res)
       this.updateMessage$.next(res);
     });
   }
 
   private subOnStepCompleted(): void {
     this.hubConnection?.on(SIGNALR_EVENTS.STEP_COMPLETED, (res: StepCompletedEvent) => {
-      console.log('stepCompleted$ => ', res.stepId)
+      console.log('stepCompleted$ => ', res)
       this.stepCompleted$.next(res);
     });
   }
 
   private subOnStepStarted(): void {
     this.hubConnection?.on(SIGNALR_EVENTS.STEP_STARTED, (res: StepStartedEvent) => {
-      console.log('stepStarted$ => ', res.stepId)
+      console.log('stepStarted$ => ', res)
       this.stepStarted$.next(res);
     });
   }
 
   private subOnTablePreview(): void {
     this.hubConnection?.on(SIGNALR_EVENTS.TABLE_PREVIEW, (res: MessageRes) => {
-      console.log('tablePreview$ => ')
+      console.log('tablePreview$ => ', res)
       this.tablePreview$.next(res);
     });
   }
 
   private subOnMessagePartAdded(): void {
     this.hubConnection?.on(SIGNALR_EVENTS.PART_ADDED, (res: MessagePartRes) => {
-      console.log('partAdded$ => ', res.stepId)
+      console.log('partAdded$ => ', res)
       this.partAdded$.next(res);
     });
   }
 
   private subOnUpdateStatus(): void {
     this.hubConnection?.on(SIGNALR_EVENTS.UPDATE_STATUS, (res: UpdateStatusEvent) => {
-      console.log('updateStatus$ => ')
+      console.log('updateStatus$ => ', res)
       this.updateStatus$.next(res);
     });
   }

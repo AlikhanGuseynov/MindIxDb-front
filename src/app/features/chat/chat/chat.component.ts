@@ -12,7 +12,7 @@ import {
 import {Subject, take, takeUntil, tap} from 'rxjs';
 import {FormsModule} from '@angular/forms';
 import {SignalrService, StepStartedEvent, StepCompletedEvent, UpdateStatusEvent} from '@shared/service/signalr.service';
-import {DatePipe, NgForOf, NgIf} from '@angular/common';
+import {DatePipe, JsonPipe, NgForOf, NgIf} from '@angular/common';
 import {ActivatedRoute} from '@angular/router';
 import {ChatService} from '@api/chat/chat.service';
 import {PaginationParams} from '@shared/models/pagination.params';
@@ -52,6 +52,11 @@ interface WaitingForUserVm {
   questionText: string;
 }
 
+interface ActionProgress {
+  detail: string;
+  status: string;
+}
+
 @Component({
   selector: 'app-chat',
   imports: [
@@ -63,6 +68,7 @@ interface WaitingForUserVm {
     DatePipe,
     NgIf,
     NgForOf,
+    JsonPipe,
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
@@ -99,6 +105,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   sending = signal(false);
   loadingOlder = signal(false);
   stepsByBotMessageId = signal<Record<string, StepVm[]>>({});
+  actionProgress = signal<ActionProgress | null>(null);
 
   private shouldScrollToBottom = false;
   private readonly destroy$ = new Subject<void>();
@@ -267,6 +274,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
       .pipe(
         takeUntil(this.destroy$),
         tap((res: UpdateStatusEvent) => {
+          this.actionProgress.set({status: res.status, detail: res.detail});
           const statusParts = res.status.split(':');
           const stepType = statusParts[1] || statusParts[0];
           const detailMatch = res.detail?.match(/step\s+(s\d+)/);

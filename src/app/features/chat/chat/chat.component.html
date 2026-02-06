@@ -85,26 +85,38 @@
                   </div>
                 </div>
               }
+              @case (messagePartType.Error) {
+                <div class="mt-3 message-bubble message-bubble-table w-100 part-enter" [style.animation-delay.ms]="idx * 60">
+                  {{ item.payloadJson.message }}
+                </div>
+                <div class="message-meta">
+                  @if ((message.parts?.length || 0) > 2) {
+                    <span class="timestamp">
+                      {{ idx + 1 }}/{{ message.parts?.length }}
+                    </span>
+                  }
+                </div>
+              }
             }
           </ng-container>
 
-          @if (getSteps(message.id).length > 0) {
-            <div class="step-timeline">
-              @for (step of getSteps(message.id); track step.stepId || $index; let si = $index) {
-                <div
-                  class="step-item"
-                  [class.running]="step.status === 'running'"
-                  [class.done]="step.status === 'done'"
-                  [class.error]="step.status === 'error'"
-                  [style.animation-delay.ms]="si * 80"
-                >
-                  <span class="dot"></span>
-                  <span class="step-label">{{ step.title || step.type || 'Step' }}</span>
-                  <span class="step-status">{{ step.status }}</span>
-                </div>
-              }
-            </div>
-          }
+<!--          @if (getSteps(message.id).length > 0) {-->
+<!--            <div class="step-timeline">-->
+<!--              @for (step of getSteps(message.id); track step.stepId || $index; let si = $index) {-->
+<!--                <div-->
+<!--                  class="step-item"-->
+<!--                  [class.running]="step.status === 'running'"-->
+<!--                  [class.done]="step.status === 'done'"-->
+<!--                  [class.error]="step.status === 'error'"-->
+<!--                  [style.animation-delay.ms]="si * 80"-->
+<!--                >-->
+<!--                  <span class="dot"></span>-->
+<!--                  <span class="step-label">{{ step.title || step.type || 'Step' }}</span>-->
+<!--                  <span class="step-status">{{ step.status }}</span>-->
+<!--                </div>-->
+<!--              }-->
+<!--            </div>-->
+<!--          }-->
         </div>
 
         @if (message.status === messageStatusEnum.Answering) {
@@ -113,6 +125,11 @@
           </div>
         }
       }
+
+      <div *ngIf="!!actionProgress()?.status">
+        {{actionProgress()?.detail}}
+        {{actionProgress()?.status}}
+      </div>
     </div>
 
     <div class="message-input-container">
