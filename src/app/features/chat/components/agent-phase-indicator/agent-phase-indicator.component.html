@@ -1,0 +1,7 @@
+@if (config) {
+  <div class="phase-indicator" role="status" aria-live="polite">
+    <span class="phase-icon" [innerHTML]="config.icon" aria-hidden="true"></span>
+    <span class="phase-label">{{ config.label }}</span>
+    <span class="phase-pulse" aria-hidden="true"></span>
+  </div>
+}

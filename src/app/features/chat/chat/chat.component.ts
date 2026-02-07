@@ -9,10 +9,10 @@ import {
   ViewChild,
   WritableSignal
 } from '@angular/core';
-import {Subscription, take, tap} from 'rxjs';
+import {Subject, take, takeUntil, tap} from 'rxjs';
 import {FormsModule} from '@angular/forms';
 import {SignalrService} from '@shared/service/signalr.service';
-import {DatePipe, JsonPipe, NgForOf, NgIf} from '@angular/common';
+import {DatePipe, NgForOf, NgIf} from '@angular/common';
 import {ActivatedRoute} from '@angular/router';
 import {ChatService} from '@api/chat/chat.service';
 import {PaginationParams} from '@shared/models/pagination.params';
@@ -34,6 +34,19 @@ import {ProjectRes} from '@api/project/models/project.res';
 import {WidgetActionParams} from '@shared/models/widget-action.params';
 import {WidgetActionRes} from '@shared/models/widget-action.res';
 import {SendToBoardDialogComponent} from '../../boards/components/send-to-board-dialog/send-to-board-dialog.component';
+import {AgentPhase} from '@shared/enums/agent-phase.enum';
+import {ClarificationPromptComponent} from '../components/clarification-prompt/clarification-prompt.component';
+import {PreflightWarningsComponent} from '../components/preflight-warnings/preflight-warnings.component';
+import {SuggestionsComponent} from '../components/suggestions/suggestions.component';
+import {EdgeCaseNotesComponent} from '../components/edge-case-notes/edge-case-notes.component';
+import {AgentPhaseIndicatorComponent} from '../components/agent-phase-indicator/agent-phase-indicator.component';
+import {
+  ClarificationNeededEvent,
+  EdgeCaseDetectedEvent,
+  PreflightBlockedEvent,
+  PreflightWarningEvent,
+  UpdateStatusEvent,
+} from '@api/chat/models/agent-events';
 
 
 @Component({
@@ -47,6 +60,11 @@ import {SendToBoardDialogComponent} from '../../boards/components/send-to-board-
     DatePipe,
     NgIf,
     NgForOf,
+    ClarificationPromptComponent,
+    PreflightWarningsComponent,
+    SuggestionsComponent,
+    EdgeCaseNotesComponent,
+    AgentPhaseIndicatorComponent,
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
@@ -63,6 +81,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   messages: WritableSignal<PaginationRes<MessageRes>> = signal(new PaginationRes<MessageRes>)
   messageStatusEnum = MessageStatusEnum;
   messagePartType = MessagePartType;
+  agentPhase = signal<AgentPhase>(AgentPhase.Idle);
   widgetActions: WidgetActionParams[] = [
     {
       icon: 'pi-th-large',
@@ -79,8 +98,9 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   showBoardDialog = signal(false);
   boardMessageId = signal('');
   boardResultKind = signal<'table' | 'chart'>('table');
-  private subscription = new Subscription();
+  private destroy$ = new Subject<void>();
   private shouldScrollToBottom = false;
+  private subscribed = false;
 
   constructor(
     private chatService: ChatService,
@@ -118,15 +138,21 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     }
   }
 
-
   checkConnection() {
     this.signalrService.isConnected$()
       .pipe(
+        takeUntil(this.destroy$),
         tap((isConnected: boolean) => {
-          if (isConnected) {
-            this.subOnNewMessage()
-            this.subOnUpdateMessage()
-            this.subOnPartAdded()
+          if (isConnected && !this.subscribed) {
+            this.subscribed = true;
+            this.subOnNewMessage();
+            this.subOnUpdateMessage();
+            this.subOnPartAdded();
+            this.subOnClarificationNeeded();
+            this.subOnPreflightWarning();
+            this.subOnPreflightBlocked();
+            this.subOnEdgeCaseDetected();
+            this.subOnUpdateStatus();
           }
         })
       )
@@ -136,18 +162,16 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   subOnNewMessage(): void {
     this.signalrService.onNewMessage$()
       .pipe(
+        takeUntil(this.destroy$),
         tap((res: MessageRes) => {
           console.log('onNewMessage$ => ', res)
           res.parts?.map(i => i.payloadJson = JSON.parse(i.payloadJson as unknown as string))
-          this.messages.update((prev: PaginationRes<MessageRes>) => {
-            let data = JSON.parse(JSON.stringify(prev));
-            data.items.push(res);
-            data.total++;
-            return data;
-          })
-          setTimeout(() => {
-            this.scrollToBottom();
-          }, 10)
+          this.messages.update((prev: PaginationRes<MessageRes>) => ({
+            ...prev,
+            items: [...prev.items, res],
+            total: prev.total + 1,
+          }))
+          setTimeout(() => this.scrollToBottom(), 10)
         })
       )
       .subscribe()
@@ -156,6 +180,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   subOnUpdateMessage() {
     this.signalrService.onUpdateMessage$()
       .pipe(
+        takeUntil(this.destroy$),
         tap((res: MessageRes) => {
           console.log('onUpdateMessage$ => ', res)
           if (res.errorMessage) {
@@ -166,9 +191,12 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
             ...prev,
             items: prev.items.map(ms => ms.id === res.id ? res : ms)
           }));
-          setTimeout(() => {
-            this.scrollToBottom();
-          }, 10)
+
+          if (res.status === MessageStatusEnum.Success || res.status === MessageStatusEnum.Failed) {
+            this.agentPhase.set(AgentPhase.Idle);
+          }
+
+          setTimeout(() => this.scrollToBottom(), 10)
         })
       )
       .subscribe()
@@ -177,8 +205,9 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   subOnPartAdded() {
     this.signalrService.onPartAdded$()
       .pipe(
+        takeUntil(this.destroy$),
         tap((res: MessagePartRes) => {
-          console.log('onUpdateMessage$ => ', res)
+          console.log('onPartAdded$ => ', res)
           if (res.type === MessagePartType.Error) {
             this.notificationService.showError(res.payloadJson as unknown as string)
           }
@@ -187,19 +216,124 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
             items: prev.items.map(ms => {
               if (ms.id === res.id) {
                 res.payloadJson = JSON.parse(res.payloadJson as unknown as string);
-                console.log('payloadJson => ', res.payloadJson)
-                ms.parts?.push(res)
+                return {...ms, parts: [...(ms.parts ?? []), res]};
               }
               return ms;
             })
           }));
-
-          setTimeout(() => {
-            this.scrollToBottom();
-          }, 10)
+          setTimeout(() => this.scrollToBottom(), 10)
         })
       )
       .subscribe()
+  }
+
+  subOnClarificationNeeded(): void {
+    this.signalrService.onClarificationNeeded$()
+      .pipe(
+        takeUntil(this.destroy$),
+        tap((res: ClarificationNeededEvent) => {
+          console.log('clarificationNeeded => ', res);
+          this.messages.update(prev => ({
+            ...prev,
+            items: prev.items.map(ms =>
+              ms.id === res.messageId
+                ? {...ms, needsClarification: true, clarificationQuestions: res.questions}
+                : ms
+            )
+          }));
+          this.agentPhase.set(AgentPhase.Idle);
+          setTimeout(() => this.scrollToBottom(), 10);
+        })
+      )
+      .subscribe();
+  }
+
+  subOnPreflightWarning(): void {
+    this.signalrService.onPreflightWarning$()
+      .pipe(
+        takeUntil(this.destroy$),
+        tap((res: PreflightWarningEvent) => {
+          console.log('preflightWarning => ', res);
+          this.messages.update(prev => ({
+            ...prev,
+            items: prev.items.map(ms =>
+              ms.id === res.messageId
+                ? {
+                  ...ms,
+                  warnings: [...(ms.warnings ?? []), ...res.warnings],
+                  suggestions: [...(ms.suggestions ?? []), ...res.suggestions],
+                }
+                : ms
+            )
+          }));
+          setTimeout(() => this.scrollToBottom(), 10);
+        })
+      )
+      .subscribe();
+  }
+
+  subOnPreflightBlocked(): void {
+    this.signalrService.onPreflightBlocked$()
+      .pipe(
+        takeUntil(this.destroy$),
+        tap((res: PreflightBlockedEvent) => {
+          console.log('preflightBlocked => ', res);
+          this.messages.update(prev => ({
+            ...prev,
+            items: prev.items.map(ms =>
+              ms.id === res.messageId
+                ? {
+                  ...ms,
+                  status: MessageStatusEnum.Failed,
+                  errorMessage: res.reason,
+                  warnings: res.blockers,
+                }
+                : ms
+            )
+          }));
+          this.agentPhase.set(AgentPhase.Idle);
+          setTimeout(() => this.scrollToBottom(), 10);
+        })
+      )
+      .subscribe();
+  }
+
+  subOnEdgeCaseDetected(): void {
+    this.signalrService.onEdgeCaseDetected$()
+      .pipe(
+        takeUntil(this.destroy$),
+        tap((res: EdgeCaseDetectedEvent) => {
+          console.log('edgeCaseDetected => ', res);
+          this.messages.update(prev => ({
+            ...prev,
+            items: prev.items.map(ms =>
+              ms.id === res.messageId
+                ? {...ms, edgeCaseNotes: [...(ms.edgeCaseNotes ?? []), res.note]}
+                : ms
+            )
+          }));
+          setTimeout(() => this.scrollToBottom(), 10);
+        })
+      )
+      .subscribe();
+  }
+
+  subOnUpdateStatus(): void {
+    this.signalrService.onUpdateStatus$()
+      .pipe(
+        takeUntil(this.destroy$),
+        tap((res: UpdateStatusEvent) => {
+          console.log('updateStatus => ', res);
+          const phaseMap: Record<string, AgentPhase> = {
+            intent: AgentPhase.Analyzing,
+            preflight: AgentPhase.Preflight,
+            execution: AgentPhase.Executing,
+            formation: AgentPhase.Validating,
+          };
+          this.agentPhase.set(phaseMap[res.phase] ?? AgentPhase.Executing);
+        })
+      )
+      .subscribe();
   }
 
   getMessages() {
@@ -208,22 +342,17 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
         take(1),
         tap((res: PaginationRes<MessageRes>) => {
           res.items = res.items.reverse();
-          // res.items.forEach((msg: MessageRes) => {
-          // });
           if (this.pagination.page === 1) {
             this.messages.set(res)
-            setTimeout(() => {
-              this.scrollToBottom(false);
-            }, 10)
+            setTimeout(() => this.scrollToBottom(false), 10)
           } else {
-            this.messages.update((prev: PaginationRes<MessageRes>) => {
-              const data = prev;
-              data.page = res.page;
-              data.limit = res.limit;
-              data.total = res.total;
-              data.items.push(...res.items);
-              return data;
-            })
+            this.messages.update((prev: PaginationRes<MessageRes>) => ({
+              ...prev,
+              page: res.page,
+              limit: res.limit,
+              total: res.total,
+              items: [...prev.items, ...res.items],
+            }))
           }
         })
       )
@@ -242,11 +371,32 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   }
 
   ngOnDestroy(): void {
-    this.subscription.unsubscribe();
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.signalrService.disconnect();
   }
 
   sendMessage(): void {
-    this.signalrService.sendMessage(this.chatId, this.newMessage)
+    const text = this.newMessage.trim();
+    if (!text) return;
+    this.signalrService.sendMessage(this.chatId, text);
+    this.newMessage = '';
+  }
+
+  onClarificationReply(reply: string, message: MessageRes): void {
+    this.messages.update(prev => ({
+      ...prev,
+      items: prev.items.map(ms =>
+        ms.id === message.id
+          ? {...ms, needsClarification: false, clarificationQuestions: undefined}
+          : ms
+      )
+    }));
+    this.signalrService.sendMessage(this.chatId, reply);
+  }
+
+  onSuggestionClick(suggestion: string): void {
+    this.signalrService.sendMessage(this.chatId, suggestion);
   }
 
   copy(text: string) {
@@ -308,7 +458,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
         behavior: smooth ? 'smooth' : 'auto',
       });
     } catch (err) {
-      // console.error('Error scrolling to bottom:', err);
+      // scroll error ignored
     }
   }
 }

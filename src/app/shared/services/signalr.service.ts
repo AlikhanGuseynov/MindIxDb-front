@@ -4,7 +4,15 @@ import { AppConfigService } from '@shared/service/app-config.service';
 import { AuthService } from '@api/auth/auth.service';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { MessageRes } from '@api/chat/models/message.res';
-import {MessagePartRes} from '@api/chat/models/message-part.res';
+import { MessagePartRes } from '@api/chat/models/message-part.res';
+import {
+  IntentAnalyzedEvent,
+  ClarificationNeededEvent,
+  PreflightWarningEvent,
+  PreflightBlockedEvent,
+  EdgeCaseDetectedEvent,
+  UpdateStatusEvent,
+} from '@api/chat/models/agent-events';
 
 const SIGNALR_HUBS = {
   CHAT: '/hubs/chat'
@@ -17,6 +25,12 @@ const SIGNALR_EVENTS = {
   STEP_COMPLETED: 'stepCompleted',
   TABLE_PREVIEW: 'tablePreview',
   PART_ADDED: 'messagePartAdded',
+  INTENT_ANALYZED: 'intentAnalyzed',
+  CLARIFICATION_NEEDED: 'clarificationNeeded',
+  PREFLIGHT_WARNING: 'preflightWarning',
+  PREFLIGHT_BLOCKED: 'preflightBlocked',
+  EDGE_CASE_DETECTED: 'edgeCaseDetected',
+  UPDATE_STATUS: 'updateStatus',
 
   // Client -> Server methods
   JOIN_CHAT_GROUP: 'JoinChatGroup',
@@ -37,6 +51,12 @@ export class SignalrService {
   private stepCompleted$ = new Subject<MessageRes>();
   private tablePreview$ = new Subject<MessageRes>();
   private partAdded$ = new Subject<MessagePartRes>();
+  private intentAnalyzed$ = new Subject<IntentAnalyzedEvent>();
+  private clarificationNeeded$ = new Subject<ClarificationNeededEvent>();
+  private preflightWarning$ = new Subject<PreflightWarningEvent>();
+  private preflightBlocked$ = new Subject<PreflightBlockedEvent>();
+  private edgeCaseDetected$ = new Subject<EdgeCaseDetectedEvent>();
+  private updateStatus$ = new Subject<UpdateStatusEvent>();
 
   constructor(
     private appConfig: AppConfigService,
@@ -103,6 +123,12 @@ export class SignalrService {
     this.subOnMessagePartAdded();
     this.subOnStepCompleted();
     this.subOnTablePreview();
+    this.subOnIntentAnalyzed();
+    this.subOnClarificationNeeded();
+    this.subOnPreflightWarning();
+    this.subOnPreflightBlocked();
+    this.subOnEdgeCaseDetected();
+    this.subOnUpdateStatus();
   }
 
   private subOnReceiveMessage(): void {
@@ -136,6 +162,48 @@ export class SignalrService {
     });
   }
 
+  private subOnIntentAnalyzed(): void {
+    this.hubConnection.on(SIGNALR_EVENTS.INTENT_ANALYZED, (res: IntentAnalyzedEvent) => {
+      console.log('intentAnalyzed => ', res);
+      this.intentAnalyzed$.next(res);
+    });
+  }
+
+  private subOnClarificationNeeded(): void {
+    this.hubConnection.on(SIGNALR_EVENTS.CLARIFICATION_NEEDED, (res: ClarificationNeededEvent) => {
+      console.log('clarificationNeeded => ', res);
+      this.clarificationNeeded$.next(res);
+    });
+  }
+
+  private subOnPreflightWarning(): void {
+    this.hubConnection.on(SIGNALR_EVENTS.PREFLIGHT_WARNING, (res: PreflightWarningEvent) => {
+      console.log('preflightWarning => ', res);
+      this.preflightWarning$.next(res);
+    });
+  }
+
+  private subOnPreflightBlocked(): void {
+    this.hubConnection.on(SIGNALR_EVENTS.PREFLIGHT_BLOCKED, (res: PreflightBlockedEvent) => {
+      console.log('preflightBlocked => ', res);
+      this.preflightBlocked$.next(res);
+    });
+  }
+
+  private subOnEdgeCaseDetected(): void {
+    this.hubConnection.on(SIGNALR_EVENTS.EDGE_CASE_DETECTED, (res: EdgeCaseDetectedEvent) => {
+      console.log('edgeCaseDetected => ', res);
+      this.edgeCaseDetected$.next(res);
+    });
+  }
+
+  private subOnUpdateStatus(): void {
+    this.hubConnection.on(SIGNALR_EVENTS.UPDATE_STATUS, (res: UpdateStatusEvent) => {
+      console.log('updateStatus => ', res);
+      this.updateStatus$.next(res);
+    });
+  }
+
   onNewMessage$(): Observable<MessageRes> {
     return this.newMessage$.asObservable();
   }
@@ -154,6 +222,30 @@ export class SignalrService {
 
   onPartAdded$(): Observable<MessagePartRes> {
     return this.partAdded$.asObservable();
+  }
+
+  onIntentAnalyzed$(): Observable<IntentAnalyzedEvent> {
+    return this.intentAnalyzed$.asObservable();
+  }
+
+  onClarificationNeeded$(): Observable<ClarificationNeededEvent> {
+    return this.clarificationNeeded$.asObservable();
+  }
+
+  onPreflightWarning$(): Observable<PreflightWarningEvent> {
+    return this.preflightWarning$.asObservable();
+  }
+
+  onPreflightBlocked$(): Observable<PreflightBlockedEvent> {
+    return this.preflightBlocked$.asObservable();
+  }
+
+  onEdgeCaseDetected$(): Observable<EdgeCaseDetectedEvent> {
+    return this.edgeCaseDetected$.asObservable();
+  }
+
+  onUpdateStatus$(): Observable<UpdateStatusEvent> {
+    return this.updateStatus$.asObservable();
   }
 
   public sendMessage(chatId: string, message: string): void {

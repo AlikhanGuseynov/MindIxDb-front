@@ -1,0 +1,39 @@
+<div class="clarification-container" role="region" aria-label="Требуется уточнение">
+  <div class="clarification-header">
+    <span class="clarification-icon" aria-hidden="true">&#9888;</span>
+    <span class="clarification-title">Требуется уточнение</span>
+  </div>
+  <ul class="clarification-questions">
+    @for (question of questions; track $index) {
+      <li class="clarification-question">
+        <button
+          class="question-button"
+          type="button"
+          (click)="onQuestionClick(question)"
+          [attr.aria-label]="'Выбрать: ' + question"
+        >
+          {{ question }}
+        </button>
+      </li>
+    }
+  </ul>
+  <div class="clarification-input">
+    <input
+      type="text"
+      class="reply-input"
+      [(ngModel)]="replyText"
+      placeholder="Или напишите ответ..."
+      (keydown.enter)="onReply()"
+      aria-label="Ответ на уточняющий вопрос"
+    />
+    <button
+      class="reply-button"
+      type="button"
+      [disabled]="!replyText.trim()"
+      (click)="onReply()"
+      aria-label="Отправить ответ"
+    >
+      Ответить
+    </button>
+  </div>
+</div>

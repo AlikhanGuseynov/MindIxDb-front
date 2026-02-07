@@ -94,9 +94,20 @@
   color: #3B82F6;
 }
 
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .typing-indicator .message-bubble {
   background: white;
   padding: 16px;
+}
+
+.error-content {
+  color: #991b1b;
+  font-size: 13px;
 }
 
 .typing-dots {

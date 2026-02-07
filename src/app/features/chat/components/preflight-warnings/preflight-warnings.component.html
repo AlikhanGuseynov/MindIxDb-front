@@ -1,0 +1,16 @@
+<div
+  class="warnings-container"
+  [class.blocked]="isBlocked"
+  role="alert"
+  [attr.aria-label]="isBlocked ? 'Выполнение заблокировано' : 'Предупреждения'"
+>
+  <div class="warnings-header">
+    <span class="warnings-icon" aria-hidden="true">{{ isBlocked ? '&#10060;' : '&#9888;' }}</span>
+    <span class="warnings-title">{{ isBlocked ? 'Выполнение невозможно' : 'Предупреждения' }}</span>
+  </div>
+  <ul class="warnings-list">
+    @for (warning of warnings; track $index) {
+      <li class="warning-item">{{ warning }}</li>
+    }
+  </ul>
+</div>

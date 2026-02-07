@@ -1,0 +1,20 @@
+<div class="notes-container" role="region" aria-label="Примечания">
+  <button
+    class="notes-header"
+    type="button"
+    (click)="toggle()"
+    [attr.aria-expanded]="!collapsed()"
+    aria-controls="notes-list"
+  >
+    <span class="notes-icon" aria-hidden="true">&#8505;</span>
+    <span class="notes-title">Примечания ({{ notes.length }})</span>
+    <span class="notes-chevron" [class.collapsed]="collapsed()" aria-hidden="true">&#9660;</span>
+  </button>
+  @if (!collapsed()) {
+    <ul class="notes-list" id="notes-list">
+      @for (note of notes; track $index) {
+        <li class="note-item">{{ note }}</li>
+      }
+    </ul>
+  }
+</div>
