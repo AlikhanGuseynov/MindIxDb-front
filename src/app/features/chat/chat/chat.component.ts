@@ -34,12 +34,10 @@ import {ProjectRes} from '@api/project/models/project.res';
 import {WidgetActionParams} from '@shared/models/widget-action.params';
 import {WidgetActionRes} from '@shared/models/widget-action.res';
 import {SendToBoardDialogComponent} from '../../boards/components/send-to-board-dialog/send-to-board-dialog.component';
-import {AgentPhase} from '@shared/enums/agent-phase.enum';
 import {ClarificationPromptComponent} from '../components/clarification-prompt/clarification-prompt.component';
 import {PreflightWarningsComponent} from '../components/preflight-warnings/preflight-warnings.component';
 import {SuggestionsComponent} from '../components/suggestions/suggestions.component';
 import {EdgeCaseNotesComponent} from '../components/edge-case-notes/edge-case-notes.component';
-import {AgentPhaseIndicatorComponent} from '../components/agent-phase-indicator/agent-phase-indicator.component';
 import {
   ClarificationNeededEvent,
   EdgeCaseDetectedEvent,
@@ -64,7 +62,6 @@ import {
     PreflightWarningsComponent,
     SuggestionsComponent,
     EdgeCaseNotesComponent,
-    AgentPhaseIndicatorComponent,
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
@@ -81,7 +78,6 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   messages: WritableSignal<PaginationRes<MessageRes>> = signal(new PaginationRes<MessageRes>)
   messageStatusEnum = MessageStatusEnum;
   messagePartType = MessagePartType;
-  agentPhase = signal<AgentPhase>(AgentPhase.Idle);
   widgetActions: WidgetActionParams[] = [
     {
       icon: 'pi-th-large',
@@ -98,6 +94,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   showBoardDialog = signal(false);
   boardMessageId = signal('');
   boardResultKind = signal<'table' | 'chart'>('table');
+  actionStatus = signal('')
   private destroy$ = new Subject<void>();
   private shouldScrollToBottom = false;
   private subscribed = false;
@@ -192,10 +189,6 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
             items: prev.items.map(ms => ms.id === res.id ? res : ms)
           }));
 
-          if (res.status === MessageStatusEnum.Success || res.status === MessageStatusEnum.Failed) {
-            this.agentPhase.set(AgentPhase.Idle);
-          }
-
           setTimeout(() => this.scrollToBottom(), 10)
         })
       )
@@ -241,7 +234,6 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
                 : ms
             )
           }));
-          this.agentPhase.set(AgentPhase.Idle);
           setTimeout(() => this.scrollToBottom(), 10);
         })
       )
@@ -291,7 +283,6 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
                 : ms
             )
           }));
-          this.agentPhase.set(AgentPhase.Idle);
           setTimeout(() => this.scrollToBottom(), 10);
         })
       )
@@ -323,14 +314,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
       .pipe(
         takeUntil(this.destroy$),
         tap((res: UpdateStatusEvent) => {
-          console.log('updateStatus => ', res);
-          const phaseMap: Record<string, AgentPhase> = {
-            intent: AgentPhase.Analyzing,
-            preflight: AgentPhase.Preflight,
-            execution: AgentPhase.Executing,
-            formation: AgentPhase.Validating,
-          };
-          this.agentPhase.set(phaseMap[res.phase] ?? AgentPhase.Executing);
+          this.actionStatus.set(res.detail || res.status)
         })
       )
       .subscribe();
@@ -425,17 +409,6 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     this.showSubscriptionDialog.set(false);
   }
 
-  protected onActionClick($event: WidgetActionRes, message: MessageRes) {
-    switch ($event.action) {
-      case 'board':
-        this.sendToBoard($event);
-        break;
-      case 'schedule':
-        this.scheduleToTelegram(message);
-        break;
-    }
-  }
-
   sendToBoard($event: WidgetActionRes): void {
     if (!$event.messageId || !this.orgId) {
       return;
@@ -446,8 +419,19 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     this.showBoardDialog.set(true);
   }
 
-  onBoardSuccess(event: {boardId: string; boardName: string}): void {
+  onBoardSuccess(event: { boardId: string; boardName: string }): void {
     this.showBoardDialog.set(false);
+  }
+
+  protected onActionClick($event: WidgetActionRes, message: MessageRes) {
+    switch ($event.action) {
+      case 'board':
+        this.sendToBoard($event);
+        break;
+      case 'schedule':
+        this.scheduleToTelegram(message);
+        break;
+    }
   }
 
   private scrollToBottom(smooth: boolean = true): void {

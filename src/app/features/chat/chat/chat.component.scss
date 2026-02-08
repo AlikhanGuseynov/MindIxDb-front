@@ -53,6 +53,15 @@
   background: #eff6ff
 }
 
+.action-status-wrapper {
+  display: flex;
+  flex-direction: row;
+
+  .action-status {
+    margin-left: 15px;
+  }
+}
+
 .message-content {
   line-height: 1.4;
   word-wrap: break-word;
@@ -92,12 +101,6 @@
 
 .status-icon.delivered {
   color: #3B82F6;
-}
-
-.typing-indicator {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 .typing-indicator .message-bubble {

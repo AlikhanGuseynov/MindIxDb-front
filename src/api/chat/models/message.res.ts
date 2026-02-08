@@ -1,6 +1,5 @@
 import {MessageStatusEnum} from '@shared/enums/message-status.enum';
 import {MessagePartRes} from '@api/chat/models/message-part.res';
-import {AgentPhase} from '@shared/enums/agent-phase.enum';
 
 export interface MessageRes {
   id: string;
@@ -20,5 +19,4 @@ export interface MessageRes {
   edgeCaseNotes?: string[];
   needsClarification?: boolean;
   clarificationQuestions?: string[];
-  agentPhase?: AgentPhase;
 }

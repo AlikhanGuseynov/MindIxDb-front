@@ -2,6 +2,7 @@
   <!-- Messages Area -->
   <div class="messages-container">
     <div #messagesList class="messages-list">
+
       @for (message of messages().items; track message.id; let idx = $index) {
         <div
           *ngIf="message.question || message.answer || message.query || message.explanation || message.parts?.length || message.needsClarification"
@@ -132,14 +133,15 @@
             </div>
           }
         </div>
-
-        @if (message.status === messageStatusEnum.Answering) {
-          <div class="message-wrapper typing-indicator">
-            <app-agent-phase-indicator [phase]="agentPhase()"></app-agent-phase-indicator>
-            <div class="spinner"></div>
-          </div>
-        }
       }
+
+        <div class="message-wrapper action-status-wrapper">
+          <div class="spinner"></div>
+          <p class="action-status">
+            {{actionStatus()}}
+          </p>
+        </div>
+
     </div>
 
     <!-- Message Input -->

@@ -30,7 +30,8 @@ export interface EdgeCaseDetectedEvent {
 }
 
 export interface UpdateStatusEvent {
+  messageId: string;
   status: string;
-  phase: 'intent' | 'preflight' | 'execution' | 'formation';
-  step: string;
+  detail?: string;
+  updatedAt: string;
 }
