@@ -56,9 +56,29 @@
 .action-status-wrapper {
   display: flex;
   flex-direction: row;
+  align-items: center;
+
+  .action-status-stack {
+    position: relative;
+    margin-left: 15px;
+    min-height: 20px;
+    overflow: hidden;
+  }
 
   .action-status {
-    margin-left: 15px;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .action-status-enter {
+    animation: actionStatusIn 0.25s ease-out;
+  }
+
+  .action-status-leave {
+    position: absolute;
+    left: 0;
+    top: 0;
+    animation: actionStatusOut 0.25s ease-in;
   }
 }
 
@@ -226,6 +246,28 @@
   }
   50% {
     opacity: 1;
+  }
+}
+
+@keyframes actionStatusIn {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes actionStatusOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(12px);
   }
 }
 

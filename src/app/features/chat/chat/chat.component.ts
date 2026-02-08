@@ -94,10 +94,12 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   showBoardDialog = signal(false);
   boardMessageId = signal('');
   boardResultKind = signal<'table' | 'chart'>('table');
-  actionStatus = signal('')
+  actionStatus = signal('');
+  leavingActionStatus = signal('');
   private destroy$ = new Subject<void>();
   private shouldScrollToBottom = false;
   private subscribed = false;
+  private actionStatusTimer?: ReturnType<typeof setTimeout>;
 
   constructor(
     private chatService: ChatService,
@@ -314,7 +316,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
       .pipe(
         takeUntil(this.destroy$),
         tap((res: UpdateStatusEvent) => {
-          this.actionStatus.set(res.detail || res.status)
+          this.updateActionStatus(res.detail || res.status);
         })
       )
       .subscribe();
@@ -355,6 +357,9 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   }
 
   ngOnDestroy(): void {
+    if (this.actionStatusTimer) {
+      clearTimeout(this.actionStatusTimer);
+    }
     this.destroy$.next();
     this.destroy$.complete();
     this.signalrService.disconnect();
@@ -444,5 +449,34 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     } catch (err) {
       // scroll error ignored
     }
+  }
+
+  private updateActionStatus(nextStatus: string): void {
+    const currentStatus = this.actionStatus();
+    if (!nextStatus) {
+      this.actionStatus.set('');
+      this.leavingActionStatus.set('');
+      return;
+    }
+
+    if (!currentStatus) {
+      this.actionStatus.set(nextStatus);
+      return;
+    }
+
+    if (currentStatus === nextStatus) {
+      return;
+    }
+
+    this.leavingActionStatus.set(currentStatus);
+    this.actionStatus.set(nextStatus);
+
+    if (this.actionStatusTimer) {
+      clearTimeout(this.actionStatusTimer);
+    }
+
+    this.actionStatusTimer = setTimeout(() => {
+      this.leavingActionStatus.set('');
+    }, 260);
   }
 }
