@@ -68,6 +68,8 @@
     margin: 0;
     white-space: nowrap;
     width: calc(100vw - 220px);
+    transform: translateY(0);
+    transition: all 0.2s ease;
   }
 
   .action-status-enter {
@@ -272,24 +274,22 @@
 @keyframes actionStatusIn {
   from {
     opacity: 0;
-    transform: translateX(12px);
+    transform: translateY(12px) scale(0.95);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes actionStatusOut {
   from {
     opacity: 1;
-    transform: translateX(0);
-    scale: 1;
+    transform: translateY(0) scale(1);
   }
   to {
     opacity: 0;
-    transform: translateX(2px);
-    scale: 0.5;
+    transform: translateY(-12px) scale(0.95);
   }
 }
 
