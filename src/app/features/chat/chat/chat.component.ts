@@ -190,7 +190,9 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
             ...prev,
             items: prev.items.map(ms => ms.id === res.id ? res : ms)
           }));
-
+          if (res.status === MessageStatusEnum.Success) {
+            this.updateActionStatus('');
+          }
           setTimeout(() => this.scrollToBottom(), 10)
         })
       )

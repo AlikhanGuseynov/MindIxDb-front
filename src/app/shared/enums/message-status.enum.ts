@@ -1,6 +1,6 @@
 export enum MessageStatusEnum {
-  Pending = 'Pending',     // Создано, ещё нет ответа
-  Answering = 'Answering',   // Отправлено в AI
-  Success = 'Success',     // Успешно получен ответ
-  Failed = 'Failed'       // Ошибка при генерации
+  Pending = 0,     // Создано, ещё нет ответа
+  Answering = 1,   // Отправлено в AI
+  Success = 2,     // Успешно получен ответ
+  Failed = 3       // Ошибка при генерации
 }
