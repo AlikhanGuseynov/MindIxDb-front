@@ -128,6 +128,13 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     this.initConnection();
     this.checkConnection();
     this.getMessages();
+
+    const statuses = ['Typing', 'Apple.', 'Banana..'];
+    let statusIndex = 0;
+    setInterval(() => {
+      this.updateActionStatus(statuses[statusIndex]);
+      statusIndex = (statusIndex + 1) % statuses.length;
+    }, 1500);
   }
 
   ngOnInit(): void {

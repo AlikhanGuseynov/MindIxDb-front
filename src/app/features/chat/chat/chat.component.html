@@ -24,8 +24,8 @@
           @if (message.needsClarification && message.clarificationQuestions?.length) {
             <div class="mt-3">
               <app-clarification-prompt
-                [questions]="message.clarificationQuestions!"
                 (reply)="onClarificationReply($event, message)"
+                [questions]="message.clarificationQuestions!"
               ></app-clarification-prompt>
             </div>
           }
@@ -43,8 +43,8 @@
           @if (message.warnings?.length && message.status === messageStatusEnum.Failed) {
             <div class="mt-3">
               <app-preflight-warnings
-                [warnings]="message.warnings!"
                 [isBlocked]="true"
+                [warnings]="message.warnings!"
               ></app-preflight-warnings>
             </div>
           }
@@ -67,12 +67,12 @@
               @case (messagePartType.Table) {
                 <div class="mt-3 message-bubble message-bubble-table w-100">
                   <app-chat-table
+                    (onActionClick)="onActionClick($event, message)"
+                    [actions]="widgetActions"
                     [data]="item.payloadJson"
                     [messageId]="item.messageId"
                     [orgId]="orgId"
                     [projectId]="projectId"
-                    [actions]="widgetActions"
-                    (onActionClick)="onActionClick($event, message)"
                     style="width: 100%;"
                   ></app-chat-table>
                   <div class="message-meta">
@@ -87,12 +87,12 @@
               @case (messagePartType.Chart) {
                 <div class="mt-3 message-bubble message-bubble-table w-100">
                   <app-chat-chart
+                    (onActionClick)="onActionClick($event, message)"
+                    [actions]="widgetActions"
                     [data]="item.payloadJson"
                     [messageId]="item.messageId"
                     [orgId]="orgId"
                     [projectId]="projectId"
-                    [actions]="widgetActions"
-                    (onActionClick)="onActionClick($event, message)"
                     style="width: 500px;"
                   ></app-chat-chart>
                   <div class="message-meta">
@@ -127,31 +127,38 @@
           @if (message.suggestions?.length && message.status === messageStatusEnum.Success) {
             <div class="mt-3">
               <app-suggestions
-                [suggestions]="message.suggestions!"
                 (suggestionClicked)="onSuggestionClick($event)"
+                [suggestions]="message.suggestions!"
               ></app-suggestions>
             </div>
           }
         </div>
       }
 
-        @if (actionStatus() || leavingActionStatus()) {
-          <div class="message-wrapper action-status-wrapper">
-            <div class="spinner"></div>
-            <div class="action-status-stack">
-              @if (leavingActionStatus()) {
-                <p class="action-status action-status-leave">
-                  {{ leavingActionStatus() }}
-                </p>
-              }
-              @if (actionStatus()) {
-                <p class="action-status action-status-enter">
-                  {{ actionStatus() }}
-                </p>
-              }
+      @if (actionStatus() || leavingActionStatus()) {
+        <div class="message-wrapper action-status-wrapper">
+          <div class="loading-wrapper">
+            <div class="loading">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
             </div>
           </div>
-        }
+          <div class="action-status-stack">
+            @if (leavingActionStatus()) {
+              <p class="action-status action-status-leave">
+                {{ leavingActionStatus() }}
+              </p>
+            }
+            @if (actionStatus()) {
+              <p class="action-status action-status-enter">
+                {{ actionStatus() }}
+              </p>
+            }
+          </div>
+        </div>
+      }
 
     </div>
 
@@ -193,11 +200,11 @@
 
 @if (showBoardDialog() && orgId) {
   <app-send-to-board-dialog
-    [visible]="showBoardDialog()"
-    [messageId]="boardMessageId()"
-    [resultKind]="boardResultKind()"
-    [orgId]="orgId"
     (onClose)="showBoardDialog.set(false)"
-    (onSuccess)="onBoardSuccess($event)">
+    (onSuccess)="onBoardSuccess($event)"
+    [messageId]="boardMessageId()"
+    [orgId]="orgId"
+    [resultKind]="boardResultKind()"
+    [visible]="showBoardDialog()">
   </app-send-to-board-dialog>
 }
