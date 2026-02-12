@@ -3,4 +3,5 @@ export enum MessagePartType {
   Table = 'Table',
   Chart = 'Chart',
   Error = 'Error',
+  Suggestions = 'Suggestions',
 }

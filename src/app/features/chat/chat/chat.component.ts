@@ -12,7 +12,7 @@ import {
 import {Subject, take, takeUntil, tap} from 'rxjs';
 import {FormsModule} from '@angular/forms';
 import {SignalrService} from '@shared/service/signalr.service';
-import {DatePipe, NgForOf, NgIf} from '@angular/common';
+import {DatePipe, JsonPipe, NgForOf, NgIf} from '@angular/common';
 import {ActivatedRoute} from '@angular/router';
 import {ChatService} from '@api/chat/chat.service';
 import {PaginationParams} from '@shared/models/pagination.params';
@@ -62,6 +62,7 @@ import {
     PreflightWarningsComponent,
     SuggestionsComponent,
     EdgeCaseNotesComponent,
+    JsonPipe,
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',

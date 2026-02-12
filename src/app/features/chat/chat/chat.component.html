@@ -111,6 +111,12 @@
                   </div>
                 </div>
               }
+              @case (messagePartType.Suggestions) {
+                <app-suggestions
+                  (suggestionClicked)="onSuggestionClick($event)"
+                  [suggestions]="item.payloadJson.suggestions!"
+                ></app-suggestions>
+              }
             }
           </ng-container>
 

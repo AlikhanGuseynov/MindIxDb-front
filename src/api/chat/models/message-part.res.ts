@@ -24,6 +24,10 @@ export type MessagePartRes =
   | (MessagePartBase & {
   type: MessagePartType.Error;
   payloadJson: MessagePartResTablePayload;
+})
+  | (MessagePartBase & {
+  type: MessagePartType.Suggestions;
+  payloadJson: MessagePartResSuggestionsPayload;
 });
 
 export interface MessagePartResChartPayload {
@@ -47,6 +51,11 @@ export interface MessagePartResChartPayload {
 
 interface MessagePartResTextPayload {
   text: string;
+}
+
+interface MessagePartResSuggestionsPayload {
+  stepId: 'suggestions';
+  suggestions: string[];
 }
 
 export interface MessagePartResTablePayload {
