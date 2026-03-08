@@ -24,6 +24,7 @@
     "@tailwindcss/postcss": "^4.1.4",
     "animate.css": "^4.1.1",
     "drawflow": "^0.0.60",
+    "echarts": "^6.0.0",
     "gridstack": "^12.4.2",
     "ngx-echarts": "^21.0.0",
     "ngx-editor": "^19.0.0-beta.1",

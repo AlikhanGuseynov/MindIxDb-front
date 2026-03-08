@@ -3,6 +3,7 @@ import {BoardWidgetRes} from '@api/board-widgets/models/board-widget.res';
 import {CommonModule} from '@angular/common';
 import {NgxEchartsModule} from 'ngx-echarts';
 import {EChartsOption} from 'echarts';
+import {MessagePartResChartPayload, MessagePartResTablePayload} from '@api/chat/models/message-part.res';
 
 @Component({
   selector: 'app-chart-result-widget',
@@ -14,6 +15,7 @@ import {EChartsOption} from 'echarts';
 export class ChartResultWidgetComponent {
   widget = input.required<BoardWidgetRes>();
   editMode = input<boolean>(false);
+  tableData = input<MessagePartResChartPayload | MessagePartResTablePayload | undefined>(undefined);
 
   chartOptions = computed<EChartsOption | null>(() => {
     // Placeholder: parse widget data and create chart options
