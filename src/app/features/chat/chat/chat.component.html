@@ -4,7 +4,7 @@
     <div #messagesList class="messages-list">
       @for (message of messages().items; track message.id; let idx = $index) {
         <div
-          *ngIf="message.question || message.answer || message.query || message.explanation"
+          *ngIf="message.question || message.answer || message.query || message.explanation || (message.parts?.length || 0) > 0"
           [class.own-message]="!!message.question"
           class="message-wrapper"
         >

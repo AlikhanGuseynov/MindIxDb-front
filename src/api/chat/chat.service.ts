@@ -11,6 +11,7 @@ import {PaginationRes} from '@shared/models/pagination.res';
 import {ChatByIdRes} from '@api/chat/models/chat-by-id.res';
 import {ChatRes} from '@api/chat/models/chat.res';
 import {UserChatListItemRes} from '@api/chat/models/user-chat-list-item.res';
+import {safeParsePayloadJson} from '@api/chat/utils/safe-payload-json.util';
 
 @Injectable({
   providedIn: 'root'
@@ -38,7 +39,7 @@ export class ChatService {
           console.log(res)
           res.items = res.items.map((message: MessageRes) => {
             message.parts = message.parts?.map(a => {
-              a.payloadJson = JSON.parse(a.payloadJson as unknown as string || '{}');
+              a.payloadJson = safeParsePayloadJson(a.payloadJson) as never;
               return a;
             })
             return message;

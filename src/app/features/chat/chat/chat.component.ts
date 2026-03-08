@@ -34,6 +34,7 @@ import {ProjectRes} from '@api/project/models/project.res';
 import {WidgetActionParams} from '@shared/models/widget-action.params';
 import {WidgetActionRes} from '@shared/models/widget-action.res';
 import {SendToBoardDialogComponent} from '../../boards/components/send-to-board-dialog/send-to-board-dialog.component';
+import {safeParsePayloadJson} from '@api/chat/utils/safe-payload-json.util';
 
 
 @Component({
@@ -138,7 +139,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
       .pipe(
         tap((res: MessageRes) => {
           console.log('onNewMessage$ => ', res)
-          res.parts?.map(i => i.payloadJson = JSON.parse(i.payloadJson as unknown as string))
+          this.normalizeMessageParts(res);
           this.messages.update((prev: PaginationRes<MessageRes>) => {
             let data = JSON.parse(JSON.stringify(prev));
             data.items.push(res);
@@ -161,7 +162,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
           if (res.errorMessage) {
             this.notificationService.showError(res.errorMessage)
           }
-          res.parts?.map(i => i.payloadJson = JSON.parse(i.payloadJson as unknown as string))
+          this.normalizeMessageParts(res);
           this.messages.update(prev => ({
             ...prev,
             items: prev.items.map(ms => ms.id === res.id ? res : ms)
@@ -182,13 +183,21 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
           if (res.type === MessagePartType.Error) {
             this.notificationService.showError(res.payloadJson as unknown as string)
           }
+
+          res.payloadJson = safeParsePayloadJson(res.payloadJson) as never;
+
           this.messages.update(prev => ({
             ...prev,
             items: prev.items.map(ms => {
-              if (ms.id === res.id) {
-                res.payloadJson = JSON.parse(res.payloadJson as unknown as string);
+              const isParentByMessageId = ms.id === res.messageId;
+              const isParentByLegacyId = ms.id === res.id;
+
+              if (isParentByMessageId || isParentByLegacyId) {
                 console.log('payloadJson => ', res.payloadJson)
-                ms.parts?.push(res)
+                if (!ms.parts) {
+                  ms.parts = [];
+                }
+                ms.parts.push(res)
               }
               return ms;
             })
@@ -256,6 +265,13 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
 
   getAiAnswer(aiAnswer: string) {
     return JSON.parse(aiAnswer ? aiAnswer : '{}');
+  }
+
+  private normalizeMessageParts(message: MessageRes): void {
+    message.parts = message.parts?.map(part => ({
+      ...part,
+      payloadJson: safeParsePayloadJson(part.payloadJson) as never,
+    }));
   }
 
   scheduleToTelegram(message: MessageRes): void {
