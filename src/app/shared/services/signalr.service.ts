@@ -14,6 +14,7 @@ const SIGNALR_EVENTS = {
   // Server -> Client events
   NEW_MESSAGE: 'newMessage',
   UPDATE_MESSAGE: 'updateMessage',
+  STEP_UPDATED: 'stepUpdated',
   STEP_COMPLETED: 'stepCompleted',
   TABLE_PREVIEW: 'tablePreview',
   PART_ADDED: 'messagePartAdded',
@@ -23,6 +24,44 @@ const SIGNALR_EVENTS = {
   SEND_MESSAGE: 'SendMessage',
   LEAVE_CHAT_GROUP: 'LeaveChatGroup'
 } as const;
+
+export interface MessageStepCompletedEvent {
+  messageId: string;
+  stepId?: string;
+  order?: number;
+  type?: string;
+  title?: string;
+  description?: string;
+  status?: string;
+  startedAt?: string | null;
+  completedAt?: string | null;
+  step?: {
+    id?: string;
+    order?: number;
+    type?: string;
+    title?: string;
+    description?: string;
+    status?: string;
+    startedAt?: string | null;
+    completedAt?: string | null;
+  };
+}
+
+export interface MessageStepUpdatedEvent {
+  messageId: string;
+  step: {
+    id?: string;
+    order?: number;
+    type?: string;
+    title?: string;
+    description?: string;
+    status?: string;
+    startedAt?: string | null;
+    completedAt?: string | null;
+    detail?: string | null;
+    error?: string | null;
+  };
+}
 
 
 @Injectable({
@@ -34,7 +73,8 @@ export class SignalrService {
   private connected = new BehaviorSubject<boolean>(false);
   private newMessage$ = new Subject<MessageRes>();
   private updateMessage$ = new Subject<MessageRes>();
-  private stepCompleted$ = new Subject<MessageRes>();
+  private stepUpdated$ = new Subject<MessageStepUpdatedEvent>();
+  private stepCompleted$ = new Subject<MessageStepCompletedEvent>();
   private tablePreview$ = new Subject<MessageRes>();
   private partAdded$ = new Subject<MessagePartRes>();
 
@@ -101,6 +141,7 @@ export class SignalrService {
     this.subOnReceiveMessage();
     this.subOnUpdateMessage();
     this.subOnMessagePartAdded();
+    this.subOnStepUpdated();
     this.subOnStepCompleted();
     this.subOnTablePreview();
   }
@@ -117,8 +158,15 @@ export class SignalrService {
     });
   }
 
+  private subOnStepUpdated(): void {
+    this.hubConnection.on(SIGNALR_EVENTS.STEP_UPDATED, (res: MessageStepUpdatedEvent) => {
+      console.log('stepUpdated => ', res);
+      this.stepUpdated$.next(res);
+    });
+  }
+
   private subOnStepCompleted(): void {
-    this.hubConnection.on(SIGNALR_EVENTS.STEP_COMPLETED, (res: MessageRes) => {
+    this.hubConnection.on(SIGNALR_EVENTS.STEP_COMPLETED, (res: MessageStepCompletedEvent) => {
       console.log('stepCompleted => ', res);
       this.stepCompleted$.next(res);
     });
@@ -144,8 +192,12 @@ export class SignalrService {
     return this.updateMessage$.asObservable();
   }
 
-  onStepCompleted$(): Observable<MessageRes> {
+  onStepCompleted$(): Observable<MessageStepCompletedEvent> {
     return this.stepCompleted$.asObservable();
+  }
+
+  onStepUpdated$(): Observable<MessageStepUpdatedEvent> {
+    return this.stepUpdated$.asObservable();
   }
 
   onTablePreview$(): Observable<MessageRes> {

@@ -34,6 +34,38 @@ import {ProjectRes} from '@api/project/models/project.res';
 import {WidgetActionParams} from '@shared/models/widget-action.params';
 import {WidgetActionRes} from '@shared/models/widget-action.res';
 import {SendToBoardDialogComponent} from '../../boards/components/send-to-board-dialog/send-to-board-dialog.component';
+import {MessageStepCompletedEvent, MessageStepUpdatedEvent} from '@shared/service/signalr.service';
+
+type ExecutionStepVisualStatus = 'pending' | 'running' | 'success' | 'failed';
+
+interface ExecutionStepView {
+  stepId: string;
+  order: number;
+  type: string;
+  label: string;
+  status: ExecutionStepVisualStatus;
+  description?: string;
+  completedAt?: string;
+  synthetic?: boolean;
+}
+
+interface ExecutionStateView {
+  hasActivity: boolean;
+  title: string;
+  detail: string;
+  progress: number;
+  completedCount: number;
+  totalCount: number;
+  steps: ExecutionStepView[];
+}
+
+interface AiObservation {
+  Version?: string;
+  Summary?: string;
+  Metadata?: Record<string, unknown>;
+  LastObservationId?: string | null;
+  Type?: string;
+}
 
 
 @Component({
@@ -79,8 +111,10 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   showBoardDialog = signal(false);
   boardMessageId = signal('');
   boardResultKind = signal<'table' | 'chart'>('table');
+  private executionStepsByMessage = signal<Record<string, ExecutionStepView[]>>({});
   private subscription = new Subscription();
   private shouldScrollToBottom = false;
+  private realtimeSubscriptionsBound = false;
 
   constructor(
     private chatService: ChatService,
@@ -120,86 +154,128 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
 
 
   checkConnection() {
-    this.signalrService.isConnected$()
-      .pipe(
-        tap((isConnected: boolean) => {
-          if (isConnected) {
-            this.subOnNewMessage()
-            this.subOnUpdateMessage()
-            this.subOnPartAdded()
-          }
-        })
-      )
-      .subscribe()
+    this.subscription.add(
+      this.signalrService.isConnected$()
+        .pipe(
+          tap((isConnected: boolean) => {
+            if (isConnected && !this.realtimeSubscriptionsBound) {
+              this.realtimeSubscriptionsBound = true;
+              this.subOnNewMessage();
+              this.subOnUpdateMessage();
+              this.subOnPartAdded();
+              this.subOnStepUpdated();
+              this.subOnStepCompleted();
+            }
+          })
+        )
+        .subscribe()
+    );
   }
 
   subOnNewMessage(): void {
-    this.signalrService.onNewMessage$()
-      .pipe(
-        tap((res: MessageRes) => {
-          console.log('onNewMessage$ => ', res)
-          res.parts?.map(i => i.payloadJson = JSON.parse(i.payloadJson as unknown as string))
-          this.messages.update((prev: PaginationRes<MessageRes>) => {
-            let data = JSON.parse(JSON.stringify(prev));
-            data.items.push(res);
-            data.total++;
-            return data;
+    this.subscription.add(
+      this.signalrService.onNewMessage$()
+        .pipe(
+          tap((res: MessageRes) => {
+            console.log('onNewMessage$ => ', res);
+            this.ensureExecutionState(res.id);
+            this.messages.update((prev: PaginationRes<MessageRes>) => {
+              const data = JSON.parse(JSON.stringify(prev));
+              data.items.push(res);
+              data.total++;
+              return data;
+            });
+            setTimeout(() => {
+              this.scrollToBottom();
+            }, 10);
           })
-          setTimeout(() => {
-            this.scrollToBottom();
-          }, 10)
-        })
-      )
-      .subscribe()
+        )
+        .subscribe()
+    );
   }
 
   subOnUpdateMessage() {
-    this.signalrService.onUpdateMessage$()
-      .pipe(
-        tap((res: MessageRes) => {
-          console.log('onUpdateMessage$ => ', res)
-          if (res.errorMessage) {
-            this.notificationService.showError(res.errorMessage)
-          }
-          res.parts?.map(i => i.payloadJson = JSON.parse(i.payloadJson as unknown as string))
-          this.messages.update(prev => ({
-            ...prev,
-            items: prev.items.map(ms => ms.id === res.id ? res : ms)
-          }));
-          setTimeout(() => {
-            this.scrollToBottom();
-          }, 10)
-        })
-      )
-      .subscribe()
+    this.subscription.add(
+      this.signalrService.onUpdateMessage$()
+        .pipe(
+          tap((res: MessageRes) => {
+            console.log('onUpdateMessage$ => ', res);
+            this.ensureExecutionState(res.id);
+            if (res.errorMessage) {
+              this.notificationService.showError(res.errorMessage);
+            }
+            this.messages.update(prev => ({
+              ...prev,
+              items: prev.items.map(ms => ms.id === res.id ? res : ms)
+            }));
+            setTimeout(() => {
+              this.scrollToBottom();
+            }, 10);
+          })
+        )
+        .subscribe()
+    );
   }
 
   subOnPartAdded() {
-    this.signalrService.onPartAdded$()
-      .pipe(
-        tap((res: MessagePartRes) => {
-          console.log('onUpdateMessage$ => ', res)
-          if (res.type === MessagePartType.Error) {
-            this.notificationService.showError(res.payloadJson as unknown as string)
-          }
-          this.messages.update(prev => ({
-            ...prev,
-            items: prev.items.map(ms => {
-              if (ms.id === res.id) {
-                res.payloadJson = JSON.parse(res.payloadJson as unknown as string);
-                console.log('payloadJson => ', res.payloadJson)
-                ms.parts?.push(res)
-              }
-              return ms;
-            })
-          }));
+    this.subscription.add(
+      this.signalrService.onPartAdded$()
+        .pipe(
+          tap((res: MessagePartRes) => {
+            console.log('onUpdateMessage$ => ', res);
+            if (res.type === MessagePartType.Error) {
+              this.notificationService.showError(res.payloadJson as unknown as string);
+            }
+            this.messages.update(prev => ({
+              ...prev,
+              items: prev.items.map(ms => {
+                if (ms.id === res.id) {
+                  res.payloadJson = JSON.parse(res.payloadJson as unknown as string);
+                  console.log('payloadJson => ', res.payloadJson);
+                  ms.parts ??= [];
+                  ms.parts.push(res);
+                }
+                return ms;
+              })
+            }));
 
-          setTimeout(() => {
-            this.scrollToBottom();
-          }, 10)
-        })
-      )
-      .subscribe()
+            setTimeout(() => {
+              this.scrollToBottom();
+            }, 10);
+          })
+        )
+        .subscribe()
+    );
+  }
+
+  subOnStepUpdated() {
+    this.subscription.add(
+      this.signalrService.onStepUpdated$()
+        .pipe(
+          tap((res: MessageStepUpdatedEvent) => {
+            this.upsertExecutionStep(res);
+            setTimeout(() => {
+              this.scrollToBottom();
+            }, 10);
+          })
+        )
+        .subscribe()
+    );
+  }
+
+  subOnStepCompleted() {
+    this.subscription.add(
+      this.signalrService.onStepCompleted$()
+        .pipe(
+          tap((res: MessageStepCompletedEvent) => {
+            this.upsertExecutionStep(res);
+            setTimeout(() => {
+              this.scrollToBottom();
+            }, 10);
+          })
+        )
+        .subscribe()
+    );
   }
 
   getMessages() {
@@ -258,6 +334,96 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     return JSON.parse(aiAnswer ? aiAnswer : '{}');
   }
 
+  hasVisibleBody(message: MessageRes): boolean {
+    return !!(
+      message.question ||
+      message.answer ||
+      message.query ||
+      message.explanation ||
+      message.parts?.length ||
+      this.getExecutionState(message).hasActivity
+    );
+  }
+
+  getExecutionState(message: MessageRes): ExecutionStateView {
+    const steps = [...(this.executionStepsByMessage()[message.id] ?? [])].sort((a, b) => a.order - b.order);
+    const planBlueprint = this.getPlannedSteps(message, steps);
+    const normalizedSteps = steps.map(step => {
+      const blueprintStep = planBlueprint.find(item => item.order === step.order)
+        ?? planBlueprint.find(item => item.type === step.type);
+
+      if (!blueprintStep) {
+        return step;
+      }
+
+      return {
+        ...step,
+        label: step.label || blueprintStep.label,
+      };
+    });
+    const isRunning = message.status === MessageStatusEnum.Answering;
+    const isFailed = message.status === MessageStatusEnum.Failed;
+    const completedCount = normalizedSteps.filter(step => step.status === 'success').length;
+    const pendingSteps = planBlueprint
+      .filter(planStep => !normalizedSteps.some(existingStep => existingStep.order === planStep.order))
+      .map((planStep, index) => ({
+        stepId: `__pending__${planStep.type}__${index}`,
+        order: planStep.order,
+        type: planStep.type,
+        label: planStep.label,
+        status: 'pending' as const,
+        synthetic: true,
+      }));
+    const baseTotal = Math.max(normalizedSteps.length + pendingSteps.length, normalizedSteps.length);
+    const totalCount = isRunning ? Math.max(baseTotal + 1, 1) : Math.max(baseTotal, completedCount);
+    const detail = isRunning
+      ? `${completedCount} из ${totalCount} шагов завершено`
+      : isFailed
+        ? `Завершено ${completedCount} из ${Math.max(totalCount, 1)} шагов`
+        : baseTotal
+          ? `${completedCount} шаг${this.getStepPluralSuffix(completedCount)} выполнено`
+          : '';
+
+    const progress = totalCount > 0
+      ? Math.max((completedCount / totalCount) * 100, isRunning ? 14 : 0)
+      : 0;
+
+    const hasActualRunningStep = normalizedSteps.some(step => step.status === 'running');
+    const pendingStepsWithRunningState = pendingSteps.map((step, index) => ({
+      ...step,
+      status: isRunning && !hasActualRunningStep && index === 0 ? 'running' as const : step.status,
+    }));
+
+    const shouldShowSyntheticRunningStep = isRunning && !hasActualRunningStep && pendingStepsWithRunningState.length === 0;
+
+    const visibleSteps = [
+      ...normalizedSteps,
+      ...(shouldShowSyntheticRunningStep
+        ? [{
+          stepId: '__running__',
+          order: this.getCurrentRunningOrder(normalizedSteps, pendingStepsWithRunningState),
+          type: 'Running',
+          label: this.getCurrentRunningLabel(normalizedSteps, pendingStepsWithRunningState),
+          status: 'running' as const,
+          synthetic: true,
+        }]
+        : []),
+      ...pendingStepsWithRunningState,
+    ].sort((a, b) => a.order - b.order);
+
+    const hasActivity = isRunning || normalizedSteps.length > 0;
+
+    return {
+      hasActivity,
+      title: isRunning ? 'План выполнения' : isFailed ? 'Выполнение остановлено' : 'План выполнен',
+      detail,
+      progress: Math.min(progress, 100),
+      completedCount,
+      totalCount,
+      steps: visibleSteps,
+    };
+  }
+
   scheduleToTelegram(message: MessageRes): void {
     if (!this.projectId) {
       return;
@@ -310,5 +476,243 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     } catch (err) {
       // console.error('Error scrolling to bottom:', err);
     }
+  }
+
+  private ensureExecutionState(messageId: string): void {
+    this.executionStepsByMessage.update(prev => {
+      if (prev[messageId]) {
+        return prev;
+      }
+      return {
+        ...prev,
+        [messageId]: [],
+      };
+    });
+  }
+
+  private upsertExecutionStep(event: MessageStepCompletedEvent | MessageStepUpdatedEvent): void {
+    const normalizedStep = this.normalizeStepEvent(event);
+    if (!normalizedStep) {
+      return;
+    }
+
+    this.executionStepsByMessage.update(prev => {
+      const currentSteps = [...(prev[event.messageId] ?? [])];
+      const stepIndex = currentSteps.findIndex(step => step.stepId === normalizedStep.stepId);
+      const nextStep: ExecutionStepView = {
+        stepId: normalizedStep.stepId,
+        order: normalizedStep.order,
+        type: normalizedStep.type,
+        label: normalizedStep.title || this.getStepLabel(normalizedStep.type),
+        description: normalizedStep.description,
+        status: normalizedStep.status === 'Success' ? 'success' : normalizedStep.status === 'Running' ? 'running' : normalizedStep.status === 'Pending' ? 'pending' : 'failed',
+        completedAt: normalizedStep.completedAt ?? (normalizedStep.status === 'Success' ? new Date().toISOString() : undefined),
+      };
+
+      if (stepIndex >= 0) {
+        currentSteps[stepIndex] = {
+          ...currentSteps[stepIndex],
+          ...nextStep,
+        };
+      } else {
+        currentSteps.push(nextStep);
+      }
+
+      return {
+        ...prev,
+        [event.messageId]: currentSteps.sort((a, b) => a.order - b.order),
+      };
+    });
+  }
+
+  private getStepOrder(stepId: string | undefined, fallbackOrder: number): number {
+    if (!stepId) {
+      return fallbackOrder + 1;
+    }
+
+    const match = stepId.match(/\d+/);
+    return match ? Number(match[0]) : fallbackOrder + 1;
+  }
+
+  private normalizeStepEvent(event: MessageStepCompletedEvent | MessageStepUpdatedEvent): {
+    stepId: string;
+    order: number;
+    type: string;
+    title?: string;
+    description?: string;
+    status: string;
+    completedAt?: string | null;
+  } | null {
+    const payload = 'step' in event ? event.step : undefined;
+    const stepId = payload?.id ?? ('stepId' in event ? event.stepId : undefined);
+    const type = payload?.type ?? ('type' in event ? event.type : undefined) ?? 'UnknownStep';
+    const status = payload?.status ?? ('status' in event ? event.status : undefined) ?? 'Success';
+
+    if (!stepId && payload?.order == null && !type) {
+      return null;
+    }
+
+    return {
+      stepId: stepId ?? `${event.messageId}-${payload?.order ?? 'step'}`,
+      order: payload?.order ?? ('order' in event ? event.order : undefined) ?? this.getStepOrder(stepId, 0),
+      type,
+      title: payload?.title ?? ('title' in event ? event.title : undefined),
+      description: payload?.description ?? ('description' in event ? event.description : undefined),
+      status,
+      completedAt: payload?.completedAt ?? ('completedAt' in event ? event.completedAt : undefined) ?? null,
+    };
+  }
+
+  private getStepLabel(type: string): string {
+    const typeMap: Record<string, string> = {
+      ExecuteSql: 'SQL-запрос',
+      Answer: 'Формирование ответа',
+      AnalyzeQuestion: 'Анализ запроса',
+      GenerateSql: 'Подготовка SQL',
+      ValidateSql: 'Проверка запроса',
+      BuildChart: 'Построение графика',
+      BuildTable: 'Подготовка таблицы',
+    };
+
+    if (typeMap[type]) {
+      return typeMap[type];
+    }
+
+    return type
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/_/g, ' ')
+      .trim();
+  }
+
+  private getCurrentRunningLabel(steps: ExecutionStepView[], pendingSteps: ExecutionStepView[]): string {
+    if (!steps.length && pendingSteps.length) {
+      return pendingSteps[0].label;
+    }
+
+    if (!steps.length) {
+      return 'Анализ запроса';
+    }
+
+    const nextPending = pendingSteps[0];
+    if (nextPending) {
+      return nextPending.label;
+    }
+
+    const lastStep = steps[steps.length - 1];
+    if (lastStep.type === 'ExecuteSql') {
+      return 'Формирование ответа';
+    }
+
+    return 'Следующий шаг';
+  }
+
+  private getCurrentRunningOrder(steps: ExecutionStepView[], pendingSteps: ExecutionStepView[]): number {
+    const nextPending = pendingSteps[0];
+    if (nextPending) {
+      return nextPending.order - 0.5;
+    }
+
+    if (steps.length) {
+      return steps[steps.length - 1].order + 1;
+    }
+
+    return 1;
+  }
+
+  private getPlannedSteps(message: MessageRes, steps: ExecutionStepView[]): Array<{order: number; type: string; label: string}> {
+    const observations = this.getAiObservations(message.aiAnswer);
+    if (observations.length) {
+      return observations.map((observation, index) => ({
+        order: index + 1,
+        type: this.getObservationType(observation, index),
+        label: this.getObservationLabel(observation, index),
+      }));
+    }
+
+    const hasSqlStep = steps.some(step => step.type === 'ExecuteSql');
+    const hasAnswerStep = steps.some(step => step.type === 'Answer');
+    const hasChartStep = steps.some(step => step.type === 'BuildChart');
+    const hasTableStep = steps.some(step => step.type === 'BuildTable');
+
+    if (hasSqlStep || hasAnswerStep) {
+      return [
+        {order: 1, type: 'ExecuteSql', label: this.getStepLabel('ExecuteSql')},
+        {order: 2, type: 'BuildTable', label: this.getStepLabel(hasChartStep ? 'BuildChart' : hasTableStep ? 'BuildTable' : 'BuildTable')},
+        {order: 3, type: 'Answer', label: this.getStepLabel('Answer')},
+      ];
+    }
+
+    return [
+      {order: 1, type: 'AnalyzeQuestion', label: this.getStepLabel('AnalyzeQuestion')},
+      {order: 2, type: 'GenerateSql', label: this.getStepLabel('GenerateSql')},
+      {order: 3, type: 'ExecuteSql', label: this.getStepLabel('ExecuteSql')},
+      {order: 4, type: 'Answer', label: this.getStepLabel('Answer')},
+    ];
+  }
+
+  private getAiObservations(aiAnswer?: string | null): AiObservation[] {
+    if (!aiAnswer) {
+      return [];
+    }
+
+    try {
+      const parsed = JSON.parse(aiAnswer);
+      if (!Array.isArray(parsed)) {
+        return [];
+      }
+
+      return parsed.filter((item): item is AiObservation => !!item && typeof item === 'object');
+    } catch {
+      return [];
+    }
+  }
+
+  private getObservationType(observation: AiObservation, index: number): string {
+    const metadataType = observation.Metadata?.['type'];
+    if (typeof metadataType === 'string' && metadataType.trim()) {
+      return metadataType.trim();
+    }
+
+    if (typeof observation.Type === 'string' && observation.Type.trim()) {
+      return observation.Type.trim();
+    }
+
+    return `Observation${index + 1}`;
+  }
+
+  private getObservationLabel(observation: AiObservation, index: number): string {
+    const metadataTitle = observation.Metadata?.['title'];
+    if (typeof metadataTitle === 'string' && metadataTitle.trim()) {
+      return metadataTitle.trim();
+    }
+
+    if (typeof observation.Summary === 'string' && observation.Summary.trim()) {
+      return this.truncateStepLabel(observation.Summary.trim());
+    }
+
+    return `Шаг ${index + 1}`;
+  }
+
+  private truncateStepLabel(label: string, maxLength: number = 72): string {
+    if (label.length <= maxLength) {
+      return label;
+    }
+
+    return `${label.slice(0, maxLength).trimEnd()}…`;
+  }
+
+  private getStepPluralSuffix(value: number): string {
+    const mod10 = value % 10;
+    const mod100 = value % 100;
+
+    if (mod10 === 1 && mod100 !== 11) {
+      return '';
+    }
+
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+      return 'а';
+    }
+
+    return 'ов';
   }
 }
