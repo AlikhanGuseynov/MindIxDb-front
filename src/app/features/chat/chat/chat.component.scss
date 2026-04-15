@@ -262,6 +262,19 @@
   padding: 16px;
 }
 
+.typing-indicator {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  color: var(--chat-text-muted);
+}
+
+.typing-indicator__text {
+  font-size: 16px;
+  line-height: 1.4;
+  animation: typingTextPulse 1.4s ease-in-out infinite;
+}
+
 .typing-dots {
   display: flex;
   gap: 4px;
@@ -386,6 +399,15 @@
   }
   50% {
     transform: scale(1.12);
+  }
+}
+
+@keyframes typingTextPulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
   }
 }
 

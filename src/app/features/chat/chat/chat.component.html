@@ -3,7 +3,6 @@
   <div class="messages-container">
     <div #messagesList class="messages-list">
       @for (message of messages().items; track message.id; let idx = $index) {
-        @let execution = getExecutionState(message);
         <div
           *ngIf="hasVisibleBody(message)"
           [class.own-message]="!!message.question"
@@ -22,38 +21,6 @@
                 </span>
             </div>
           </div>
-
-          @if (execution.hasActivity && !message.question) {
-            <div class="execution-card">
-              <div class="execution-card__header">
-                <div>
-                  <div class="execution-card__eyebrow">{{ execution.title }}</div>
-                  <div class="execution-card__detail">{{ execution.detail }}</div>
-                </div>
-                <div class="execution-card__counter">
-                  {{ execution.completedCount }}/{{ execution.totalCount }}
-                </div>
-              </div>
-
-              <div class="execution-progress">
-                <div class="execution-progress__bar" [style.width.%]="execution.progress"></div>
-              </div>
-
-              <div class="execution-steps">
-                @for (step of execution.steps; track step.stepId) {
-                  <div class="execution-step" [class.is-running]="step.status === 'running'" [class.is-pending]="step.status === 'pending'">
-                    <div class="execution-step__dot" [class.is-success]="step.status === 'success'" [class.is-running]="step.status === 'running'" [class.is-failed]="step.status === 'failed'"></div>
-                    <div class="execution-step__content">
-                      <div class="execution-step__label">{{ step.label }}</div>
-                      @if (step.description) {
-                        <div class="execution-step__description">{{ step.description }}</div>
-                      }
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-          }
 
           <ng-container *ngFor="let item of message.parts; let idx = index">
             @switch (item.type) {
@@ -118,6 +85,7 @@
         @if (message.status === messageStatusEnum.Answering) {
           <div class="message-wrapper typing-indicator">
             <div class="spinner"></div>
+            <span class="typing-indicator__text">{{ getCurrentExecutionLabel(message) }}</span>
           </div>
         }
       }

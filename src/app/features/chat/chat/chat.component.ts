@@ -112,6 +112,8 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   boardMessageId = signal('');
   boardResultKind = signal<'table' | 'chart'>('table');
   private executionStepsByMessage = signal<Record<string, ExecutionStepView[]>>({});
+  private completedStepIdsByMessage = signal<Record<string, string[]>>({});
+  private bufferedPartsByMessage = signal<Record<string, MessagePartRes[]>>({});
   private subscription = new Subscription();
   private shouldScrollToBottom = false;
   private realtimeSubscriptionsBound = false;
@@ -222,22 +224,20 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
       this.signalrService.onPartAdded$()
         .pipe(
           tap((res: MessagePartRes) => {
-            console.log('onUpdateMessage$ => ', res);
-            if (res.type === MessagePartType.Error) {
-              this.notificationService.showError(res.payloadJson as unknown as string);
+            console.log('onPartAdded$ => ', res);
+            if (typeof res.payloadJson === 'string') {
+              res.payloadJson = JSON.parse(res.payloadJson as unknown as string);
             }
-            this.messages.update(prev => ({
-              ...prev,
-              items: prev.items.map(ms => {
-                if (ms.id === res.id) {
-                  res.payloadJson = JSON.parse(res.payloadJson as unknown as string);
-                  console.log('payloadJson => ', res.payloadJson);
-                  ms.parts ??= [];
-                  ms.parts.push(res);
-                }
-                return ms;
-              })
-            }));
+
+            if (res.type === MessagePartType.Error) {
+              this.notificationService.showError(String(res.payloadJson));
+            }
+
+            if (this.isStepCompleted(res.messageId, res.stepId)) {
+              this.appendMessagePart(res.messageId, res);
+            } else {
+              this.bufferMessagePart(res);
+            }
 
             setTimeout(() => {
               this.scrollToBottom();
@@ -269,6 +269,9 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
         .pipe(
           tap((res: MessageStepCompletedEvent) => {
             this.upsertExecutionStep(res);
+            const completedStepId = res.step?.id ?? res.stepId;
+            this.markStepCompleted(res.messageId, completedStepId);
+            this.flushBufferedPartsForStep(res.messageId, completedStepId);
             setTimeout(() => {
               this.scrollToBottom();
             }, 10);
@@ -340,9 +343,31 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
       message.answer ||
       message.query ||
       message.explanation ||
-      message.parts?.length ||
-      this.getExecutionState(message).hasActivity
+      message.parts?.length
     );
+  }
+
+  getCurrentExecutionLabel(message: MessageRes): string {
+    const actualSteps = [...(this.executionStepsByMessage()[message.id] ?? [])].sort((a, b) => a.order - b.order);
+    const actualRunningStep = actualSteps.find(step => step.status === 'running');
+    if (actualRunningStep?.label) {
+      return actualRunningStep.label;
+    }
+
+    const latestCompletedStep = [...actualSteps]
+      .reverse()
+      .find(step => step.status === 'success');
+
+    if (!latestCompletedStep) {
+      return this.getStepLabel('AnalyzeQuestion');
+    }
+
+    const nextStepLabel = this.getNextSequentialStepLabel(latestCompletedStep.type);
+    if (nextStepLabel) {
+      return nextStepLabel;
+    }
+
+    return latestCompletedStep.label || 'Обработка запроса';
   }
 
   getExecutionState(message: MessageRes): ExecutionStateView {
@@ -488,6 +513,81 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
         [messageId]: [],
       };
     });
+  }
+
+  private isStepCompleted(messageId: string, stepId?: string | null): boolean {
+    if (!stepId) {
+      return true;
+    }
+
+    return (this.completedStepIdsByMessage()[messageId] ?? []).includes(stepId);
+  }
+
+  private markStepCompleted(messageId: string, stepId?: string | null): void {
+    if (!stepId) {
+      return;
+    }
+
+    this.completedStepIdsByMessage.update(prev => {
+      const currentStepIds = prev[messageId] ?? [];
+      if (currentStepIds.includes(stepId)) {
+        return prev;
+      }
+
+      return {
+        ...prev,
+        [messageId]: [...currentStepIds, stepId],
+      };
+    });
+  }
+
+  private bufferMessagePart(part: MessagePartRes): void {
+    this.bufferedPartsByMessage.update(prev => ({
+      ...prev,
+      [part.messageId]: [...(prev[part.messageId] ?? []), part],
+    }));
+  }
+
+  private flushBufferedPartsForStep(messageId: string, stepId?: string | null): void {
+    if (!stepId) {
+      return;
+    }
+
+    const bufferedParts = this.bufferedPartsByMessage()[messageId] ?? [];
+    const partsToShow = bufferedParts.filter(part => part.stepId === stepId);
+    if (!partsToShow.length) {
+      return;
+    }
+
+    this.bufferedPartsByMessage.update(prev => ({
+      ...prev,
+      [messageId]: (prev[messageId] ?? []).filter(part => part.stepId !== stepId),
+    }));
+
+    partsToShow
+      .sort((a, b) => a.order - b.order)
+      .forEach(part => this.appendMessagePart(messageId, part));
+  }
+
+  private appendMessagePart(messageId: string, part: MessagePartRes): void {
+    this.messages.update(prev => ({
+      ...prev,
+      items: prev.items.map(ms => {
+        if (ms.id !== messageId) {
+          return ms;
+        }
+
+        const currentParts = ms.parts ?? [];
+        if (currentParts.some(existingPart => existingPart.id === part.id)) {
+          return ms;
+        }
+
+        return {
+          ...ms,
+          parts: [...currentParts, part].sort((a, b) => a.order - b.order),
+        };
+      })
+    }));
   }
 
   private upsertExecutionStep(event: MessageStepCompletedEvent | MessageStepUpdatedEvent): void {
@@ -714,5 +814,16 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     }
 
     return 'ов';
+  }
+
+  private getNextSequentialStepLabel(stepType: string): string | null {
+    const sequence = ['AnalyzeQuestion', 'GenerateSql', 'ExecuteSql', 'BuildTable', 'Answer'];
+    const currentIndex = sequence.indexOf(stepType);
+    if (currentIndex === -1) {
+      return null;
+    }
+
+    const nextType = sequence[currentIndex + 1];
+    return nextType ? this.getStepLabel(nextType) : null;
   }
 }

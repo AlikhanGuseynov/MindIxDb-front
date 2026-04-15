@@ -153,7 +153,7 @@ export class SidebarComponent implements OnInit {
 
   navigateToChat(chat: UserChatListItemRes): void {
     this.handleNavClick();
-    this._router.navigate(['/organization', chat.organizationId, 'project', chat.projectId, 'chat', chat.id]);
+    this._router.navigate(['/chat', chat.id]);
   }
 
   initials(profile: ProfileRes): string {
