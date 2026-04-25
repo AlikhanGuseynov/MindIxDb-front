@@ -1,21 +1,7 @@
-export const AUTH_ERROR_MAP: Record<string, string> = {
-  UserAlreadyExists: 'Пользователь с таким email уже существует',
-  EmailNotConfirmed: 'Email не подтверждён. Введите код из письма',
-  EmailConfirmationRateLimited: 'Слишком часто. Попробуйте позже',
-  EmailConfirmationCodeInvalid: 'Неверный код',
-  EmailConfirmationCodeExpired: 'Код истёк. Запросите новый',
-  EmailConfirmationCodeUsed: 'Код уже использован. Запросите новый',
-  EmailConfirmationAttemptsExceeded: 'Слишком много попыток. Запросите новый код',
-  EmailAlreadyConfirmed: 'Email уже подтверждён',
-  LoginRateLimited: 'Слишком много попыток входа. Попробуйте позже',
-  PasswordResetCodeInvalid: 'Неверный код',
-  PasswordResetCodeExpired: 'Код истёк. Запросите новый',
-  PasswordResetCodeUsed: 'Код уже использован. Запросите новый',
-  PasswordResetAttemptsExceeded: 'Слишком много попыток. Запросите новый код',
-  PasswordTooWeak: 'Пароль слишком слабый',
-  PasswordSameAsOld: 'Новый пароль совпадает со старым',
-  InvalidCredentials: 'Неверный email или пароль'
-};
+import {getErrorCodeName} from '@shared/enums/error-code.enum';
+import {ERROR_CODE_MESSAGES} from '@shared/enums/error-code-messages';
+
+export const AUTH_ERROR_MAP = ERROR_CODE_MESSAGES;
 
 export const extractAuthErrorCodes = (error: unknown): string[] => {
   if (!error) {
@@ -30,15 +16,21 @@ export const extractAuthErrorCodes = (error: unknown): string[] => {
         if (!item || typeof item !== 'object') {
           return null;
         }
-        const record = item as { errorCode?: string; error?: string };
-        return record.errorCode ?? record.error ?? null;
+
+        const record = item as { errorCode?: unknown; error?: unknown };
+        return typeof record.error === 'string'
+          ? record.error
+          : getErrorCodeName(record.errorCode);
       })
       .filter((code): code is string => !!code);
   }
 
   if (errorPayload && typeof errorPayload === 'object') {
-    const record = errorPayload as { errorCode?: string; error?: string };
-    const code = record.errorCode ?? record.error;
+    const record = errorPayload as { errorCode?: unknown; error?: unknown };
+    const code = typeof record.error === 'string'
+      ? record.error
+      : getErrorCodeName(record.errorCode);
+
     return code ? [code] : [];
   }
 
@@ -47,8 +39,11 @@ export const extractAuthErrorCodes = (error: unknown): string[] => {
 
 export const getAuthErrorMessage = (errorCodes: string[]): string | null => {
   for (const code of errorCodes) {
-    if (AUTH_ERROR_MAP[code]) {
-      return AUTH_ERROR_MAP[code];
+    const codeName = getErrorCodeName(code);
+    const message = codeName ? AUTH_ERROR_MAP[codeName] : null;
+
+    if (message) {
+      return message;
     }
   }
 

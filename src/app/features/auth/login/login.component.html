@@ -42,23 +42,6 @@
       <a class="text-[color:var(--p-primary-color)] hover:text-[color:var(--p-primary-600)]" [routerLink]="'/auth/forgot-password'">Forgot password?</a>
     </div>
 
-    <div *ngIf="errorMessage" class="rounded-lg border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-3 text-sm text-[color:var(--p-text-muted-color)]">
-      <p class="text-sm text-[color:var(--p-text-color)]">{{ errorMessage }}</p>
-      <button
-        *ngIf="showConfirmEmailAction"
-        pButton
-        type="button"
-        class="mt-2 w-full p-button-text p-button-secondary"
-        (click)="goToConfirmEmail()"
-      >
-        Подтвердить email
-      </button>
-    </div>
-
-    <p class="text-xs text-[color:var(--p-text-muted-color)]" *ngIf="loginCooldown > 0">
-      Повторите попытку через {{ loginCooldown }} сек.
-    </p>
-
     <p-button
       label="Sign in"
       type="submit"

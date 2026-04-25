@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { NotificationService } from '@shared/service/notification.service';
 import { Router } from '@angular/router';
+import {extractAuthErrorCodes, getAuthErrorMessage} from '../../features/auth/auth-error-map';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const notificationService = inject(NotificationService);
@@ -10,6 +11,17 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
+      if (error.status === 401 || error.status === 403) {
+        router.navigate(['/auth/login']);
+        return throwError(() => error);
+      }
+
+      const mappedErrorMessage = getAuthErrorMessage(extractAuthErrorCodes(error));
+      if (mappedErrorMessage) {
+        notificationService.showError(mappedErrorMessage);
+        return throwError(() => error);
+      }
+
       let errorMessage = 'Произошла ошибка';
 
       if (error.error instanceof ErrorEvent) {
@@ -23,13 +35,6 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             break;
           case 400:
             errorMessage = error.error?.message || 'Неверный запрос';
-            break;
-          case 401:
-            errorMessage = 'Необходима авторизация';
-            router.navigate(['/auth/login']);
-            break;
-          case 403:
-            errorMessage = 'Доступ запрещен';
             break;
           case 404:
             errorMessage = 'Ресурс не найден';

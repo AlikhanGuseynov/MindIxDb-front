@@ -9,10 +9,8 @@ import {InputTextModule} from 'primeng/inputtext';
 import {NotificationService} from '@shared/service/notification.service';
 import {ProfileService} from '@api/profile/profile.service';
 import {AppStoreService} from '@shared/service/app-store.service';
-import {extractAuthErrorCodes, getAuthErrorMessage} from '../auth-error-map';
-import {PENDING_EMAIL_KEY} from '../auth.constants';
+import {extractAuthErrorCodes} from '../auth-error-map';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {NgIf} from '@angular/common';
 
 @Component({
   selector: 'app-login',
@@ -20,8 +18,7 @@ import {NgIf} from '@angular/common';
     FormsModule,
     RouterLink,
     ButtonModule,
-    InputTextModule,
-    NgIf
+    InputTextModule
   ],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
@@ -34,8 +31,6 @@ export class LoginComponent {
 
   data = new LoginReq();
   isSubmitting = false;
-  errorMessage = '';
-  showConfirmEmailAction = false;
   loginCooldown = 0;
   private loginCooldownSub?: Subscription;
 
@@ -54,8 +49,6 @@ export class LoginComponent {
     }
 
     this.isSubmitting = true;
-    this.errorMessage = '';
-    this.showConfirmEmailAction = false;
     this.authService.login(this.data)
       .pipe(
         take(1),
@@ -73,10 +66,6 @@ export class LoginComponent {
         catchError((error) => {
           const errorCodes = extractAuthErrorCodes(error);
           const primaryCode = errorCodes[0] ?? '';
-          const mappedMessage = getAuthErrorMessage(errorCodes) ?? 'Не удалось выполнить вход.';
-
-          this.errorMessage = mappedMessage;
-          this.showConfirmEmailAction = primaryCode === 'EmailNotConfirmed';
 
           if (primaryCode === 'LoginRateLimited') {
             this.startLoginCooldown(60);
@@ -90,16 +79,6 @@ export class LoginComponent {
         })
       )
       .subscribe()
-  }
-
-  goToConfirmEmail(): void {
-    const email = this.data.email?.trim();
-    if (!email) {
-      return;
-    }
-
-    sessionStorage.setItem(PENDING_EMAIL_KEY, email);
-    this.router.navigate(['/auth/confirm-email'], {queryParams: {email}});
   }
 
   private startLoginCooldown(seconds: number): void {

@@ -1,0 +1,55 @@
+import {ErrorCode, getErrorCodeName} from './error-code.enum';
+
+export const ERROR_CODE_MESSAGES: Partial<Record<keyof typeof ErrorCode, string>> = {
+  Unknown: 'Произошла ошибка',
+  UserAlreadyExists: 'Пользователь с таким email уже существует',
+  UserNotFound: 'Пользователь не найден',
+  InvalidCredentials: 'Неверный email или пароль',
+  OrganizationNotFound: 'Организация не найдена',
+  UserNotDFoundInIdentity: 'Пользователь не найден в системе авторизации',
+  ProjectNotFound: 'Проект не найден',
+  DoseNotHaveAccessToProject: 'Нет доступа к проекту',
+  DoseNotHaveAccessToOrganizations: 'Нет доступа к организациям',
+  OnlyAdminCanDoIt: 'Действие доступно только администратору',
+  ProjectAlreadyExists: 'Проект уже существует',
+  OrganizationAlreadyExists: 'Организация уже существует',
+  DatabaseNotFound: 'База данных не найдена',
+  UnknownDatabaseType: 'Неизвестный тип базы данных',
+  DatabaseAlreadyExists: 'База данных уже существует',
+  DatabaseNameAlreadyExists: 'База данных с таким именем уже существует',
+  ChatNotFound: 'Чат не найден',
+  Forbidden: 'Доступ запрещен',
+  SavedScriptNotFound: 'Сохраненный скрипт не найден',
+  InvalidSql: 'Некорректный SQL-запрос',
+  BoardNotFound: 'Доска не найдена',
+  BoardWidgetNotFound: 'Виджет доски не найден',
+  BoardPublicLinkDisabled: 'Публичная ссылка на доску отключена',
+  SubscriptionNotFound: 'Подписка не найдена',
+  TelegramConnectionNotFound: 'Подключение Telegram не найдено',
+  TelegramConnectionNotConnected: 'Telegram не подключен',
+  IntegrationSessionNotFound: 'Сессия интеграции не найдена',
+  IntegrationInvalidCode: 'Некорректный код интеграции',
+  IntegrationSessionExpired: 'Сессия интеграции истекла',
+  IntegrationConnectionNotFound: 'Подключение интеграции не найдено',
+  TelegramSendFailed: 'Не удалось отправить сообщение в Telegram',
+  MessageHasNoSql: 'В сообщении нет SQL-запроса',
+  PasswordResetCodeInvalid: 'Неверный код восстановления пароля',
+  PasswordResetCodeExpired: 'Код восстановления пароля истек',
+  PasswordResetCodeUsed: 'Код восстановления пароля уже использован',
+  PasswordResetAttemptsExceeded: 'Слишком много попыток восстановления пароля',
+  PasswordTooWeak: 'Пароль слишком слабый',
+  PasswordSameAsOld: 'Новый пароль совпадает со старым',
+  EmailNotConfirmed: 'Email не подтвержден',
+  EmailConfirmationCodeInvalid: 'Неверный код подтверждения email',
+  EmailConfirmationCodeExpired: 'Код подтверждения email истек',
+  EmailConfirmationCodeUsed: 'Код подтверждения email уже использован',
+  EmailConfirmationAttemptsExceeded: 'Слишком много попыток подтверждения email',
+  LoginRateLimited: 'Слишком много попыток входа. Попробуйте позже',
+  EmailConfirmationRateLimited: 'Слишком частые запросы подтверждения email. Попробуйте позже',
+  EmailAlreadyConfirmed: 'Email уже подтвержден'
+};
+
+export const getErrorCodeMessage = (code: unknown): string | null => {
+  const codeName = getErrorCodeName(code);
+  return codeName ? ERROR_CODE_MESSAGES[codeName] ?? null : null;
+};

@@ -15,5 +15,48 @@ export enum ErrorCode {
   DatabaseNotFound = 112,
   UnknownDatabaseType = 113,
   DatabaseAlreadyExists = 114,
-  DatabaseNameAlreadyExists = 115
+  DatabaseNameAlreadyExists = 115,
+  ChatNotFound = 116,
+  Forbidden = 117,
+  SavedScriptNotFound = 118,
+  InvalidSql = 119,
+  BoardNotFound = 120,
+  BoardWidgetNotFound = 121,
+  BoardPublicLinkDisabled = 122,
+  SubscriptionNotFound = 123,
+  TelegramConnectionNotFound = 124,
+  TelegramConnectionNotConnected = 125,
+  IntegrationSessionNotFound = 126,
+  IntegrationInvalidCode = 127,
+  IntegrationSessionExpired = 128,
+  IntegrationConnectionNotFound = 129,
+  TelegramSendFailed = 130,
+  MessageHasNoSql = 131,
+  PasswordResetCodeInvalid = 132,
+  PasswordResetCodeExpired = 133,
+  PasswordResetCodeUsed = 134,
+  PasswordResetAttemptsExceeded = 135,
+  PasswordTooWeak = 136,
+  PasswordSameAsOld = 137,
+  EmailNotConfirmed = 138,
+  EmailConfirmationCodeInvalid = 139,
+  EmailConfirmationCodeExpired = 140,
+  EmailConfirmationCodeUsed = 141,
+  EmailConfirmationAttemptsExceeded = 142,
+  LoginRateLimited = 143,
+  EmailConfirmationRateLimited = 144,
+  EmailAlreadyConfirmed = 145
 }
+
+export const getErrorCodeName = (code: unknown): keyof typeof ErrorCode | null => {
+  if (typeof code === 'string' && code in ErrorCode) {
+    return code as keyof typeof ErrorCode;
+  }
+
+  if (typeof code === 'number') {
+    const name = ErrorCode[code];
+    return name && name in ErrorCode ? name as keyof typeof ErrorCode : null;
+  }
+
+  return null;
+};
