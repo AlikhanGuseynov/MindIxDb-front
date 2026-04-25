@@ -9,7 +9,7 @@ import {
   ViewChild,
   WritableSignal
 } from '@angular/core';
-import {Subscription, take, tap} from 'rxjs';
+import {distinctUntilChanged, map, Subscription, take, tap} from 'rxjs';
 import {FormsModule} from '@angular/forms';
 import {SignalrService} from '@shared/service/signalr.service';
 import {DatePipe, JsonPipe, NgForOf, NgIf} from '@angular/common';
@@ -88,7 +88,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   @ViewChild('messagesList') messagesList!: ElementRef;
 
   newMessage = '';
-  chatId: string;
+  chatId: string = '';
   projectId: string = '';
   orgId: string = '';
   pagination = new PaginationParams();
@@ -126,25 +126,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     private chatDraftService: ChatDraftService,
     private contextService: CurrentContextService,
   ) {
-    this.chatId = this._router.snapshot.params['chatId'];
-    this.chatService.getChatById(this.chatId)
-      .pipe(
-        take(1),
-        tap((chatInfo) => {
-          this.projectId = chatInfo.projectId;
-          this.orgId = chatInfo.organizationId;
-          const orgContext = new OrganizationRes();
-          orgContext.id = chatInfo.organizationId;
-          const projectContext = new ProjectRes();
-          projectContext.id = chatInfo.projectId;
-          this.contextService.setOrganization(orgContext);
-          this.contextService.setProject(projectContext);
-        })
-      )
-      .subscribe();
-    this.initConnection();
     this.checkConnection();
-    this.getMessages();
   }
 
   ngOnInit(): void {
@@ -152,6 +134,22 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     if (draft) {
       this.newMessage = draft;
     }
+
+    this.subscription.add(
+      this._router.paramMap
+        .pipe(
+          map(params => params.get('chatId')),
+          distinctUntilChanged(),
+          tap(chatId => {
+            if (!chatId) {
+              return;
+            }
+
+            this.loadChat(chatId);
+          })
+        )
+        .subscribe()
+    );
   }
 
 
@@ -825,5 +823,45 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
 
     const nextType = sequence[currentIndex + 1];
     return nextType ? this.getStepLabel(nextType) : null;
+  }
+
+  private loadChat(chatId: string): void {
+    this.chatId = chatId;
+    this.resetChatState();
+    this.initConnection();
+    this.loadChatMeta();
+    this.getMessages();
+  }
+
+  private resetChatState(): void {
+    this.projectId = '';
+    this.orgId = '';
+    this.pagination = new PaginationParams();
+    this.messages.set(new PaginationRes<MessageRes>());
+    this.executionStepsByMessage.set({});
+    this.completedStepIdsByMessage.set({});
+    this.bufferedPartsByMessage.set({});
+    this.selectedMessageId.set('');
+    this.selectedMessageName.set('');
+    this.boardMessageId.set('');
+    this.shouldScrollToBottom = false;
+  }
+
+  private loadChatMeta(): void {
+    this.chatService.getChatById(this.chatId)
+      .pipe(
+        take(1),
+        tap((chatInfo) => {
+          this.projectId = chatInfo.projectId;
+          this.orgId = chatInfo.organizationId;
+          const orgContext = new OrganizationRes();
+          orgContext.id = chatInfo.organizationId;
+          const projectContext = new ProjectRes();
+          projectContext.id = chatInfo.projectId;
+          this.contextService.setOrganization(orgContext);
+          this.contextService.setProject(projectContext);
+        })
+      )
+      .subscribe();
   }
 }

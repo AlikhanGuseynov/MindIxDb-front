@@ -70,6 +70,7 @@ export interface MessageStepUpdatedEvent {
 export class SignalrService {
 
   private hubConnection!: signalR.HubConnection;
+  private currentChatId: string | null = null;
   private connected = new BehaviorSubject<boolean>(false);
   private newMessage$ = new Subject<MessageRes>();
   private updateMessage$ = new Subject<MessageRes>();
@@ -93,8 +94,10 @@ export class SignalrService {
   }
 
   public startConnection(chatId: string): void {
+    this.currentChatId = chatId;
+
     if (this.hubConnection) {
-      console.warn('SignalR connection already exists');
+      this.switchChatGroup(chatId);
       return;
     }
 
@@ -124,6 +127,10 @@ export class SignalrService {
     this.hubConnection.onreconnected(() => {
       console.log('SignalR reconnected');
       this.connected.next(true);
+      if (this.currentChatId) {
+        this.hubConnection.invoke(SIGNALR_EVENTS.JOIN_CHAT_GROUP, this.currentChatId)
+          .catch(err => console.error('Error rejoining chat group:', err));
+      }
     });
 
     this.hubConnection.onreconnecting(() => {
@@ -226,5 +233,25 @@ export class SignalrService {
         .then(() => console.log('SignalR disconnected'))
         .catch(err => console.error('Error disconnecting SignalR:', err));
     }
+  }
+
+  public switchChatGroup(chatId: string): void {
+    const previousChatId = this.currentChatId;
+    this.currentChatId = chatId;
+
+    if (!this.hubConnection || this.hubConnection.state !== signalR.HubConnectionState.Connected) {
+      return;
+    }
+
+    const leavePromise = previousChatId && previousChatId !== chatId
+      ? this.hubConnection.invoke(SIGNALR_EVENTS.LEAVE_CHAT_GROUP, previousChatId)
+      : Promise.resolve();
+
+    leavePromise
+      .catch(err => console.error('Error leaving chat group:', err))
+      .finally(() => {
+        this.hubConnection.invoke(SIGNALR_EVENTS.JOIN_CHAT_GROUP, chatId)
+          .catch(err => console.error('Error joining chat group:', err));
+      });
   }
 }
