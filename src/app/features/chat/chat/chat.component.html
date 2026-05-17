@@ -9,7 +9,7 @@
           class="message-wrapper"
         >
           <div *ngIf="message.question " class="message-bubble">
-            <div *ngIf="message.question" class="message-content bg-blue-50">
+            <div *ngIf="message.question" class="message-content">
               {{ message.question }}
             </div>
             <!--            <div *ngIf="message.answer" class="message-content">-->
@@ -73,8 +73,8 @@
                   class="analysis-steps-toggle"
                   (click)="toggleStepGroup(renderItem.key)"
                 >
-                  <i [class]="isStepGroupExpanded(renderItem.key) ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"></i>
                   <span>{{ getStepGroupLabel(renderItem.parts) }}</span>
+                  <i [class]="isStepGroupExpanded(renderItem.key) ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"></i>
                 </button>
 
                 @if (isStepGroupExpanded(renderItem.key)) {

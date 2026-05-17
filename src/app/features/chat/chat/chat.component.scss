@@ -49,14 +49,11 @@
 
 .message-bubble {
   max-width: 70%;
-  background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(14px);
-  border: 1px solid var(--chat-border);
   border-radius: 18px;
-  padding: 10px 14px;
+  padding: 10px 2px;
   position: relative;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.04);
 }
 
 .message-bubble-table {
@@ -82,9 +79,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--chat-border);
   border-radius: 999px;
-  background: rgba(248, 250, 252, 0.82);
   color: var(--chat-text-muted);
   padding: 7px 12px;
   font-size: 12px;
@@ -94,8 +89,6 @@
 }
 
 .analysis-steps-toggle:hover {
-  color: var(--chat-accent);
-  border-color: rgba(37, 99, 235, 0.24);
   background: rgba(37, 99, 235, 0.06);
 }
 
@@ -138,7 +131,6 @@
 .own-message .message-bubble {
   display: flex;
   align-items: flex-start;
-  background: linear-gradient(180deg, #eef4ff 0%, #f8fbff 100%);
 }
 
 .message-content {
@@ -366,8 +358,6 @@
 
 .message-input-container {
   padding: 16px 20px;
-  background: rgba(255, 255, 255, 0.88);
-  border-top: 1px solid var(--chat-border);
   backdrop-filter: blur(16px);
 }
 
