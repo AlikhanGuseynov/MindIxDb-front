@@ -3,39 +3,42 @@
     <div class="table-title">{{ data?.title }}</div>
   </div>
 
-  <table class="table">
-    <thead>
-    <tr>
-      @for (col of data?.columns; track col.name) {
-        <th>{{ col.name }}</th>
-      }
-    </tr>
-    </thead>
+  <div class="table-shell">
+    <table class="table">
+      <thead>
+      <tr>
+        @for (col of data?.columns; track col.name) {
+          <th>{{ col.name }}</th>
+        }
+      </tr>
+      </thead>
 
-    <tbody>
-      @if (data?.tableRef?.preview?.length) {
-        @for (row of data!.tableRef.preview; track $index) {
+      <tbody>
+        @if (data?.tableRef?.preview?.length) {
+          @for (row of data!.tableRef.preview; track $index) {
+            <tr>
+              @for (cell of row; track $index) {
+                <td>{{ cell }}</td>
+              }
+            </tr>
+          }
+        } @else {
           <tr>
-            @for (cell of row; track $index) {
-              <td>{{ cell }}</td>
-            }
+            <td class="table-empty" [attr.colspan]="data?.columns?.length ?? 1">
+              Нет данных
+            </td>
           </tr>
         }
-      } @else {
-        <tr>
-          <td [attr.colspan]="data?.columns?.length ?? 1">
-            Нет данных
-          </td>
-        </tr>
-      }
-    </tbody>
-  </table>
+      </tbody>
+    </table>
+  </div>
 </div>
+
 <div class="actions">
   @for (action of actions; track action.action) {
     <p-button
       size="small"
-      [icon]="'pi ' +  action.icon"
+      [icon]="'pi ' + action.icon"
       severity="secondary"
       [rounded]="true"
       [text]="true"

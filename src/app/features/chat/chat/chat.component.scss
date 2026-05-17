@@ -62,6 +62,8 @@
   padding-left: 0;
   border: 0;
   backdrop-filter: none;
+  width: min(100%, 1280px);
+  max-width: min(100%, 1280px);
 }
 
 .message-bubble-error {
@@ -124,7 +126,8 @@
 }
 
 .analysis-step-part__table {
-  max-width: 100%;
+  width: min(100%, 1180px);
+  max-width: min(100%, 1180px);
   transform-origin: top left;
 }
 
