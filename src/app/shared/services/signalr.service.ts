@@ -18,6 +18,7 @@ const SIGNALR_EVENTS = {
   STEP_COMPLETED: 'stepCompleted',
   TABLE_PREVIEW: 'tablePreview',
   PART_ADDED: 'messagePartAdded',
+  PART_UPDATED: 'messagePartUpdated',
 
   // Client -> Server methods
   JOIN_CHAT_GROUP: 'JoinChatGroup',
@@ -78,6 +79,7 @@ export class SignalrService {
   private stepCompleted$ = new Subject<MessageStepCompletedEvent>();
   private tablePreview$ = new Subject<MessageRes>();
   private partAdded$ = new Subject<MessagePartRes>();
+  private partUpdated$ = new Subject<MessagePartRes>();
 
   constructor(
     private appConfig: AppConfigService,
@@ -148,6 +150,7 @@ export class SignalrService {
     this.subOnReceiveMessage();
     this.subOnUpdateMessage();
     this.subOnMessagePartAdded();
+    this.subOnMessagePartUpdated();
     this.subOnStepUpdated();
     this.subOnStepCompleted();
     this.subOnTablePreview();
@@ -191,6 +194,12 @@ export class SignalrService {
     });
   }
 
+  private subOnMessagePartUpdated(): void {
+    this.hubConnection.on(SIGNALR_EVENTS.PART_UPDATED, (res: MessagePartRes) => {
+      this.partUpdated$.next(res);
+    });
+  }
+
   onNewMessage$(): Observable<MessageRes> {
     return this.newMessage$.asObservable();
   }
@@ -213,6 +222,10 @@ export class SignalrService {
 
   onPartAdded$(): Observable<MessagePartRes> {
     return this.partAdded$.asObservable();
+  }
+
+  onPartUpdated$(): Observable<MessagePartRes> {
+    return this.partUpdated$.asObservable();
   }
 
   public sendMessage(chatId: string, message: string): void {

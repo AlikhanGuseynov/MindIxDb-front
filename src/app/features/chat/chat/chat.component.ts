@@ -12,7 +12,7 @@ import {
 import {distinctUntilChanged, map, Subscription, take, tap} from 'rxjs';
 import {FormsModule} from '@angular/forms';
 import {SignalrService} from '@shared/service/signalr.service';
-import {DatePipe, JsonPipe, NgForOf, NgIf} from '@angular/common';
+import {DatePipe, NgIf} from '@angular/common';
 import {ActivatedRoute} from '@angular/router';
 import {ChatService} from '@api/chat/chat.service';
 import {PaginationParams} from '@shared/models/pagination.params';
@@ -21,7 +21,7 @@ import {MessageRes} from '@api/chat/models/message.res';
 import {MessageStatusEnum} from '@shared/enums/message-status.enum';
 import {NotificationService} from '@shared/service/notification.service';
 import {ChatTableComponent} from '@shared/components/shared/chat-table/chat-table.component';
-import {MessagePartRes} from '@api/chat/models/message-part.res';
+import {MessagePartPresentation, MessagePartRes} from '@api/chat/models/message-part.res';
 import {MessagePartType} from '@api/chat/models/message-part.type';
 import {ChatChartComponent} from '@shared/components/shared/chat-chart/chat-chart.component';
 import {
@@ -67,6 +67,9 @@ interface AiObservation {
   Type?: string;
 }
 
+type PresentationRenderItem =
+  | { kind: 'part'; key: string; part: MessagePartRes }
+  | { kind: 'group'; key: string; parts: MessagePartRes[] };
 
 @Component({
   selector: 'app-chat',
@@ -78,7 +81,6 @@ interface AiObservation {
     SendToBoardDialogComponent,
     DatePipe,
     NgIf,
-    NgForOf,
   ],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
@@ -114,6 +116,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   private executionStepsByMessage = signal<Record<string, ExecutionStepView[]>>({});
   private completedStepIdsByMessage = signal<Record<string, string[]>>({});
   private bufferedPartsByMessage = signal<Record<string, MessagePartRes[]>>({});
+  expandedStepGroups = signal<Record<string, boolean>>({});
   private subscription = new Subscription();
   private shouldScrollToBottom = false;
   private realtimeSubscriptionsBound = false;
@@ -163,6 +166,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
               this.subOnNewMessage();
               this.subOnUpdateMessage();
               this.subOnPartAdded();
+              this.subOnPartUpdated();
               this.subOnStepUpdated();
               this.subOnStepCompleted();
             }
@@ -223,20 +227,35 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
         .pipe(
           tap((res: MessagePartRes) => {
             console.log('onPartAdded$ => ', res);
-            if (typeof res.payloadJson === 'string') {
-              res.payloadJson = JSON.parse(res.payloadJson as unknown as string);
-            }
+            this.normalizePartPayload(res);
 
             if (res.type === MessagePartType.Error) {
-              this.notificationService.showError(String(res.payloadJson));
+              this.notificationService.showError(this.getErrorText(res));
             }
 
-            if (this.isStepCompleted(res.messageId, res.stepId)) {
+            if (this.shouldRenderPartImmediately(res) || this.isStepCompleted(res.messageId, this.getPartStepId(res))) {
               this.appendMessagePart(res.messageId, res);
             } else {
               this.bufferMessagePart(res);
             }
 
+            setTimeout(() => {
+              this.scrollToBottom();
+            }, 10);
+          })
+        )
+        .subscribe()
+    );
+  }
+
+  subOnPartUpdated() {
+    this.subscription.add(
+      this.signalrService.onPartUpdated$()
+        .pipe(
+          tap((res: MessagePartRes) => {
+            console.log('onPartUpdated$ => ', res);
+            this.normalizePartPayload(res);
+            this.replaceMessagePart(res);
             setTimeout(() => {
               this.scrollToBottom();
             }, 10);
@@ -341,8 +360,114 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
       message.answer ||
       message.query ||
       message.explanation ||
-      message.parts?.length
+      this.getPresentationItems(message).length
     );
+  }
+
+  getPresentationItems(message: MessageRes): PresentationRenderItem[] {
+    const parts = [...(message.parts ?? [])].sort((a, b) => a.order - b.order);
+    const items: PresentationRenderItem[] = [];
+    let collapsedGroup: MessagePartRes[] = [];
+
+    const flushCollapsedGroup = () => {
+      if (!collapsedGroup.length) {
+        return;
+      }
+
+      items.push({
+        kind: 'group',
+        key: this.getStepGroupKey(message.id, collapsedGroup),
+        parts: collapsedGroup,
+      });
+      collapsedGroup = [];
+    };
+
+    for (const part of parts) {
+      if (this.isCollapsedPart(part)) {
+        collapsedGroup.push(part);
+        continue;
+      }
+
+      flushCollapsedGroup();
+      items.push({
+        kind: 'part',
+        key: part.id,
+        part,
+      });
+    }
+
+    flushCollapsedGroup();
+    return items;
+  }
+
+  getPartPresentation(part: MessagePartRes): MessagePartPresentation | null {
+    return part.payloadJson.presentation ?? part.metadataJson?.presentation ?? null;
+  }
+
+  isCollapsedPart(part: MessagePartRes): boolean {
+    return this.getPartPresentation(part)?.visibility === 'collapsed';
+  }
+
+  isVisiblePart(part: MessagePartRes): boolean {
+    return !this.isCollapsedPart(part);
+  }
+
+  shouldRenderPartImmediately(part: MessagePartRes): boolean {
+    return this.getPartPresentation(part)?.role === 'final';
+  }
+
+  isStepGroupExpanded(groupKey: string): boolean {
+    return !!this.expandedStepGroups()[groupKey];
+  }
+
+  toggleStepGroup(groupKey: string): void {
+    this.expandedStepGroups.update(prev => ({
+      ...prev,
+      [groupKey]: !prev[groupKey],
+    }));
+  }
+
+  getPartStepId(part: MessagePartRes): string | null {
+    return part.stepId
+      ?? part.payloadJson.stepId
+      ?? part.metadataJson?.stepId
+      ?? this.getPartPresentation(part)?.stepId
+      ?? null;
+  }
+
+  getPartTitle(part: MessagePartRes): string {
+    const payloadTitle = 'title' in part.payloadJson ? part.payloadJson.title : null;
+    return part.metadataJson?.title
+      ?? payloadTitle
+      ?? this.getPartStepId(part)
+      ?? 'Step';
+  }
+
+  getPartReason(part: MessagePartRes): string {
+    return this.getPartPresentation(part)?.reason
+      ?? this.getPartTitle(part);
+  }
+
+  getStepGroupLabel(parts: MessagePartRes[]): string {
+    const hasTable = parts.some(part => part.type === MessagePartType.Table);
+    const hasChart = parts.some(part => part.type === MessagePartType.Chart);
+    const suffix = hasTable
+      ? ' · есть таблицы'
+      : hasChart
+        ? ' · есть графики'
+        : '';
+
+    return `Шаги анализа · ${parts.length}${suffix}`;
+  }
+
+  getErrorText(part: MessagePartRes): string {
+    if (part.type !== MessagePartType.Error) {
+      return '';
+    }
+
+    return part.payloadJson.message
+      ?? part.payloadJson.text
+      ?? 'Error';
   }
 
   getCurrentExecutionLabel(message: MessageRes): string {
@@ -546,20 +671,26 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     }));
   }
 
+  private normalizePartPayload(part: MessagePartRes): void {
+    if (typeof part.payloadJson === 'string') {
+      part.payloadJson = JSON.parse(part.payloadJson as unknown as string);
+    }
+  }
+
   private flushBufferedPartsForStep(messageId: string, stepId?: string | null): void {
     if (!stepId) {
       return;
     }
 
     const bufferedParts = this.bufferedPartsByMessage()[messageId] ?? [];
-    const partsToShow = bufferedParts.filter(part => part.stepId === stepId);
+    const partsToShow = bufferedParts.filter(part => this.getPartStepId(part) === stepId);
     if (!partsToShow.length) {
       return;
     }
 
     this.bufferedPartsByMessage.update(prev => ({
       ...prev,
-      [messageId]: (prev[messageId] ?? []).filter(part => part.stepId !== stepId),
+      [messageId]: (prev[messageId] ?? []).filter(part => this.getPartStepId(part) !== stepId),
     }));
 
     partsToShow
@@ -586,6 +717,50 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
         };
       })
     }));
+  }
+
+  private replaceMessagePart(part: MessagePartRes): void {
+    const bufferedParts = this.bufferedPartsByMessage()[part.messageId] ?? [];
+    const isBuffered = bufferedParts.some(bufferedPart => bufferedPart.id === part.id);
+    const message = this.messages().items.find(ms => ms.id === part.messageId);
+    const isRendered = !!message?.parts?.some(existingPart => existingPart.id === part.id);
+
+    this.bufferedPartsByMessage.update(prev => ({
+      ...prev,
+      [part.messageId]: (prev[part.messageId] ?? []).map(bufferedPart =>
+        bufferedPart.id === part.id ? part : bufferedPart
+      ),
+    }));
+
+    this.messages.update(prev => ({
+      ...prev,
+      items: prev.items.map(ms => {
+        if (ms.id !== part.messageId) {
+          return ms;
+        }
+
+        const currentParts = ms.parts ?? [];
+        const partIndex = currentParts.findIndex(existingPart => existingPart.id === part.id);
+        if (partIndex < 0) {
+          return ms;
+        }
+
+        return {
+          ...ms,
+          parts: currentParts
+            .map(existingPart => existingPart.id === part.id ? part : existingPart)
+            .sort((a, b) => a.order - b.order),
+        };
+      }),
+    }));
+
+    if (!isBuffered && !isRendered && this.isStepCompleted(part.messageId, this.getPartStepId(part))) {
+      this.appendMessagePart(part.messageId, part);
+    }
+  }
+
+  private getStepGroupKey(messageId: string, parts: MessagePartRes[]): string {
+    return `${messageId}:${parts[0]?.order ?? 'steps'}`;
   }
 
   private upsertExecutionStep(event: MessageStepCompletedEvent | MessageStepUpdatedEvent): void {
