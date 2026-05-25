@@ -30,6 +30,37 @@
                     <div class="message-content">
                       {{ renderItem.part.payloadJson.text }}
                     </div>
+                    @if (shouldShowAnalyticalSummary(renderItem.part)) {
+                      <div class="analytical-summary">
+                        <div class="analytical-summary__header">
+                          <span>Confidence</span>
+                          <span
+                            class="analytical-summary__confidence"
+                            [class.is-high]="getConfidenceClass(renderItem.part) === 'is-high'"
+                            [class.is-medium]="getConfidenceClass(renderItem.part) === 'is-medium'"
+                            [class.is-low]="getConfidenceClass(renderItem.part) === 'is-low'"
+                          >
+                            {{ getConfidenceLabel(renderItem.part) }}
+                          </span>
+                        </div>
+                        @if (getEvidenceItems(renderItem.part).length) {
+                          <div class="analytical-summary__section">
+                            <span class="analytical-summary__label">Evidence</span>
+                            @for (item of getEvidenceItems(renderItem.part); track item) {
+                              <span class="analytical-summary__item">{{ item }}</span>
+                            }
+                          </div>
+                        }
+                        @if (getCaveatItems(renderItem.part).length) {
+                          <div class="analytical-summary__section">
+                            <span class="analytical-summary__label">Caveats</span>
+                            @for (item of getCaveatItems(renderItem.part); track item) {
+                              <span class="analytical-summary__item">{{ item }}</span>
+                            }
+                          </div>
+                        }
+                      </div>
+                    }
                   </div>
                 }
                 @case (messagePartType.Table) {
@@ -43,6 +74,37 @@
                       (onActionClick)="onActionClick($event, message)"
                       style="width: 100%;"
                     ></app-chat-table>
+                    @if (shouldShowAnalyticalSummary(renderItem.part)) {
+                      <div class="analytical-summary analytical-summary--artifact">
+                        <div class="analytical-summary__header">
+                          <span>Confidence</span>
+                          <span
+                            class="analytical-summary__confidence"
+                            [class.is-high]="getConfidenceClass(renderItem.part) === 'is-high'"
+                            [class.is-medium]="getConfidenceClass(renderItem.part) === 'is-medium'"
+                            [class.is-low]="getConfidenceClass(renderItem.part) === 'is-low'"
+                          >
+                            {{ getConfidenceLabel(renderItem.part) }}
+                          </span>
+                        </div>
+                        @if (getEvidenceItems(renderItem.part).length) {
+                          <div class="analytical-summary__section">
+                            <span class="analytical-summary__label">Evidence</span>
+                            @for (item of getEvidenceItems(renderItem.part); track item) {
+                              <span class="analytical-summary__item">{{ item }}</span>
+                            }
+                          </div>
+                        }
+                        @if (getCaveatItems(renderItem.part).length) {
+                          <div class="analytical-summary__section">
+                            <span class="analytical-summary__label">Caveats</span>
+                            @for (item of getCaveatItems(renderItem.part); track item) {
+                              <span class="analytical-summary__item">{{ item }}</span>
+                            }
+                          </div>
+                        }
+                      </div>
+                    }
                   </div>
                 }
                 @case (messagePartType.Chart) {
@@ -56,6 +118,37 @@
                       (onActionClick)="onActionClick($event, message)"
                       style="width: 500px;"
                     ></app-chat-chart>
+                    @if (shouldShowAnalyticalSummary(renderItem.part)) {
+                      <div class="analytical-summary analytical-summary--artifact">
+                        <div class="analytical-summary__header">
+                          <span>Confidence</span>
+                          <span
+                            class="analytical-summary__confidence"
+                            [class.is-high]="getConfidenceClass(renderItem.part) === 'is-high'"
+                            [class.is-medium]="getConfidenceClass(renderItem.part) === 'is-medium'"
+                            [class.is-low]="getConfidenceClass(renderItem.part) === 'is-low'"
+                          >
+                            {{ getConfidenceLabel(renderItem.part) }}
+                          </span>
+                        </div>
+                        @if (getEvidenceItems(renderItem.part).length) {
+                          <div class="analytical-summary__section">
+                            <span class="analytical-summary__label">Evidence</span>
+                            @for (item of getEvidenceItems(renderItem.part); track item) {
+                              <span class="analytical-summary__item">{{ item }}</span>
+                            }
+                          </div>
+                        }
+                        @if (getCaveatItems(renderItem.part).length) {
+                          <div class="analytical-summary__section">
+                            <span class="analytical-summary__label">Caveats</span>
+                            @for (item of getCaveatItems(renderItem.part); track item) {
+                              <span class="analytical-summary__item">{{ item }}</span>
+                            }
+                          </div>
+                        }
+                      </div>
+                    }
                   </div>
                 }
                 @case (messagePartType.Error) {

@@ -21,7 +21,11 @@ import {MessageRes} from '@api/chat/models/message.res';
 import {MessageStatusEnum} from '@shared/enums/message-status.enum';
 import {NotificationService} from '@shared/service/notification.service';
 import {ChatTableComponent} from '@shared/components/shared/chat-table/chat-table.component';
-import {MessagePartPresentation, MessagePartRes} from '@api/chat/models/message-part.res';
+import {
+  AnalyticalMessagePartMetadata,
+  MessagePartPresentation,
+  MessagePartRes
+} from '@api/chat/models/message-part.res';
 import {MessagePartType} from '@api/chat/models/message-part.type';
 import {ChatChartComponent} from '@shared/components/shared/chat-chart/chat-chart.component';
 import {
@@ -448,6 +452,68 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
       ?? this.getPartTitle(part);
   }
 
+  getAnalyticalMetadata(part: MessagePartRes): AnalyticalMessagePartMetadata | null {
+    return part.payloadJson.analyticalMetadata
+      ?? part.metadataJson?.analytical
+      ?? null;
+  }
+
+  shouldShowAnalyticalSummary(part: MessagePartRes): boolean {
+    if (this.isCollapsedPart(part)) {
+      return false;
+    }
+
+    const metadata = this.getAnalyticalMetadata(part);
+    if (!metadata) {
+      return false;
+    }
+
+    return !!(
+      metadata.confidenceLevel ||
+      metadata.confidenceScore != null ||
+      metadata.evidence?.length ||
+      metadata.caveats?.length ||
+      metadata.contradictions?.length ||
+      metadata.remainingUnknowns?.length
+    );
+  }
+
+  getEvidenceItems(part: MessagePartRes): string[] {
+    return this.normalizeAnalyticalItems(this.getAnalyticalMetadata(part)?.evidence);
+  }
+
+  getCaveatItems(part: MessagePartRes): string[] {
+    const metadata = this.getAnalyticalMetadata(part);
+    return this.normalizeAnalyticalItems([
+      ...(metadata?.caveats ?? []),
+      ...(metadata?.contradictions ?? []),
+      ...(metadata?.remainingUnknowns ?? []),
+    ]);
+  }
+
+  getConfidenceLabel(part: MessagePartRes): string {
+    const metadata = this.getAnalyticalMetadata(part);
+    const level = metadata?.confidenceLevel ?? 'Low';
+    const score = metadata?.confidenceScore;
+
+    if (score == null) {
+      return level;
+    }
+
+    return `${level} ${(score * 100).toFixed(0)}%`;
+  }
+
+  getConfidenceClass(part: MessagePartRes): string {
+    const level = (this.getAnalyticalMetadata(part)?.confidenceLevel ?? 'Low').toLowerCase();
+    if (level === 'high') {
+      return 'is-high';
+    }
+    if (level === 'medium') {
+      return 'is-medium';
+    }
+    return 'is-low';
+  }
+
   getStepGroupLabel(parts: MessagePartRes[]): string {
     const hasTable = parts.some(part => part.type === MessagePartType.Table);
     const hasChart = parts.some(part => part.type === MessagePartType.Chart);
@@ -763,6 +829,13 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     return `${messageId}:${parts[0]?.order ?? 'steps'}`;
   }
 
+  private normalizeAnalyticalItems(items?: string[] | null): string[] {
+    return [...new Set((items ?? [])
+      .map(item => item?.trim())
+      .filter((item): item is string => !!item))]
+      .slice(0, 3);
+  }
+
   private upsertExecutionStep(event: MessageStepCompletedEvent | MessageStepUpdatedEvent): void {
     const normalizedStep = this.normalizeStepEvent(event);
     if (!normalizedStep) {
@@ -841,6 +914,16 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
       ExecuteSql: 'SQL-запрос',
       Answer: 'Формирование ответа',
       AnalyzeQuestion: 'Анализ запроса',
+      ClarifyOrAssume: 'Формирование допущений',
+      DefineMetric: 'Определение метрики',
+      ProfileData: 'Профилирование данных',
+      GenerateHypotheses: 'Формирование гипотез',
+      TestHypothesis: 'Проверка гипотезы',
+      CompareSegments: 'Сравнение сегментов',
+      InvestigateAnomaly: 'Исследование аномалии',
+      RootCauseAnalysis: 'Поиск причин',
+      ValidateFinding: 'Проверка вывода',
+      SynthesizeFindings: 'Синтез выводов',
       GenerateSql: 'Подготовка SQL',
       ValidateSql: 'Проверка запроса',
       BuildChart: 'Построение графика',
