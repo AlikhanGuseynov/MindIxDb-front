@@ -12,9 +12,42 @@ export interface MessagePartPresentation {
   reason?: string | null;
 }
 
+export interface AnalyticalMessagePartMetadata {
+  stepId?: string | null;
+  analyticalPurpose?: string | null;
+  hypothesisId?: string | null;
+  hypothesis?: string | null;
+  hypothesisStatus?: string | null;
+  evidence?: string[];
+  caveats?: string[];
+  contradictions?: string[];
+  remainingUnknowns?: string[];
+  informationGain?: number | null;
+  confidenceScore?: number | null;
+  confidenceLevel?: 'Low' | 'Medium' | 'High' | string;
+  contradictionRisk?: number | null;
+  answerReady?: boolean;
+  presentationMode?: MessagePartPresentationVisibility;
+  presentation?: MessagePartPresentation | null;
+}
+
 export interface MessagePartMetadata {
   stepId?: string | null;
   title?: string | null;
+  analyticalPurpose?: string | null;
+  hypothesisId?: string | null;
+  hypothesis?: string | null;
+  hypothesisStatus?: string | null;
+  evidenceIds?: string[];
+  evidence?: string[];
+  caveats?: string[];
+  contradictions?: string[];
+  remainingUnknowns?: string[];
+  confidence?: unknown;
+  confidenceScore?: number | null;
+  confidenceLevel?: 'Low' | 'Medium' | 'High' | string;
+  presentationMode?: MessagePartPresentationVisibility;
+  analytical?: AnalyticalMessagePartMetadata | null;
   presentation?: MessagePartPresentation | null;
 }
 
@@ -49,6 +82,7 @@ export interface MessagePartResChartPayload {
   stepId: string;
   title: string;
   presentation?: MessagePartPresentation | null;
+  analyticalMetadata?: AnalyticalMessagePartMetadata | null;
   spec: {
     library: 'echarts';
     chartType: 'line' | 'bar' | 'pie' | 'area';
@@ -69,6 +103,7 @@ export interface MessagePartResTextPayload {
   stepId?: string | null;
   text: string;
   presentation?: MessagePartPresentation | null;
+  analyticalMetadata?: AnalyticalMessagePartMetadata | null;
 }
 
 export interface MessagePartResErrorPayload {
@@ -76,12 +111,14 @@ export interface MessagePartResErrorPayload {
   message?: string | null;
   text?: string | null;
   presentation?: MessagePartPresentation | null;
+  analyticalMetadata?: AnalyticalMessagePartMetadata | null;
 }
 
 export interface MessagePartResTablePayload {
   stepId: string;
   title: string;
   presentation?: MessagePartPresentation | null;
+  analyticalMetadata?: AnalyticalMessagePartMetadata | null;
   columns: {
     name: string;
     type: string;
