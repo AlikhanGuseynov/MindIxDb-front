@@ -39,6 +39,7 @@ import {WidgetActionParams} from '@shared/models/widget-action.params';
 import {WidgetActionRes} from '@shared/models/widget-action.res';
 import {SendToBoardDialogComponent} from '../../boards/components/send-to-board-dialog/send-to-board-dialog.component';
 import {MessageStepCompletedEvent, MessageStepUpdatedEvent} from '@shared/service/signalr.service';
+import {MarkdownPipe} from '../../../shared/pipes/markdown.pipe';
 
 type ExecutionStepVisualStatus = 'pending' | 'running' | 'success' | 'failed';
 
@@ -83,6 +84,7 @@ type PresentationRenderItem =
     ChatChartComponent,
     CreateSubscriptionDialogComponent,
     SendToBoardDialogComponent,
+    MarkdownPipe,
     DatePipe,
     NgIf,
   ],
