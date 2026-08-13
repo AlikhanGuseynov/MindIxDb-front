@@ -19,6 +19,7 @@ const SIGNALR_EVENTS = {
   TABLE_PREVIEW: 'tablePreview',
   PART_ADDED: 'messagePartAdded',
   PART_UPDATED: 'messagePartUpdated',
+  CHAT_RENAMED: 'chatRenamed',
 
   // Client -> Server methods
   JOIN_CHAT_GROUP: 'JoinChatGroup',
@@ -46,6 +47,15 @@ export interface MessageStepCompletedEvent {
     startedAt?: string | null;
     completedAt?: string | null;
   };
+}
+
+/**
+ * Чат переименован сервером: имя генерируется по первому вопросу пользователя
+ * уже после того, как список чатов загружен.
+ */
+export interface ChatRenamedEvent {
+  chatId: string;
+  name: string;
 }
 
 export interface MessageStepUpdatedEvent {
@@ -80,6 +90,7 @@ export class SignalrService {
   private tablePreview$ = new Subject<MessageRes>();
   private partAdded$ = new Subject<MessagePartRes>();
   private partUpdated$ = new Subject<MessagePartRes>();
+  private chatRenamed$ = new Subject<ChatRenamedEvent>();
 
   constructor(
     private appConfig: AppConfigService,
@@ -154,6 +165,7 @@ export class SignalrService {
     this.subOnStepUpdated();
     this.subOnStepCompleted();
     this.subOnTablePreview();
+    this.subOnChatRenamed();
   }
 
   private subOnReceiveMessage(): void {
@@ -198,6 +210,16 @@ export class SignalrService {
     this.hubConnection.on(SIGNALR_EVENTS.PART_UPDATED, (res: MessagePartRes) => {
       this.partUpdated$.next(res);
     });
+  }
+
+  private subOnChatRenamed(): void {
+    this.hubConnection.on(SIGNALR_EVENTS.CHAT_RENAMED, (res: ChatRenamedEvent) => {
+      this.chatRenamed$.next(res);
+    });
+  }
+
+  onChatRenamed$(): Observable<ChatRenamedEvent> {
+    return this.chatRenamed$.asObservable();
   }
 
   onNewMessage$(): Observable<MessageRes> {

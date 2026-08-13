@@ -1,4 +1,12 @@
-import {ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, inject, OnInit} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  HostListener,
+  inject,
+  OnDestroy,
+  OnInit
+} from '@angular/core';
 import {Router, RouterLink, RouterLinkActive} from '@angular/router';
 import {AsyncPipe, NgClass, NgForOf, NgIf} from '@angular/common';
 import {AvatarModule} from 'primeng/avatar';
@@ -11,7 +19,9 @@ import {AppStoreService} from '@shared/service/app-store.service';
 import {ProfileRes} from '@api/profile/models/profile.res';
 import {ChatService} from '@api/chat/chat.service';
 import {UserChatListItemRes} from '@api/chat/models/user-chat-list-item.res';
-import {finalize} from 'rxjs';
+import {finalize, Subscription} from 'rxjs';
+import {Tooltip} from 'primeng/tooltip';
+import {SignalrService} from '@shared/service/signalr.service';
 
 interface NavigationItem {
   label: string;
@@ -34,14 +44,15 @@ const SIDEBAR_COLLAPSED_KEY = 'sidebarCollapsed';
     ButtonModule,
     DividerModule,
     MenuModule,
-    AsyncPipe
+    AsyncPipe,
+    Tooltip
   ],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true
 })
-export class SidebarComponent implements OnInit {
+export class SidebarComponent implements OnInit, OnDestroy {
   isCollapsed = false;
   isMobile = false;
   isMobileOpen = false;
@@ -89,11 +100,13 @@ export class SidebarComponent implements OnInit {
   private readonly chatsPageSize = 5;
   private chatsPage = 1;
   private readonly mobileBreakpoint = 1024;
+  private chatRenamedSub?: Subscription;
 
   constructor(
     private authService: AuthService,
     private appStoreService: AppStoreService,
     private chatService: ChatService,
+    private signalrService: SignalrService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -101,6 +114,11 @@ export class SidebarComponent implements OnInit {
     this.syncSidebarState();
     this.syncViewportState();
     this.loadChats();
+    this.subscribeToChatRenames();
+  }
+
+  ngOnDestroy(): void {
+    this.chatRenamedSub?.unsubscribe();
   }
 
   @HostListener('window:resize')
@@ -165,6 +183,22 @@ export class SidebarComponent implements OnInit {
 
   logout(): void {
     this.authService.logout();
+  }
+
+  /**
+   * Имя чата приходит с задержкой: сервер генерирует его по первому вопросу,
+   * когда список в сайдбаре уже отрисован со служебным названием.
+   */
+  private subscribeToChatRenames(): void {
+    this.chatRenamedSub = this.signalrService.onChatRenamed$().subscribe(event => {
+      const chat = this.recentChats.find(item => item.id === event.chatId);
+      if (!chat) {
+        return;
+      }
+
+      chat.name = event.name;
+      this.cdr.markForCheck();
+    });
   }
 
   private syncSidebarState(): void {

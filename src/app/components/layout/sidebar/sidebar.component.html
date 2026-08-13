@@ -104,11 +104,12 @@
           <button
             *ngFor="let chat of recentChats"
             (click)="navigateToChat(chat)"
-            class="flex w-full flex-col rounded-lg px-3 py-2 text-left text-xs text-gray-700 transition-colors duration-150 hover:bg-blue-50 hover:text-blue-900"
+            [pTooltip]="chat.projectName"
+            [showDelay]="1000"
+            class="flex w-full flex-col rounded-lg px-3 py-2 cursor-pointer text-left text-xs text-gray-700 transition-colors duration-150 hover:bg-blue-50 hover:text-blue-900"
             type="button"
           >
             <span class="truncate font-medium w-full">{{ chat.name }}</span>
-            <span class="text-[10px] text-gray-400 truncate w-full">{{ chat.projectName }}</span>
           </button>
           <div *ngIf="isLoadingChats" class="flex justify-center py-2">
             <i class="pi pi-spinner pi-spin text-blue-600 text-xs"></i>
