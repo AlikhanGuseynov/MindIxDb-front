@@ -1,34 +1,51 @@
 <div class="w-full rounded-2xl shadow-sm bg-[color:var(--p-surface-0)] px-6 py-4 md:px-8 md:py-6">
   <div class="flex flex-col gap-4 md:flex-row md:items-start md:gap-6">
     <div class="flex-shrink-0">
-      <div class="h-14 w-14 md:h-16 md:w-16 rounded-xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] flex items-center justify-center">
-        <i class="pi pi-building text-[color:var(--p-primary-600)] text-xl"></i>
-      </div>
+      @if (loading) {
+        <p-skeleton borderRadius="0.75rem" height="3.5rem" width="3.5rem"></p-skeleton>
+      } @else {
+        <div class="h-14 w-14 md:h-16 md:w-16 rounded-xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] flex items-center justify-center">
+          <i class="pi pi-building text-[color:var(--p-primary-600)] text-xl"></i>
+        </div>
+      }
     </div>
 
     <div class="flex-1 w-full">
       <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        <div class="flex-1">
-          <h1 class="text-lg md:text-xl font-semibold text-[color:var(--p-text-color)] mb-2">{{ organization.name }}</h1>
-          <p class="text-sm text-[color:var(--p-text-muted-color)] mb-4 leading-relaxed">{{ organization.description }}</p>
-          <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 text-xs text-[color:var(--p-text-muted-color)]">
-            <div class="flex items-center gap-2">
-              <i class="pi pi-users text-[color:var(--p-primary-600)]"></i>
-              <span>{{ organization.members.length }} members</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <i class="pi pi-calendar text-[color:var(--p-primary-600)]"></i>
-              <span>Created {{ organization.createdAt | date:'dd.MM.yyyy' }}</span>
+        @if (loading) {
+          <div class="flex-1">
+            <p-skeleton height="1.5rem" styleClass="mb-3" width="16rem"></p-skeleton>
+            <p-skeleton height="0.875rem" styleClass="mb-2" width="100%"></p-skeleton>
+            <p-skeleton height="0.875rem" styleClass="mb-4" width="70%"></p-skeleton>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+              <p-skeleton height="0.75rem" width="7rem"></p-skeleton>
+              <p-skeleton height="0.75rem" width="9rem"></p-skeleton>
             </div>
           </div>
-        </div>
+          <p-skeleton borderRadius="0.5rem" height="2rem" width="6rem"></p-skeleton>
+        } @else {
+          <div class="flex-1">
+            <h1 class="text-lg md:text-xl font-semibold text-[color:var(--p-text-color)] mb-2">{{ organization.name }}</h1>
+            <p class="text-sm text-[color:var(--p-text-muted-color)] mb-4 leading-relaxed">{{ organization.description }}</p>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 text-xs text-[color:var(--p-text-muted-color)]">
+              <div class="flex items-center gap-2">
+                <i class="pi pi-users text-[color:var(--p-primary-600)]"></i>
+                <span>{{ organization.members.length }} members</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i class="pi pi-calendar text-[color:var(--p-primary-600)]"></i>
+                <span>Created {{ organization.createdAt | date:'dd.MM.yyyy' }}</span>
+              </div>
+            </div>
+          </div>
 
-        <p-button
-          icon="pi pi-pencil"
-          label="Edit"
-          size="small"
-          styleClass="p-button-outlined w-full md:w-auto">
-        </p-button>
+          <p-button
+            icon="pi pi-pencil"
+            label="Edit"
+            size="small"
+            styleClass="p-button-outlined w-full md:w-auto">
+          </p-button>
+        }
       </div>
     </div>
   </div>

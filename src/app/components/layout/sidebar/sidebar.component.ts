@@ -22,6 +22,7 @@ import {UserChatListItemRes} from '@api/chat/models/user-chat-list-item.res';
 import {finalize, Subscription} from 'rxjs';
 import {Tooltip} from 'primeng/tooltip';
 import {SignalrService} from '@shared/service/signalr.service';
+import {RecentChatsService} from '@shared/service/recent-chats.service';
 
 interface NavigationItem {
   label: string;
@@ -100,13 +101,14 @@ export class SidebarComponent implements OnInit, OnDestroy {
   private readonly chatsPageSize = 5;
   private chatsPage = 1;
   private readonly mobileBreakpoint = 1024;
-  private chatRenamedSub?: Subscription;
+  private readonly subscriptions = new Subscription();
 
   constructor(
     private authService: AuthService,
     private appStoreService: AppStoreService,
     private chatService: ChatService,
     private signalrService: SignalrService,
+    private recentChatsService: RecentChatsService,
     private cdr: ChangeDetectorRef,
   ) {}
 
@@ -115,10 +117,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.syncViewportState();
     this.loadChats();
     this.subscribeToChatRenames();
+    this.subscribeToChatUpserts();
   }
 
   ngOnDestroy(): void {
-    this.chatRenamedSub?.unsubscribe();
+    this.subscriptions.unsubscribe();
   }
 
   @HostListener('window:resize')
@@ -159,7 +162,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck();
       }))
       .subscribe(chats => {
-        this.recentChats = [...this.recentChats, ...chats];
+        // Чат, добавленный локально при отправке первого сообщения, сдвигает окно
+        // пагинации и вернётся с сервера ещё раз — в списке он должен остаться один.
+        const known = new Set(this.recentChats.map(chat => chat.id));
+
+        this.recentChats = [...this.recentChats, ...chats.filter(chat => !known.has(chat.id))];
         this.hasMoreChats = chats.length === this.chatsPageSize;
       });
   }
@@ -190,15 +197,35 @@ export class SidebarComponent implements OnInit, OnDestroy {
    * когда список в сайдбаре уже отрисован со служебным названием.
    */
   private subscribeToChatRenames(): void {
-    this.chatRenamedSub = this.signalrService.onChatRenamed$().subscribe(event => {
-      const chat = this.recentChats.find(item => item.id === event.chatId);
-      if (!chat) {
-        return;
-      }
+    this.subscriptions.add(
+      this.signalrService.onChatRenamed$().subscribe(event => {
+        const chat = this.recentChats.find(item => item.id === event.chatId);
+        if (!chat) {
+          return;
+        }
 
-      chat.name = event.name;
-      this.cdr.markForCheck();
-    });
+        chat.name = event.name;
+        this.cdr.markForCheck();
+      })
+    );
+  }
+
+  /**
+   * Чат, созданный уже после загрузки списка, добавляем сверху — список
+   * отсортирован по дате создания. Известный чат не трогаем: его имя в списке
+   * настоящее, а сообщение порядок не меняет.
+   */
+  private subscribeToChatUpserts(): void {
+    this.subscriptions.add(
+      this.recentChatsService.onUpserted$().subscribe(chat => {
+        if (this.recentChats.some(item => item.id === chat.id)) {
+          return;
+        }
+
+        this.recentChats = [chat, ...this.recentChats];
+        this.cdr.markForCheck();
+      })
+    );
   }
 
   private syncSidebarState(): void {

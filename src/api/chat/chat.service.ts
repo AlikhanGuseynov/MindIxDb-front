@@ -8,7 +8,6 @@ import {CreateMessageReq} from '@api/chat/models/create-message.req';
 import {CreateChatRes} from '@api/chat/models/create-chat.res';
 import {PaginationParams} from '@shared/models/pagination.params';
 import {PaginationRes} from '@shared/models/pagination.res';
-import {ChatByIdRes} from '@api/chat/models/chat-by-id.res';
 import {ChatRes} from '@api/chat/models/chat.res';
 import {UserChatListItemRes} from '@api/chat/models/user-chat-list-item.res';
 
@@ -52,8 +51,8 @@ export class ChatService {
     return this._http.post<void>(`${this.baseUrl}/${chatId}/messages`, body);
   }
 
-  getChatById(chatId: string): Observable<ChatByIdRes> {
-    return this._http.get<ChatByIdRes>(`${this.baseUrl}/${chatId}`);
+  getChatById(chatId: string): Observable<ChatRes> {
+    return this._http.get<ChatRes>(`${this.baseUrl}/${chatId}`);
   }
 
   getByOrganization(

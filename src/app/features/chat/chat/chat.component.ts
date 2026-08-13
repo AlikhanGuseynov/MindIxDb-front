@@ -40,6 +40,8 @@ import {WidgetActionRes} from '@shared/models/widget-action.res';
 import {SendToBoardDialogComponent} from '../../boards/components/send-to-board-dialog/send-to-board-dialog.component';
 import {MessageStepCompletedEvent, MessageStepUpdatedEvent} from '@shared/service/signalr.service';
 import {MarkdownPipe} from '../../../shared/pipes/markdown.pipe';
+import {buildPendingChatTitle, RecentChatsService} from '@shared/service/recent-chats.service';
+import {ChatRes} from '@api/chat/models/chat.res';
 
 type ExecutionStepVisualStatus = 'pending' | 'running' | 'success' | 'failed';
 
@@ -126,6 +128,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   private subscription = new Subscription();
   private shouldScrollToBottom = false;
   private realtimeSubscriptionsBound = false;
+  private chatMeta: ChatRes | null = null;
 
   constructor(
     private chatService: ChatService,
@@ -134,6 +137,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
     private notificationService: NotificationService,
     private chatDraftService: ChatDraftService,
     private contextService: CurrentContextService,
+    private recentChatsService: RecentChatsService,
   ) {
     this.checkConnection();
   }
@@ -348,7 +352,36 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   }
 
   sendMessage(): void {
-    this.signalrService.sendMessage(this.chatId, this.newMessage)
+    const question = this.newMessage;
+    this.signalrService.sendMessage(this.chatId, question);
+    this.publishToRecentChats(question);
+  }
+
+  /**
+   * Сайдбар загрузил список чатов до того, как этот чат появился, поэтому о нём
+   * ему нужно сказать отдельно. Имя на первом вопросе — сам вопрос: настоящее
+   * придёт событием chatRenamed через пару секунд, когда его сгенерирует модель.
+   */
+  private publishToRecentChats(question: string): void {
+    if (!this.chatMeta) {
+      return;
+    }
+
+    const isFirstMessage = this.messages().items.length === 0;
+
+    this.recentChatsService.upsert({
+      id: this.chatId,
+      name: isFirstMessage ? buildPendingChatTitle(question) : this.chatMeta.name,
+      accessType: this.chatMeta.accessType,
+      createdAt: this.chatMeta.createdAt,
+      databaseId: this.chatMeta.databaseId,
+      organizationId: this.chatMeta.organizationId,
+      projectId: this.chatMeta.projectId,
+      // Названия проекта и организации в ответе чата не приходят: они нужны только
+      // для подсказки на строке списка и подтянутся при следующей загрузке.
+      organizationName: '',
+      projectName: ''
+    });
   }
 
   copy(text: string) {
@@ -1094,6 +1127,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
   }
 
   private resetChatState(): void {
+    this.chatMeta = null;
     this.projectId = '';
     this.orgId = '';
     this.pagination = new PaginationParams();
@@ -1112,6 +1146,7 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
       .pipe(
         take(1),
         tap((chatInfo) => {
+          this.chatMeta = chatInfo;
           this.projectId = chatInfo.projectId;
           this.orgId = chatInfo.organizationId;
           const orgContext = new OrganizationRes();

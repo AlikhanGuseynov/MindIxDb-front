@@ -1,4 +1,48 @@
-<div *ngIf="project().id" class="w-full p-4 md:p-6 space-y-6">
+<div *ngIf="projectLoading()" class="w-full p-4 md:p-6 space-y-6">
+  <div class="flex flex-col gap-4 rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-5 md:flex-row md:items-center md:justify-between">
+    <div class="flex-1">
+      <p-skeleton height="1.75rem" styleClass="mb-2" width="18rem"></p-skeleton>
+      <p-skeleton height="0.875rem" width="26rem"></p-skeleton>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-1">
+        <p-skeleton shape="circle" size="2rem"></p-skeleton>
+        <p-skeleton shape="circle" size="2rem"></p-skeleton>
+        <p-skeleton shape="circle" size="2rem"></p-skeleton>
+      </div>
+      <p-skeleton borderRadius="0.5rem" height="2rem" width="6rem"></p-skeleton>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-4">
+    <p-skeleton borderRadius="0.5rem" height="2.25rem" width="32rem"></p-skeleton>
+    <p-skeleton borderRadius="0.5rem" height="2rem" width="8rem"></p-skeleton>
+  </div>
+
+  <div class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-4 md:p-5">
+    <div class="flex items-center gap-4 pb-3">
+      <p-skeleton height="0.875rem" width="20%"></p-skeleton>
+      <p-skeleton height="0.875rem" width="12%"></p-skeleton>
+      <p-skeleton height="0.875rem" width="12%"></p-skeleton>
+      <p-skeleton height="0.875rem" width="16%"></p-skeleton>
+    </div>
+    @for (item of skeletonItems; track item) {
+      <div class="flex items-center gap-4 border-t border-[color:var(--p-content-border-color)] py-4">
+        <p-skeleton height="1rem" width="20%"></p-skeleton>
+        <p-skeleton height="1rem" width="12%"></p-skeleton>
+        <p-skeleton height="1rem" width="12%"></p-skeleton>
+        <p-skeleton height="1rem" width="16%"></p-skeleton>
+        <div class="ml-auto flex gap-2">
+          <p-skeleton borderRadius="0.5rem" height="2rem" width="6rem"></p-skeleton>
+          <p-skeleton borderRadius="0.5rem" height="2rem" width="7rem"></p-skeleton>
+          <p-skeleton borderRadius="0.5rem" height="2rem" width="5rem"></p-skeleton>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<div *ngIf="!projectLoading() && project().id" class="w-full p-4 md:p-6 space-y-6">
   <div class="flex flex-col gap-4 rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-5 md:flex-row md:items-center md:justify-between">
     <div>
       <h1 class="text-2xl font-semibold text-[color:var(--p-text-color)]">{{ project().name }}</h1>
@@ -67,7 +111,27 @@
   <div [ngSwitch]="value" class="rounded-2xl border border-[color:var(--p-content-border-color)] bg-[color:var(--p-surface-0)] p-4 md:p-5">
     <div *ngSwitchCase="'data-base'" class="animate__animated animate__fadeIn">
       <div class="w-full">
-        @if (dataBaseList().length === 0) {
+        @if (dataBaseLoading()) {
+          <div class="flex items-center gap-4 pb-3">
+            <p-skeleton height="0.875rem" width="20%"></p-skeleton>
+            <p-skeleton height="0.875rem" width="12%"></p-skeleton>
+            <p-skeleton height="0.875rem" width="12%"></p-skeleton>
+            <p-skeleton height="0.875rem" width="16%"></p-skeleton>
+          </div>
+          @for (item of skeletonItems; track item) {
+            <div class="flex items-center gap-4 border-t border-[color:var(--p-content-border-color)] py-4">
+              <p-skeleton height="1rem" width="20%"></p-skeleton>
+              <p-skeleton height="1rem" width="12%"></p-skeleton>
+              <p-skeleton height="1rem" width="12%"></p-skeleton>
+              <p-skeleton height="1rem" width="16%"></p-skeleton>
+              <div class="ml-auto flex gap-2">
+                <p-skeleton borderRadius="0.5rem" height="2rem" width="6rem"></p-skeleton>
+                <p-skeleton borderRadius="0.5rem" height="2rem" width="7rem"></p-skeleton>
+                <p-skeleton borderRadius="0.5rem" height="2rem" width="5rem"></p-skeleton>
+              </div>
+            </div>
+          }
+        } @else if (dataBaseList().length === 0) {
           <div class="text-center py-16">
             <i class="pi pi-table text-6xl text-[color:var(--p-primary-300)] mb-4"></i>
             <h3 class="text-xl font-semibold text-[color:var(--p-text-color)] mb-2">No databases in the project</h3>

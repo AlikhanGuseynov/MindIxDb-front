@@ -1,5 +1,6 @@
-import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
+import {ChangeDetectionStrategy, Component, OnInit, signal} from '@angular/core';
 import {Card} from 'primeng/card';
+import {Skeleton} from 'primeng/skeleton';
 import {AsyncPipe, NgForOf, NgIf, SlicePipe} from '@angular/common';
 import {Avatar} from 'primeng/avatar';
 import {AvatarGroup} from 'primeng/avatargroup';
@@ -39,7 +40,8 @@ import {NotificationService} from '@shared/service/notification.service';
     Textarea,
     NgIf,
     Tooltip,
-    SlicePipe
+    SlicePipe,
+    Skeleton
   ],
   templateUrl: './organization-list.component.html',
   styleUrl: './organization-list.component.scss',
@@ -76,6 +78,8 @@ export class OrganizationListComponent implements OnInit {
   deleteLoading = false;
   renameLoading = false;
   selectedOrg: OrganizationRes | null = null;
+  isLoading = signal<boolean>(true);
+  readonly skeletonItems = [1, 2, 3, 4, 5, 6];
 
 
   constructor(
@@ -199,8 +203,14 @@ export class OrganizationListComponent implements OnInit {
   }
 
   private loadOrganizations() {
+    this.isLoading.set(true);
     this.organizationService.list()
-      .pipe(take(1))
+      .pipe(
+        take(1),
+        finalize(() => {
+          this.isLoading.set(false);
+        })
+      )
       .subscribe({
         next: (organizations) => {
           this.orgListSubject.next(organizations);

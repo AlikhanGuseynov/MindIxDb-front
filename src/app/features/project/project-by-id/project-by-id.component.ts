@@ -124,6 +124,9 @@ export class ProjectByIdComponent implements OnInit {
   testConnectionResult = signal<boolean | null>(null)
   @ViewChild('createDatabaseForm') createDatabaseForm!: NgForm;
   dataBaseList = signal<DataBaseListItemRes[]>([])
+  projectLoading = signal<boolean>(true);
+  dataBaseLoading = signal<boolean>(true);
+  readonly skeletonItems = [1, 2, 3, 4, 5];
   // private projectServiceSome = signal(new ProjectServiceSome());
 
 
@@ -361,24 +364,28 @@ export class ProjectByIdComponent implements OnInit {
   }
 
   loadProjectData(projectId: string) {
+    this.projectLoading.set(true);
     this.projectService.getById(projectId)
       .pipe(
         take(1),
         tap((res: ProjectRes) => {
           this.project.set(res);
           this.loadChats();
-        })
+        }),
+        finalize(() => this.projectLoading.set(false))
       )
       .subscribe()
   }
 
   loadProjectDatabases(projectId: string) {
+    this.dataBaseLoading.set(true);
     this.dataBaseService.list(projectId)
       .pipe(
         take(1),
         tap((res: DataBaseListItemRes[]) => {
           this.dataBaseList.set(res)
-        })
+        }),
+        finalize(() => this.dataBaseLoading.set(false))
       )
       .subscribe()
   }

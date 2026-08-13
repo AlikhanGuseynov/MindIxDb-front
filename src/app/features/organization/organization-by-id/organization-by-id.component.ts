@@ -12,6 +12,7 @@ import {AvatarGroup} from 'primeng/avatargroup';
 import {InputText} from 'primeng/inputtext';
 import {Textarea} from 'primeng/textarea';
 import {Tooltip} from 'primeng/tooltip';
+import {Skeleton} from 'primeng/skeleton';
 import {MenuItem, MessageService} from 'primeng/api';
 import {SlicePipe} from '@angular/common';
 import {OrganizationService} from '@api/organization/organization.service';
@@ -43,7 +44,8 @@ import {UpdateProjectReq} from '@api/project/models/update-project.req';
     Menu,
     OrganizationByIdHeaderComponent,
     RouterLink,
-    SlicePipe
+    SlicePipe,
+    Skeleton
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './organization-by-id.component.html',
@@ -62,6 +64,9 @@ export class OrganizationByIdComponent implements OnInit {
   updateProjectParams = new UpdateProjectReq()
   selectedProjectForDelete: ProjectRes | null = null
   selectedProjectForEdit: ProjectRes | null = null
+  isOrganizationLoading = signal<boolean>(true)
+  isProjectsLoading = signal<boolean>(true)
+  readonly skeletonItems = [1, 2, 3]
 
   constructor(
     private organizationService: OrganizationService,
@@ -79,12 +84,16 @@ export class OrganizationByIdComponent implements OnInit {
 
   loadOrgInfo() {
     const id = this._route.snapshot.params['orgId'];
+    this.isOrganizationLoading.set(true);
     this.organizationService.getById(id)
       .pipe(
         take(1),
         tap((res: OrganizationRes) => {
           this.organization.set(res)
           this.createProjectParams.organizationHash = res.id;
+        }),
+        finalize(() => {
+          this.isOrganizationLoading.set(false);
         })
       )
       .subscribe()
@@ -92,11 +101,15 @@ export class OrganizationByIdComponent implements OnInit {
 
   loadOrgProjects() {
     const id = this._route.snapshot.params['orgId'];
+    this.isProjectsLoading.set(true);
     this.projectService.getByOrganization(id)
       .pipe(
         take(1),
         tap((res: ProjectRes[]) => {
           this.projects.set(res)
+        }),
+        finalize(() => {
+          this.isProjectsLoading.set(false);
         })
       )
       .subscribe()
