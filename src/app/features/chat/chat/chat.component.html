@@ -239,14 +239,15 @@
     <!-- Message Input -->
     <div class="message-input-container">
       <div class="input-wrapper">
-        <input
+        <textarea
           #messageInput
-          (keydown.enter)="sendMessage()"
+          (input)="autoResizeInput()"
+          (keydown.enter)="onEnterKey($event)"
           [(ngModel)]="newMessage"
           class="message-input"
           placeholder="Type a message..."
-          type="text"
-        />
+          rows="1"
+        ></textarea>
         <button
           (click)="sendMessage()"
           [disabled]="!newMessage.trim()"

@@ -1,5 +1,6 @@
 import {
   AfterViewChecked,
+  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
@@ -94,8 +95,12 @@ type PresentationRenderItem =
   styleUrl: './chat.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
+export class ChatComponent implements OnDestroy, AfterViewChecked, AfterViewInit, OnInit {
   @ViewChild('messagesList') messagesList!: ElementRef;
+  @ViewChild('messageInput') messageInput?: ElementRef<HTMLTextAreaElement>;
+
+  /** Максимальное количество строк поля ввода, дальше включается скролл */
+  private readonly maxInputRows = 3;
 
   newMessage = '';
   chatId: string = '';
@@ -345,6 +350,35 @@ export class ChatComponent implements OnDestroy, AfterViewChecked, OnInit {
       this.scrollToBottom(false);
       this.shouldScrollToBottom = false;
     }
+  }
+
+  ngAfterViewInit(): void {
+    // подстраиваем высоту под восстановленный черновик
+    this.autoResizeInput();
+  }
+
+  /** Растягивает поле ввода по содержимому: от одной до maxInputRows строк, дальше скролл */
+  autoResizeInput(): void {
+    const element = this.messageInput?.nativeElement;
+    if (!element) {
+      return;
+    }
+
+    const styles = getComputedStyle(element);
+    const lineHeight = parseFloat(styles.lineHeight) || 20;
+    const verticalPadding = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+    const maxHeight = lineHeight * this.maxInputRows + verticalPadding;
+
+    element.style.height = 'auto';
+    const contentHeight = element.scrollHeight;
+    element.style.height = `${Math.min(contentHeight, maxHeight)}px`;
+    element.style.overflowY = contentHeight > maxHeight ? 'auto' : 'hidden';
+  }
+
+  /** Enter отправляет сообщение, Shift+Enter переносит строку */
+  onEnterKey(event: Event): void {
+    event.preventDefault();
+    this.sendMessage();
   }
 
   ngOnDestroy(): void {
