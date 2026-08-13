@@ -27,9 +27,7 @@
               @switch (renderItem.part.type) {
                 @case (messagePartType.Text) {
                   <div class="mt-3 message-bubble ">
-                    <div class="message-content">
-                      {{ renderItem.part.payloadJson.text }}
-                    </div>
+                    <div class="message-content message-content--markdown" [innerHTML]="renderItem.part.payloadJson.text | markdown"></div>
                     @if (shouldShowAnalyticalSummary(renderItem.part)) {
                       <div class="analytical-summary">
                         <div class="analytical-summary__header">
@@ -181,9 +179,7 @@
                         @switch (hiddenPart.type) {
                           @case (messagePartType.Text) {
                             <div class="message-bubble analysis-step-part__bubble">
-                              <div class="message-content">
-                                {{ hiddenPart.payloadJson.text }}
-                              </div>
+                              <div class="message-content message-content--markdown" [innerHTML]="hiddenPart.payloadJson.text | markdown"></div>
                             </div>
                           }
                           @case (messagePartType.Table) {
